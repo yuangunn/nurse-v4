@@ -198,4 +198,29 @@ const gens = (calls) => calls.filter(c => c.path === '/api/generate');
   b.generating = true; b.multi.running = true; b._verPartial(part(S2), { year: 2026, month: 12 }, false); assert.equal(b.verLog.length, 3); b.multi.running = false; b.generating = false;
   b._verPartial(part(S2), { year: 2026, month: 12 }, false); assert.equal(b.verLog.length, 3, '만드는 중이 아니면 무시');
 }
+// 표 기록의 묶음 (결정 1-126) — 만들기 · 고치기 전 · (손으로 고침 → 다시 맞춤)으로 묶고, 저장한 표는 대표 카드로. 접을 수 있고, 연 번호를 대표로 바꾼다
+{
+  store.clear();
+  const saved = [{ id: 7, name: '12월 확정', year: 2026, month: 12 }, { id: 8, name: '자동저장 2026-12', year: 2026, month: 12 }, { id: 9, name: '12월 다른 안', year: 2026, month: 12 }];
+  const { a, calls } = make((path, body, app, method) => (method === 'GET' && path === '/api/schedules' ? saved : {}));
+  a.savedSchedules = saved; a.loadSavedList = async () => { a.savedSchedules = saved; };
+  const v = (n, kind, s) => ({ n, sec: 5, gap: 1, stats: {}, screen: null, ...(kind ? { kind } : {}), result: res(s, 1) });
+  a.verLog = [v(1, null, S1), v(2, null, S2), v(3, 'base', S2), v(4, 'edit', S3), v(5, 'readjust', S1), v(6, 'edit', S2)];
+  assert.deepEqual(a.verGroups.map(g => [g.key, g.items.map(x => x.n)]), [['make', [1, 2]], ['base', [3]], ['fix', [4, 5]], ['fix', [6]]]);
+  // 대표 카드 — 지금 연 묶음이 먼저, 자동저장본은 따로 펼칠 때만
+  a.schedule = JSON.parse(JSON.stringify(S1)); a.verCur = 5; a.verHome = { id: 7, name: '12월 확정', rep: 3 };
+  assert.equal(a.verHomeName, '12월 확정'); assert.equal(a.verHomeSub, '과정 6개 · 대표 3번');
+  assert.deepEqual([a.verOtherCards.map(s => s.id), a.verAutoCount], [[9], 1]); a.verAutoOpen = true; assert.deepEqual(a.verOtherCards.map(s => s.id), [8, 9]);
+  // 접기 — 브라우저에 기억한다
+  assert.equal(a.verFold, false); a.verFoldToggle(); assert.equal(a.verFold, true); assert.match(a.verFoldText, /12월 확정 · 5번 · 다시 맞춤.* · 과정 6개 · 저장한 표 3개/);
+  a.verFold = false; a.verFoldInit(); assert.equal(a.verFold, true); a.verFoldToggle();
+  // 연 번호를 대표로 — 같은 이름으로 다시 저장하고(과정도 함께), 대표 번호가 바뀐다
+  assert.equal(a.verRepShow, true);
+  await a.verMakeRep();
+  const post = calls.find(c => c.method === 'POST' && c.path === '/api/schedules');
+  assert.equal(post.body.name, '12월 확정'); assert.deepEqual(post.body.schedule, S1); assert.equal(post.body.versions.cur, 5); assert.equal(post.body.versions.list.length, 6);
+  assert.ok(calls.some(c => c.method === 'DELETE' && c.path === '/api/schedules/7'));
+  assert.deepEqual([a.verHome.rep, a.verRepShow], [5, false]);
+  a.verReset(); assert.equal(a.verHome, null); assert.equal(a.verHomeName, '');
+}
 console.log('test_table_history: OK');

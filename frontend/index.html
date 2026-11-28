@@ -969,16 +969,24 @@
   </div>
 
   <!-- 표 기록 (결정 1-95) — 이번 만들기에서 나온 표들. 번호를 누르면 그 표를 본다. 표가 하나뿐이면 숨긴다 -->
-  <div class="rverbar fs-hide rdesk-only" data-rd="ver-bar" x-show="(verLog.length>1||rdSavedOfMonth.length>0)&&rdSched" x-cloak>
-    <span class="lbl">표 기록</span>
-    <template x-for="v in verLog" :key="'vb'+v.n"><button class="rver" :class="[v.n===verCur?'on':'',verCmp.on&&!verCmp.saved&&v.n===verCmp.a?'is-a':'',v.n>verSeen?'is-new':'']" @click="verShow(v.n)" :data-ver="v.n" :title="v.n===verCur?'지금 화면에 있는 표입니다.':`${v.n}번 표를 화면에 엽니다. 저장·인쇄·내보내기는 화면의 표가 대상입니다.`"><b x-text="verChipName(v)+(v.n>verSeen?' · 새로 나옴':'')+(verCmp.on&&!verCmp.saved&&v.n===verCmp.a?' · 견주는 앞 표':'')"></b><small x-text="verChipSub(v)"></small></button></template>
-    <span class="pin" x-show="verPinned" data-rd="ver-pin" x-text="`${verCur}번 표를 보는 중 — ${generating?'새 표가 나와도 화면은 그대로 둡니다':'최신은 '+verLast+'번입니다'}`"></span>
-    <button x-show="verPinned" @click="verShow(verLast)" class="rbtn rbtn-sm rbtn-secondary" data-rd="ver-latest" title="가장 나중에 나온 표로 돌아갑니다. 더 찾는 중이면 새 표가 나올 때 화면도 따라 바뀝니다.">최신 표로</button>
-    <span class="lbl" x-show="rdSavedOfMonth.length" style="margin-left:10px">저장한 표</span>
-    <template x-for="s in rdSavedOfMonth.slice(0,6)" :key="'vs'+s.id"><button class="rver" :class="[s.id===loadedSavedId?'on':'',verCmp.on&&verCmp.saved&&verCmp.saved.id===s.id?'is-a':'']" @click="loadSaved(s.id)" :data-saved="s.id" :title="s.id===loadedSavedId?'지금 화면에 연 저장본입니다.':'이 저장본을 화면에 엽니다. 저장하지 않은 고친 칸은 사라집니다.'"><b x-text="(s.name||`${s.month}월 근무표`)+(verCmp.on&&verCmp.saved&&verCmp.saved.id===s.id?' · 견주는 앞 표':'')"></b><small x-text="'저장 '+(s.created_at||'').slice(5,16)"></small></button></template>
-    <span style="flex:1"></span>
-    <button @click="verCmpToggle()" class="rbtn rbtn-sm rbtn-secondary" :class="verCmp.on?'is-open':''" data-rd="ver-cmp" :title="verCmp.on?'견주기를 끄고 원래 색으로 봅니다.':'앞 번호의 표와 무엇이 달라졌는지 달력에 겹쳐 봅니다.'" x-text="verCmp.on?'견주기 끄기':(verLog.length>1?'앞 표와 견주기':'저장한 표와 견주기')" x-show="verLog.length>1||rdSavedOfMonth.some(s=>s.id!==loadedSavedId)||verCmp.on"></button>
-    <button @click="verNumsOpen()" class="rbtn rbtn-sm rbtn-quiet" data-rd="ver-nums" title="표 기록의 번호와 이 달에 저장한 표의 1오프·단독 야간 같은 숫자를 나란히 봅니다." x-text="verLog.length>1?'번호마다 숫자':'표마다 숫자'"></button>
+  <!-- 표 기록 (결정 1-126) — 첫 줄: 대표 표(지금 연 묶음 · 저장한 표), 둘째 줄: 지금 연 묶음의 과정. 맨 앞 단추로 한 줄로 접는다 -->
+  <div class="rverbar fs-hide rdesk-only" :class="verFold?'is-fold':''" data-rd="ver-bar" x-show="(verLog.length>1||rdSavedOfMonth.length>0)&&rdSched" x-cloak x-init="verFoldInit()">
+    <div class="rverrow">
+      <button class="rverfold" data-rd="ver-fold" @click="verFoldToggle()" :aria-expanded="!verFold" :title="verFold?'표 기록을 펼칩니다.':'표 기록을 한 줄로 접습니다.'"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><span>표 기록</span></button>
+      <span class="pin" x-show="verFold" data-rd="ver-fold-text" x-text="verFoldText"></span>
+      <span class="rver on is-home" x-show="!verFold&&verHomeName" data-rd="ver-home" title="지금 화면에 연 표의 묶음입니다. 아래 줄이 이 표를 만들고 고친 과정입니다."><b x-text="verHomeName"></b><small x-text="verHomeSub"></small></span>
+      <template x-for="s in verOtherCards" :key="'vs'+s.id"><button x-show="!verFold" class="rver" :class="[s.id===loadedSavedId?'on':'',verCmp.on&&verCmp.saved&&verCmp.saved.id===s.id?'is-a':'']" @click="loadSaved(s.id)" :data-saved="s.id" :title="s.id===loadedSavedId?'지금 화면에 연 저장본입니다.':'이 저장본을 화면에 엽니다. 저장하지 않은 고친 칸은 사라집니다.'"><b x-text="(s.name||`${s.month}월 근무표`)+(verCmp.on&&verCmp.saved&&verCmp.saved.id===s.id?' · 견주는 앞 표':'')"></b><small x-text="'저장 '+(s.created_at||'').slice(5,16)"></small></button></template>
+      <button x-show="!verFold&&verAutoCount" @click="verAutoOpen=!verAutoOpen" class="rbtn rbtn-sm rbtn-quiet" data-rd="ver-auto" :title="verAutoOpen?'자동저장본을 감춥니다.':'이 달의 자동저장본을 함께 봅니다.'" x-text="verAutoOpen?'자동저장 감추기':`자동저장 ${verAutoCount}개`"></button>
+      <span style="flex:1"></span>
+      <button @click="verCmpToggle()" class="rbtn rbtn-sm rbtn-secondary" :class="verCmp.on?'is-open':''" data-rd="ver-cmp" :title="verCmp.on?'견주기를 끄고 원래 색으로 봅니다.':'앞 번호의 표와 무엇이 달라졌는지 달력에 겹쳐 봅니다.'" x-text="verCmp.on?'견주기 끄기':(verLog.length>1?'앞 표와 견주기':'저장한 표와 견주기')" x-show="!verFold&&(verLog.length>1||rdSavedOfMonth.some(s=>s.id!==loadedSavedId)||verCmp.on)"></button>
+      <button x-show="!verFold" @click="verNumsOpen()" class="rbtn rbtn-sm rbtn-quiet" data-rd="ver-nums" title="표 기록의 번호와 이 달에 저장한 표의 1오프·단독 야간 같은 숫자를 나란히 봅니다." x-text="verLog.length>1?'번호마다 숫자':'표마다 숫자'"></button>
+    </div>
+    <div class="rverrow rverchain" x-show="!verFold&&verLog.length>1" data-rd="ver-chain">
+      <template x-for="g in verGroups" :key="g.id"><span class="rvergrp" :data-grp="g.key"><template x-for="v in g.items" :key="'vb'+v.n"><button class="rver" :class="[v.n===verCur?'on':'',verHome&&verHome.rep===v.n?'is-rep':'',verCmp.on&&!verCmp.saved&&v.n===verCmp.a?'is-a':'',v.n>verSeen?'is-new':'']" @click="verShow(v.n)" :data-ver="v.n" :title="v.n===verCur?'지금 화면에 있는 표입니다.':`${v.n}번 표를 화면에 엽니다. 저장·인쇄·내보내기는 화면의 표가 대상입니다.`"><b x-text="verChipName(v)+(v.n>verSeen?' · 새로 나옴':'')+(verCmp.on&&!verCmp.saved&&v.n===verCmp.a?' · 견주는 앞 표':'')"></b><small x-text="verChipSub(v)"></small></button></template></span></template>
+      <span class="pin" x-show="verPinned" data-rd="ver-pin" x-text="`${verCur}번 표를 보는 중 — ${generating?'새 표가 나와도 화면은 그대로 둡니다':'최신은 '+verLast+'번입니다'}`"></span>
+      <button x-show="verPinned" @click="verShow(verLast)" class="rbtn rbtn-sm rbtn-secondary" data-rd="ver-latest" title="가장 나중에 나온 표로 돌아갑니다. 더 찾는 중이면 새 표가 나올 때 화면도 따라 바뀝니다.">최신 표로</button>
+      <button x-show="verRepShow" @click="verMakeRep()" class="rbtn rbtn-sm rbtn-secondary" data-rd="ver-rep" title="저장한 표를 지금 화면의 표로 바꿉니다. 과정은 그대로 남습니다.">이 표를 대표로</button>
+    </div>
   </div>
   <div class="rcmpbar fs-hide rdesk-only" data-rd="cmp-bar" x-show="verCmp.on&&rdSched" x-cloak>
     <select class="rselect" data-rd="cmp-a" aria-label="견주는 앞 표" @change="verCmpPickA($event.target.value)">
