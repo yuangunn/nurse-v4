@@ -90,8 +90,9 @@ def get_conn(path: Optional[str] = None) -> sqlite3.Connection:
     return conn
 
 
-def init_db(path: Optional[str] = None):
-    """테이블 초기화 — path 를 주면 그 파일 (새 프로필·게스트 DB)"""
+def init_db(path: Optional[str] = None, seed_nurses: bool = True):
+    """테이블 초기화 — path 를 주면 그 파일 (새 프로필·게스트 DB).
+    seed_nurses=False 면 예시 간호사를 넣지 않는다 — 예시는 예시 병동(게스트)에만 둔다 (결정 1-128)."""
     with get_conn(path) as conn:
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS nurses (
@@ -255,7 +256,7 @@ def init_db(path: Optional[str] = None):
             saved_rows = conn.execute(
                 "SELECT (SELECT COUNT(*) FROM schedules) + (SELECT COUNT(*) FROM prev_schedules)"
             ).fetchone()[0]
-            if saved_rows == 0:
+            if saved_rows == 0 and seed_nurses:
                 _seed_nurses(conn)
 
         # 기본 근무 시드 (shifts 테이블이 비어 있을 때만)
@@ -290,6 +291,7 @@ def init_db(path: Optional[str] = None):
         _migrate_shape_scores(conn)
         _migrate_even_rules(conn)
         _migrate_step_scores(conn)
+        _migrate_five_same(conn)
 
         # 임부휴무(P1) 근무 코드 마이그레이션 (기존 DB에 없을 경우 추가)
         conn.execute(
@@ -1192,8 +1194,8 @@ _BACK_REST_RULES = [
 # · 같은 근무 5일 연속(낮·저녁) -300 · 5일 연속 근무 -100 (같은 근무 5일 연속 10 → 5)
 _EVEN_RULES = [
     ("낮·저녁 고르게",            "shift_balance", json.dumps({"tolerance": 4}), -100, 1, 23),
-    ("같은 근무 5일 연속 (낮)",   "pattern", json.dumps({"pattern": ["day"] * 5}), -300, 1, 24),
-    ("같은 근무 5일 연속 (저녁)", "pattern", json.dumps({"pattern": ["evening"] * 5}), -300, 1, 25),
+    ("같은 근무 5일 연속 (낮)",   "pattern", json.dumps({"pattern": ["day"] * 5}), -600, 1, 24),
+    ("같은 근무 5일 연속 (저녁)", "pattern", json.dumps({"pattern": ["evening"] * 5}), -600, 1, 25),
     ("5일 연속 근무",             "pattern", json.dumps({"pattern": ["work"] * 5}), -100, 1, 26),
 ]
 
@@ -1210,6 +1212,27 @@ _STEP_SCORES = [
 _STEP_RULES = [
     ("하나씩 넘어가기 (낮→저녁→야간)", "pattern", json.dumps({"pattern": ["day", "evening", "night"]}), -200, 1, 27),
 ]
+
+
+# 같은 근무 5일 연속 -300 → -600 (결정 1-127) — 낮 다섯 날이면 '같은 근무 이어가기' 보상이 네 번(+320) 붙어 -300 을 지운다.
+# 실제 12월(CP-SAT 10분): 6곳 → 5곳, 1오프 · 단독 야간은 그대로. 보상을 +40 으로 줄이는 쪽은 한 곳도 줄이지 못했다.
+_FIVE_SAME_SCORES = [
+    ("pattern", {"pattern": ["day"] * 5}, -300, -600),
+    ("pattern", {"pattern": ["evening"] * 5}, -300, -600),
+]
+
+
+def _migrate_five_same(conn: sqlite3.Connection):
+    """같은 근무 5일 연속 감점을 앞 기본값(-300) 그대로 둔 DB 만 -600 으로 한 번 올린다 (PRAGMA user_version 9, 결정 1-127).
+    사람이 고친 값 · 지운 규칙은 건드리지 않는다."""
+    if conn.execute("PRAGMA user_version").fetchone()[0] >= 9:
+        return
+    for rid, rtype, params, score in conn.execute("SELECT id, rule_type, params, score FROM scoring_rules").fetchall():
+        p = json.loads(params or "{}")
+        for st, sp, old, new in _FIVE_SAME_SCORES:
+            if st == rtype and sp == p and score == old:
+                conn.execute("UPDATE scoring_rules SET score=? WHERE id=?", (new, rid))
+    conn.execute("PRAGMA user_version = 9")
 
 
 def _migrate_step_scores(conn: sqlite3.Connection):

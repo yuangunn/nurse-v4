@@ -9,7 +9,8 @@ from datetime import date
 import pulp
 
 from .scheduler_base import (WEEKDAY_KEYS, _OFF_TEUKGEUN_PENALTY, _SAENG_MISS_PENALTY, _ONEOFF_OVER_PENALTY, _RARE_TRANSITION_PENALTY, _TAIL_KEEPER_SHORT_PENALTY,
-                             _TRAINEE_PAIR_BONUS, _GROUP_LIMIT_PENALTY)
+                             _TRAINEE_PAIR_BONUS, _GROUP_LIMIT_PENALTY,
+                             _TEAM_JUNIOR_PENALTY, _TEAM_SPREAD_PENALTY)
 
 
 class _HighsConstraintsMixin:
@@ -984,6 +985,26 @@ class _HighsConstraintsMixin:
             miss = pulp.LpVariable(f"grp_miss_{i}", lowBound=0)
             prob += (miss >= cnt - bound) if kind == "max" else (miss >= bound - cnt), f"grp_lim_{i}"
             terms.append(-_GROUP_LIMIT_PENALTY * miss)
+
+        # ── 팀 고르게 (결정 1-129, _team_balance_items) — 막내 팀이 나머지보다 많은 만큼 · 팀 사이 차이가 2 를 넘는 만큼 ──
+        self._team_junior, self._team_spread = [], []
+        cap = len(self.nurses)
+        for i, (d, codes, act, junior) in enumerate(self._team_balance_items()):
+            cnt = {g: pulp.lpSum(x[nid][d][s] for nid in nids for s in codes if s in x[nid][d]) for g, nids in act.items()}
+            if junior in cnt:
+                ex = pulp.LpVariable(f"team_jr_{i}", lowBound=0, upBound=cap)
+                prob += ex >= cnt[junior] - pulp.lpSum(c for g, c in cnt.items() if g != junior), f"team_jr_{i}_d"
+                terms.append(-_TEAM_JUNIOR_PENALTY * ex)
+                self._team_junior.append(ex)
+            hi = pulp.LpVariable(f"team_hi_{i}", lowBound=0, upBound=cap)
+            lo = pulp.LpVariable(f"team_lo_{i}", lowBound=0, upBound=cap)
+            over = pulp.LpVariable(f"team_over_{i}", lowBound=0, upBound=cap)
+            for g, c in cnt.items():
+                prob += hi >= c, f"team_hi_{i}_{g}"
+                prob += lo <= c, f"team_lo_{i}_{g}"
+            prob += over >= hi - lo - 2, f"team_over_{i}_d"
+            terms.append(-_TEAM_SPREAD_PENALTY * over)
+            self._team_spread.append(over)
 
         # ── V 무제한 모드: 점진적 페널티 (1번째 -500, 2번째 -1000, 3번째+ -5000) ──
         if self.unlimited_v and "V" in self.ALL_SHIFTS:

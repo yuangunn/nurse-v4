@@ -153,6 +153,7 @@ class NurseScheduler(_HighsConstraintsMixin, _HighsDiagnosisMixin, _SchedulerBas
         short = getattr(self, "_priority_short", None) or (min(600, tl // 6) if tl > 1200 else 0)
         for name, exprs, limit in (("priority_saeng", [getattr(self, "_saeng_miss", [])], min(300, max(30, tl // 5))),
                                    ("priority_oneoff", [getattr(self, "_oneoff_over", [])], min(300, max(30, tl // 6))),
+                                   ("priority_team", [getattr(self, "_team_junior", [])] if short else [], short),   # 막내 팀 몰림만 — 팀 사이 차이는 감점으로
                                    ("priority_v", self._auto_v_terms(x) if short else [], short),
                                    ("priority_night", self._night_even_terms(prob, x) if short else [], short)):
             if not limit or not exprs or not exprs[-1] or (start and self._halted()):

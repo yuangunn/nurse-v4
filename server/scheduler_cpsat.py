@@ -19,7 +19,8 @@ from ortools.sat.python import cp_model
 from .models import GenerateRequest
 from .scheduler_base import (_SchedulerBase, WEEKDAY_KEYS, timeoff_class, _OFF_TEUKGEUN_PENALTY, _SAENG_MISS_PENALTY, _ONEOFF_OVER_PENALTY,
                              _RARE_TRANSITION_PENALTY, _FIXED_DATE_LEAVE, _TAIL_KEEPER_SHORT_PENALTY,
-                             _TRAINEE_PAIR_BONUS, _GROUP_LIMIT_PENALTY)
+                             _TRAINEE_PAIR_BONUS, _GROUP_LIMIT_PENALTY,
+                             _TEAM_JUNIOR_PENALTY, _TEAM_SPREAD_PENALTY)
 
 
 def _proto_fingerprint(model) -> str:
@@ -120,6 +121,7 @@ class CpSatScheduler(_SchedulerBase):
         guard = [sl for _pen, sl in self._last_resort_terms()] + list(getattr(self, "_off_slack", []))
         for name, exprs, limit in (("saeng", [list(getattr(self, "_saeng_miss", []))], min(300.0, max(30.0, tl / 5))),
                                    ("oneoff", [list(getattr(self, "_oneoff_over", []))], min(300.0, max(30.0, tl / 6))),
+                                   ("team", [list(getattr(self, "_team_junior", []))], short),      # 막내 팀 몰림만 못 박는다 — 팀 사이 차이까지 못 박으면 1오프가 10개 늘었다
                                    ("v", [guard, auto_v], short),
                                    ("night", self._night_even_terms(model, x), short)):
             if not exprs or not exprs[-1]:
@@ -1528,6 +1530,24 @@ class CpSatScheduler(_SchedulerBase):
             miss = model.NewIntVar(0, max(bound, len(nids)), f"grp_miss_{i}")
             model.Add(miss >= cnt - bound) if kind == "max" else model.Add(miss >= bound - cnt)
             terms.append(-_GROUP_LIMIT_PENALTY * miss)
+
+        # 팀 고르게 (결정 1-129, HiGHS 패리티) — 막내 팀이 나머지보다 많은 만큼 · 팀 사이 차이가 2 를 넘는 만큼
+        self._team_junior, self._team_spread = [], []
+        cap = len(self.nurses)
+        for i, (d, codes, act, junior) in enumerate(self._team_balance_items()):
+            cnt = {g: lin([x[nid][d][s] for nid in nids for s in codes if s in x[nid][d]]) for g, nids in act.items()}
+            if junior in cnt:
+                ex = model.NewIntVar(0, cap, f"team_jr_{i}")
+                model.Add(ex >= cnt[junior] - sum(c for g, c in cnt.items() if g != junior))
+                terms.append(-_TEAM_JUNIOR_PENALTY * ex)
+                self._team_junior.append(ex)
+            hi, lo, over = (model.NewIntVar(0, cap, f"team_{w}_{i}") for w in ("hi", "lo", "over"))
+            for c in cnt.values():
+                model.Add(hi >= c)
+                model.Add(lo <= c)
+            model.Add(over >= hi - lo - 2)
+            terms.append(-_TEAM_SPREAD_PENALTY * over)
+            self._team_spread.append(over)
 
         # V 무제한 모드 점진 페널티
         if self.unlimited_v and "V" in self.ALL_SHIFTS:
