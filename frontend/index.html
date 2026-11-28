@@ -54,63 +54,49 @@
 </div>
 
 <!-- ═══ 프로필 선택 화면 (app-shell 외부) ═══════════════════ -->
-<div :style="profileScreen?'position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);display:flex;align-items:center;justify-content:center':'display:none'" class="profile-overlay">
-  <div style="width:420px;max-width:95vw;background:var(--bg-card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:32px;box-shadow:0 8px 32px rgba(0,0,0,0.12)">
-    <div style="text-align:center;margin-bottom:24px">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-      <h2 style="margin:8px 0 4px;font-size:1.3rem;font-weight:600">NurseScheduler</h2>
-      <p class="text-sub" style="font-size:0.8rem">프로필을 선택하세요</p>
-    </div>
+<!-- ═══ 처음 시작 · 병동 고르기 (결정 1-128) — 병동이 없으면 '어떻게 시작할까요', 있으면 병동 목록. 하나뿐이고 비밀번호가 없으면 이 화면 없이 바로 연다 ═══ -->
+<div class="rstart-bg" x-show="profileScreen" x-cloak data-rd="start">
+  <div class="rstart">
+    <div class="rstart-brand"><span class="rhdr-mark" aria-hidden="true"></span><b>NurseScheduler</b></div>
 
-    <!-- 마스터 비밀번호 (설정된 경우) -->
-    <template x-if="hasMasterPassword">
-      <div style="margin-bottom:16px">
-        <label class="text-xs text-sub" style="display:block;margin-bottom:4px">마스터 비밀번호</label>
-        <input type="password" x-model="profileMasterInput" placeholder="마스터 비밀번호"
-               class="input" style="width:100%" @keydown.enter="profileError=''">
+    <div class="rstart-sec" x-show="startView==='choose'" data-rd="start-choose">
+      <h2>어떻게 시작할까요?</h2>
+      <div class="rstart-choices">
+        <button class="rstart-choice is-rec" data-rd="start-paste" @click="startPick('paste')"><b>지난달 번표가 있어요<i>권장</i></b><span>엑셀 번표를 붙여넣으면 간호사 명부와 지난달 근무가 한 번에 들어갑니다.</span></button>
+        <button class="rstart-choice" data-rd="start-blank" @click="startPick('blank')"><b>명부부터 직접 넣을게요</b><span>빈 병동으로 시작해 간호사를 한 명씩 넣습니다.</span></button>
+        <button class="rstart-choice" data-rd="start-demo" x-show="!(startOpened&&isDemoOpen)" @click="startDemo()"><b>먼저 둘러볼게요</b><span>예시 병동에서 근무표를 만들어 봅니다. 여기서 한 것은 저장되지 않습니다.</span></button>
       </div>
-    </template>
-
-    <!-- 프로필 목록 -->
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
-      <template x-for="p in profiles" :key="p.id">
-        <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;border:1px solid var(--border,#e5e7eb);background:var(--bg,#f9fafb);transition:all 0.15s" :style="p.is_guest?'border-style:dashed;opacity:0.8':''"
-             @mouseenter="$el.style.borderColor='var(--accent,#3b82f6)'" @mouseleave="$el.style.borderColor='var(--border,#e5e7eb)'"
-        >
-          <div style="flex:1">
-            <div style="font-weight:600;font-size:16px" x-text="p.name"></div>
-            <div class="text-sub" style="font-size:0.7rem" x-text="p.is_guest?'게스트 (종료 시 데이터 삭제)':p.created_at?p.id+' · 생성: '+p.created_at.slice(0,10):'ID: '+p.id"></div>
-          </div>
-          <div style="display:flex;align-items:center;gap:6px">
-            <template x-if="p.has_password">
-              <input type="password" x-model="profilePasswordInput" placeholder="비밀번호"
-                     class="input" style="width:120px;height:28px;font-size:14px"
-                     @keydown.enter="selectProfile(p)">
-            </template>
-            <button @click="selectProfile(p)" class="btn btn-primary btn-sm"
-                    x-text="p.is_guest?'시작':'열기'" style="height:28px;font-size:14px" title="이 프로필을 엽니다."></button>
-            <template x-if="!p.is_guest">
-              <div style="display:flex;gap:2px">
-                <button @click="openChangePw(p.id)" class="btn btn-ghost btn-xs" title="비밀번호 변경"
-                        style="padding:2px 4px;font-size:14px">PW</button>
-                <button @click="confirmDeleteProfile(p.id)" class="btn btn-ghost btn-xs" title="삭제"
-                        style="padding:2px 4px;color:var(--red);font-size:14px">X</button>
-              </div>
-            </template>
-          </div>
-        </div>
-      </template>
+      <div class="rstart-foot"><small>비밀번호는 나중에 병동 고르기 화면에서 걸 수 있습니다.</small><span class="spacer"></span>
+        <button x-show="startWards.length||startOpened" @click="startBack()" class="rbtn rbtn-quiet" title="앞 화면으로 돌아갑니다.">뒤로</button></div>
     </div>
 
-    <!-- 에러 메시지 -->
-    <div x-show="profileError" class="text-xs" style="color:var(--red);margin-bottom:8px;text-align:center" x-text="profileError"></div>
+    <form class="rstart-sec" x-show="startView==='name'" data-rd="start-name-form" @submit.prevent="startCreate()">
+      <h2 x-text="start.from==='demo' ? (demoHasOwnData() ? '이 자료로 내 병동을 만듭니다' : '내 병동을 만듭니다') : (start.kind==='paste' ? '병동 이름을 정하고 번표를 붙여넣습니다' : '병동 이름을 정하세요')"></h2>
+      <p class="rstart-desc" x-show="start.from==='demo'" x-text="demoHasOwnData() ? '붙여넣은 명부와 근무표, 사전입력을 그대로 가져갑니다.' : '예시 간호사는 가져가지 않습니다. 빈 명부로 시작합니다.'"></p>
+      <label class="rstart-field" for="start-name"><span>병동 이름</span>
+        <input id="start-name" type="text" class="rinput" x-model="start.name" placeholder="예: 71병동" maxlength="30" autocomplete="off"></label>
+      <div class="rstart-err" x-show="start.err" x-text="start.err" role="alert"></div>
+      <div class="rstart-foot"><button type="submit" class="rbtn rbtn-primary" data-rd="start-create" :disabled="start.busy" x-text="start.kind==='paste'&&start.from!=='demo' ? '만들고 번표 붙여넣기' : '시작하기'"></button>
+        <button type="button" @click="startBack()" class="rbtn rbtn-quiet" title="앞 화면으로 돌아갑니다.">뒤로</button></div>
+    </form>
 
-    <!-- 프로필 추가 -->
-    <button @click="openProfileCreate()" style="width:100%;padding:10px;font-size:0.8rem;border:1px dashed var(--border,#d1d5db);border-radius:10px;background:transparent;color:var(--text-sub,#6b7280);cursor:pointer;transition:all 0.15s"
-            onmouseover="this.style.borderColor='var(--accent,#3b82f6)';this.style.color='var(--accent,#3b82f6)'"
-            onmouseout="this.style.borderColor='var(--border,#d1d5db)';this.style.color='var(--text-sub,#6b7280)'" title="새 병동 프로필을 만듭니다.">
-      + 새 프로필 만들기
-    </button>
+    <div class="rstart-sec" x-show="startView==='pick'" data-rd="start-pick">
+      <h2>어느 병동을 열까요?</h2>
+      <label class="rstart-field" x-show="hasMasterPassword" for="start-master"><span>마스터 비밀번호</span>
+        <input id="start-master" type="password" class="rinput" x-model="profileMasterInput" placeholder="마스터 비밀번호" @keydown.enter="profileError=''"></label>
+      <div class="rstart-wards">
+        <template x-for="p in startWards" :key="p.id"><div class="rstart-ward" :data-ward="p.id">
+          <div class="who"><b x-text="p.name"></b><small x-text="p.created_at ? '만든 날 '+p.created_at.slice(0,10) : ''"></small></div>
+          <input x-show="p.has_password" type="password" class="rinput" x-model="profilePasswordInput" placeholder="비밀번호" :aria-label="p.name+' 비밀번호'" @keydown.enter="selectProfile(p)">
+          <button @click="selectProfile(p)" class="rbtn rbtn-primary" title="이 병동을 엽니다.">열기</button>
+          <button @click="openChangePw(p.id)" class="rbtn rbtn-sm rbtn-quiet" title="이 병동의 비밀번호를 걸거나 바꿉니다.">비밀번호</button>
+          <button @click="confirmDeleteProfile(p.id)" class="rbtn rbtn-sm rbtn-quiet" title="이 병동과 그 자료를 지웁니다.">삭제</button>
+        </div></template>
+      </div>
+      <div class="rstart-err" x-show="profileError" x-text="profileError" role="alert"></div>
+      <div class="rstart-foot"><button @click="start.view='choose'" class="rbtn rbtn-secondary" data-rd="start-new" title="새 병동을 만듭니다.">새 병동 만들기</button>
+        <button x-show="startGuest" @click="startDemo()" class="rbtn rbtn-quiet" data-rd="start-demo-link" title="예시 병동에서 근무표를 만들어 봅니다. 여기서 한 것은 저장되지 않습니다.">예시 병동 둘러보기</button></div>
+    </div>
   </div>
 </div>
 
@@ -165,10 +151,10 @@
 </div>
 
 <!-- 프로필 전환 모달 -->
-<div x-cloak role="dialog" aria-modal="true" aria-label="프로필 전환" :style="profileSwitchModal?'position:fixed;inset:0;z-index:9998;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center':'display:none'" @click.self="profileSwitchModal=false">
+<div x-cloak role="dialog" aria-modal="true" aria-label="병동 바꾸기" :style="profileSwitchModal?'position:fixed;inset:0;z-index:9998;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center':'display:none'" @click.self="profileSwitchModal=false">
   <div style="width:420px;max-width:95vw;background:var(--bg-card,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:28px;box-shadow:0 8px 32px rgba(0,0,0,0.15);position:relative">
     <button @click="profileSwitchModal=false" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:1.2rem;color:var(--text-sub,#6b7280);cursor:pointer;line-height:1" title="닫습니다.">&times;</button>
-    <h3 style="margin-bottom:16px;font-weight:600;font-size:1.1rem">프로필 전환</h3>
+    <h3 style="margin-bottom:16px;font-weight:600;font-size:1.1rem">병동 바꾸기</h3>
 
     <template x-if="hasMasterPassword">
       <div style="margin-bottom:12px">
@@ -183,14 +169,14 @@
              :style="p.id===currentProfile?'border-color:var(--accent);background:var(--accent-bg)':''"
              @mouseenter="if(p.id!==currentProfile)$el.style.borderColor='var(--accent)'" @mouseleave="if(p.id!==currentProfile)$el.style.borderColor='var(--border)'">
           <div style="flex:1">
-            <div style="font-weight:600;font-size:0.9rem" x-text="p.name"></div>
-            <div class="text-sub" style="font-size:14px" x-text="p.id===currentProfile?'현재 사용 중':p.is_guest?'게스트':'ID: '+p.id"></div>
+            <div style="font-weight:600;font-size:0.9rem" x-text="p.is_guest?'예시 병동':p.name"></div>
+            <div class="text-sub" style="font-size:14px" x-text="p.id===currentProfile?'지금 연 병동':p.is_guest?'둘러보기 — 여기서 한 것은 저장되지 않습니다':''"></div>
           </div>
           <template x-if="p.has_password&&p.id!==currentProfile">
             <input type="password" x-model="profilePasswordInput" placeholder="비밀번호" class="input" style="width:110px;height:26px;font-size:14px" @keydown.enter="switchToProfile(p)">
           </template>
           <template x-if="p.id!==currentProfile">
-            <button @click="switchToProfile(p)" class="btn btn-primary btn-sm" style="height:26px;font-size:14px;padding:0 12px" title="이 프로필로 바꿉니다.">전환</button>
+            <button @click="switchToProfile(p)" class="btn btn-primary btn-sm" style="height:26px;font-size:14px;padding:0 12px" title="이 병동으로 바꿉니다.">열기</button>
           </template>
           <template x-if="p.id===currentProfile">
             <span class="text-xs text-sub" style="font-style:italic">현재</span>
@@ -200,6 +186,7 @@
     </div>
 
     <div x-show="profileError" class="text-xs" style="color:var(--red);margin-bottom:8px;text-align:center" x-text="profileError"></div>
+    <button @click="startNewFromSwitch()" class="rbtn rbtn-secondary" data-rd="switch-new" title="새 병동을 만듭니다.">새 병동 만들기</button>
   </div>
 </div>
 
@@ -301,6 +288,17 @@
 <div class="app-shell" :class="tableFullscreen&&(activeTab==='preinput'||activeTab==='schedule')?'table-fullscreen':''" @keydown.escape.window="if(tableFullscreen)tableFullscreen=false">
 
 <!-- ═══ 헤더 (브랜드 · 년월 하나 · 글자 버튼) + 단계 바 — design/handoff redesign-*.dc.html ═══ -->
+<!-- 예시 병동 띠 (결정 1-128) — 예시 병동을 연 동안 늘 보인다. 닫을 때 고친 것이 있으면 말없이 지우지 않고 묻는다 -->
+<div class="rdemo" x-show="isDemo" x-cloak data-rd="demo-band" role="status">
+  <b>예시 병동입니다.</b>
+  <span x-show="!demoAsk">여기서 한 것은 저장되지 않습니다.</span>
+  <span x-show="demoAsk">고친 것이 있습니다. 예시 병동을 닫으면 사라집니다.</span>
+  <span class="spacer"></span>
+  <button @click="demoKeep()" class="rbtn rbtn-sm" :class="demoAsk?'rbtn-primary':'rbtn-secondary'" data-rd="demo-keep" x-text="demoHasOwnData() ? '이 자료로 내 병동 만들기' : '내 병동 만들기'" title="내 병동을 만듭니다. 직접 붙여넣은 명부와 근무표가 있으면 가져갑니다."></button>
+  <button x-show="!demoAsk" @click="demoClose()" class="rbtn rbtn-sm rbtn-secondary" data-rd="demo-close" title="예시 병동을 닫고 시작 화면으로 돌아갑니다.">예시 닫기</button>
+  <button x-show="demoAsk" @click="demoClose(true)" class="rbtn rbtn-sm rbtn-secondary" data-rd="demo-drop" title="고친 것을 버리고 예시 병동을 닫습니다.">버리고 닫기</button>
+  <button x-show="demoAsk" @click="demoAsk=false" class="rbtn rbtn-sm rbtn-quiet" title="예시 병동을 계속 봅니다.">계속 보기</button>
+</div>
 <header class="appbar" x-cloak>
   <div class="rhdr" data-rd="header">
     <div class="rhdr-brand">
@@ -323,7 +321,7 @@
       <button @click="toggleDark()" class="rbtn" title="화면을 어둡게 바꿉니다. 인쇄에는 영향이 없습니다."><span x-show="!darkMode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span><span x-show="darkMode"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span><span x-text="darkMode?'라이트':'다크'"></span></button>
       <button @click="showHelpModal=true" class="rbtn" title="사용법과 자주 묻는 질문을 엽니다."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20z M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3 M12 17h.01"/></svg>도움말</button>
       <template x-if="currentProfile">
-        <button @click="switchProfile()" class="rbtn" title="다른 병동 프로필로 바꿉니다. 지금 작업은 자동 저장됩니다."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/></svg>프로필 전환</button>
+        <button @click="switchProfile()" class="rbtn" title="다른 병동으로 바꾸거나 새 병동을 만듭니다. 지금 작업은 자동 저장됩니다."><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75"/></svg>병동 바꾸기</button>
       </template>
       <template x-if="_devModeUnlocked">
         <button @click="devSettingsOpen=true;loadDevDbInfo()" class="rbtn" style="color:var(--warn)" title="개발자 설정을 엽니다 (데이터 위치 · 비밀번호 · 예시 데이터).">개발자</button>
@@ -435,7 +433,7 @@
                 <td class="pick" @mousedown="rosterSelDown(idx,$event)" title="누른 채 위아래로 끌면 여러 명을 한 번에 고르거나 풉니다. Shift+누르기는 앞서 누른 줄부터 여기까지."><input type="checkbox" :checked="isNurseSelected(nurse.id)" @click="$event.detail?$event.preventDefault():toggleNurseSelect(nurse.id)" :title="nurse.name+' 선택'"/></td>
                 <td class="order" draggable="true" @dragstart="onNurseDragStart(idx)" @dragend="onNurseDragEnd()" :title="isNurseSelected(nurse.id)&&selectedNurseCount>1?`끌어서 고른 ${selectedNurseCount}명의 순서를 함께 옮깁니다.`:'끌어서 순서를 바꿉니다. 여러 명을 고른 뒤 끌면 함께 옮겨집니다.'"><span class="drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12h.01 M9 5h.01 M9 19h.01 M15 12h.01 M15 5h.01 M15 19h.01"/></svg></span><span x-text="idx+1"></span></td>
                 <td class="name"><input type="text" :value="nurse.name" @blur="inlineRename(nurse, $event.target.value)" @keydown.enter.prevent="$event.target.blur()" placeholder="이름" title="이름을 바로 고칠 수 있습니다. Enter 로 저장."/></td>
-                <td class="grp"><input type="text" :value="nurse.group" list="bulk-group-list" maxlength="3" @blur="inlineSetGroup(nurse, $event.target.value)" @keydown.enter.prevent="$event.target.blur()" placeholder="A" title="팀을 바로 고칠 수 있습니다."/></td>
+                <td class="grp" :class="nurse.group?'':'is-missing'"><input type="text" :value="nurse.group" list="bulk-group-list" maxlength="3" @blur="inlineSetGroup(nurse, $event.target.value)" @keydown.enter.prevent="$event.target.blur()" placeholder="팀" :title="nurse.group?'팀을 바로 고칠 수 있습니다.':'팀이 없습니다 — 넣어 주세요. 한 근무에 팀이 고르게 서도록 엔진이 팀을 봅니다.'"/></td>
                 <td><button @click="inlineToggleGender(nurse)" class="gender" :style="nurse.gender==='female'?'background:var(--sh-생-bg);color:var(--sh-생-fg)':'background:var(--sh-D-bg);color:var(--sh-D-fg)'" x-text="nurse.gender==='female'?'여':'남'" title="누르면 성별이 바뀝니다. 여성만 생리휴가가 배정됩니다."></button></td>
                 <td class="chips-cell"><div class="chips"><template x-for="s in allWorkShifts" :key="s"><button type="button" @click="inlineToggleShift(nurse, s)" class="shift-chip" :class="nurse.capable_shifts.includes(s)?'':'off'" :data-shift="nurse.capable_shifts.includes(s)?s:null" x-text="s" :title="rdShiftTip(s)+' — '+(nurse.capable_shifts.includes(s)?'켜짐 · 누르면 꺼짐':'꺼짐 · 누르면 켜짐')"></button></template></div></td>
                 <td><button @click="inlineToggleNightThisMonth(nurse)" class="nk" :class="rdNk(nurse).cls" x-text="rdNk(nurse).label" :title="rdNk(nurse).title"></button></td>
@@ -1539,7 +1537,7 @@
     <button @click="mobileToolsOpen=!mobileToolsOpen" title="폰에서도 사전입력을 고칠 수 있게 편집 도구를 켭니다. 잘못 누르기 쉬우니 병동 컴퓨터를 권합니다."><b>편집 도구</b><small x-text="mobileToolsOpen?'켜짐':'꺼짐 (보기 전용)'"></small><span class="rtoggle" :class="mobileToolsOpen?'on':''"></span></button>
   </div>
   <div class="grp">
-    <button @click="switchProfile();showMobileMore=false" title="다른 병동 프로필로 바꿉니다."><b>프로필 전환</b><small x-text="rdWard"></small><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    <button @click="switchProfile();showMobileMore=false" title="다른 병동으로 바꾸거나 새 병동을 만듭니다."><b>병동 바꾸기</b><small x-text="rdWard"></small><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
   </div>
 </div>
 
@@ -1779,7 +1777,7 @@
     <div class="rmodal-body">
       <div class="rgrid3">
         <label class="rfield">이름<input type="text" class="rinput" x-model="nurseModal.data.name" placeholder="홍길동" title="이름"/></label>
-        <label class="rfield">팀<input type="text" class="rinput" x-model="nurseModal.data.group" placeholder="A" maxlength="3" title="팀 (A·B·C 등) — 한 사람 하나. 여러 그룹은 명부 위 그룹 띠에서 넣습니다"/></label>
+        <label class="rfield">팀 (꼭)<input type="text" class="rinput" x-model="nurseModal.data.group" placeholder="A" maxlength="3" required title="팀 (A·B·C 등) — 한 사람 하나, 꼭 넣습니다. 한 근무에 팀이 고르게 서도록 엔진이 팀을 봅니다. 여러 그룹은 명부 위 그룹 띠에서 넣습니다"/></label>
         <div class="rfield">성별<div class="rseg"><label :class="nurseModal.data.gender==='female'?'on':''" title="여성 — 생리휴가가 배정됩니다"><input type="radio" x-model="nurseModal.data.gender" value="female"/>여</label><label :class="nurseModal.data.gender==='male'?'on':''" title="남성"><input type="radio" x-model="nurseModal.data.gender" value="male"/>남</label></div></div>
       </div>
       <div>

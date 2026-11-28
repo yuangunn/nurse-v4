@@ -303,3 +303,24 @@ def test_requests_for_another_or_closed_profile_are_refused(env):
     assert c.get("/api/nurses", headers={"X-Profile": "%EB%B3%91%EB%8F%99"}).status_code == 409   # 한글 ID 는 퍼센트 인코딩으로 온다
     c.post("/api/profiles/close")
     assert c.get("/api/nurses", headers=h).status_code == 409
+
+
+def test_new_ward_starts_without_sample_nurses_and_can_take_the_demo_data(env):
+    """예시 간호사는 예시 병동(게스트)에만 — 새 병동은 빈 명부로 시작한다. 예시 병동에서 직접 넣은 자료는 새 병동으로 옮길 수 있다 (결정 1-128)."""
+    client, root = env
+    from server import profiles as prof
+    prof.init_default_profiles()
+    assert client.post("/api/profiles/create", json={"id": "w1", "name": "71병동"}).status_code == 200
+    assert client.post("/api/profiles/open", json={"id": "w1", "password": ""}).json()["ok"]
+    assert client.get("/api/nurses").json() == [], "새 병동에는 예시 간호사가 없다"
+    assert client.post("/api/profiles/open", json={"id": "guest", "password": ""}).json()["ok"]
+    sample = client.get("/api/nurses").json()
+    assert len(sample) == 18 and all(n["name"].startswith("*") for n in sample), "예시 병동에는 예시 간호사 18명"
+    for n in sample:
+        client.delete(f"/api/nurses/{n['id']}")
+    client.post("/api/nurses", json={"id": "n1", "name": "간호01", "group": "A", "gender": "female", "capable_shifts": ["D", "E", "N"], "seniority": 0})
+    assert client.post("/api/profiles/create", json={"id": "w2", "name": "72병동", "from_guest": True}).status_code == 200
+    assert client.post("/api/profiles/open", json={"id": "w2", "password": ""}).json()["ok"]
+    assert [n["name"] for n in client.get("/api/nurses").json()] == ["간호01"], "예시 병동에서 넣은 명부를 가져온다"
+    assert client.post("/api/profiles/open", json={"id": "w1", "password": ""}).json()["ok"]
+    assert client.get("/api/nurses").json() == [], "다시 열어도 예시 간호사가 들어가지 않는다"

@@ -464,6 +464,7 @@ function app() {
       // 프로필 목록 로드 → 프로필 선택 화면 표시
       await this._loadProfiles();
       this.profileScreen=true;
+      this.startAuto();   // 병동이 하나뿐이고 비밀번호가 없으면 고르는 화면 없이 연다 (결정 1-128)
 
       // 전역 키보드 단축키
       if(!window._nsKeydownBound){
@@ -535,6 +536,7 @@ function app() {
 
     async _initApp(){
       // 프로필 열린 후 앱 데이터 로드
+      this.startOpened=true;
       this._prevJuhuYM='';this.prevMonthJuhu={};   // 지난달 주휴 날짜는 프로필(병동)마다 — 같은 달이어도 다시 받는다
       await Promise.all([this.loadNurses(),this.loadRules(),this.loadRequirements(),this.loadShifts(),this.loadScoringRules(),this.loadSavedList(),this.loadPrevSavesList()]);
       this._checkPendingGenerate();
@@ -544,11 +546,11 @@ function app() {
       this._startAutoSave();
       this.initAutoDark();
       this.loadTemplates();
-      this._initScoringSliders();
       this._checkPrevMonthCarryover();
       this.checkFirstRun();
       this.loadFairnessLedger();
       this.rdInit();
+      this.demoFill();
     },
 
     // 글자 크기 — rem(옛 화면)과 --fs-k(리디자인 토큰 배율, 기본 14px = 1) 둘 다 바꾼다

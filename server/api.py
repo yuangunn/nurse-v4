@@ -360,8 +360,10 @@ def create_profile(body: dict):
     is_guest = body.get("is_guest", False)
     if not profile_id or not name:
         raise HTTPException(400, "프로필 ID와 이름을 입력해주세요.")
+    # 예시 병동을 연 채 '이 자료로 내 병동 만들기' — 그 DB 를 새 병동으로 옮긴다 (결정 1-128)
+    copy_from = str(prof._db_path_for_profile("_guest_temp")) if body.get("from_guest") and _current_profile_id == "guest" else None
     with _profile_lock:
-        result = prof.create_profile(profile_id, name, password, is_guest)
+        result = prof.create_profile(profile_id, name, password, is_guest, copy_from=copy_from)
     if not result.get("ok"):
         raise HTTPException(400, result.get("error", "프로필 생성 실패"))
     return result
@@ -397,7 +399,7 @@ def open_profile(body: dict):
         db.open_db(result["db_path"])
         _current_profile_id = profile_id
         _current_profile_password = password if not result.get("is_guest") else ""
-        db.init_db()
+        db.init_db(seed_nurses=bool(result.get("is_guest")))    # 예시 간호사는 예시 병동에만 (결정 1-128)
 
         # 한 번 열릴 때 유령 간호사 참조 정리 (과거 데이터 호환)
         try:
