@@ -52,7 +52,7 @@ function app() {
     vReport:null,            // 🧾 연차(V) 자동 배정 설명 (서버 _v_report, 제1원칙 8 · M6 P4)
     mobileToolsOpen:false,   // 📱 폰에서 사전입력 편집 도구(툴바·범례) 펼침 — 기본은 보기 전용 (M7-E)
     staffingAlerts:null, fairnessLedger3m:null,
-    solver:'highs', diagnosing:false, fixing:false, diagResult:null, diagOpen:false, fixResult:null,
+    solver:'cpsat', diagnosing:false, fixing:false, diagResult:null, diagOpen:false, fixResult:null,
     tableFullscreen:false,
     mipGapPercent:null, scheduleStopped:false, estimatedSeconds:0,
     statusMessage:'', statusOk:true, savedSchedules:[],

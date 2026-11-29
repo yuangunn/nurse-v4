@@ -870,8 +870,8 @@
         <div class="row"><span class="lbl">계산 방식</span>
           <div class="ctl">
             <div class="rseg">
-              <label :class="solver==='highs'?'on':''" title="보통은 이것으로 충분합니다."><input type="radio" name="solver" value="highs" x-model="solver"/>기본</label>
-              <label :class="solver==='cpsat'?'on':''" title="안 될 때 원인을 더 정확히 짚어 줍니다."><input type="radio" name="solver" value="cpsat" x-model="solver"/>다른 방식</label>
+              <label :class="solver==='cpsat'?'on':''" title="보통은 이것으로 충분합니다. 야간과 팀을 먼저 고르게 맞추고, 짧은 시간에도 표를 냅니다."><input type="radio" name="solver" value="cpsat" x-model="solver"/>기본</label>
+              <label :class="solver==='highs'?'on':''" title="20분 넘게 오래 찾을 때 씁니다. 찾는 도중의 표를 보여 주고, 가능한 최고와의 차이를 더 정확히 잽니다. 짧게 찾을 때는 야간·팀 고르기가 덜 맞습니다."><input type="radio" name="solver" value="highs" x-model="solver"/>오래 · 정밀</label>
               <label :class="solver==='race'?'on':''" title="두 방식을 동시에 돌려 먼저 끝나는 쪽을 씁니다."><input type="radio" name="solver" value="race" x-model="solver"/>둘 다 돌려 빠른 쪽</label>
             </div>
             <div class="line"><span class="sub" x-text="solver==='cpsat'?'안 될 때 원인을 더 정확히 짚어 줍니다':solver==='race'?'두 방식을 동시에 돌려 먼저 끝나는 쪽을 씁니다':'보통은 이걸로 충분합니다'"></span></div>

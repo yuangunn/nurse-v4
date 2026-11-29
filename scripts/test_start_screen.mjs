@@ -69,7 +69,7 @@ function make() { const a = app(); a.toast = () => {}; a.api = async () => ({});
   a.currentProfile = 'guest'; a.nurses = [{ id: 'n1', name: '간호01', group: 'A' }]; assert.equal(a.demoHasOwnData(), true);
   a.demoKeep(); assert.deepEqual([a.startView, a.start.from, a.profileScreen], ['name', 'demo', true]);
   assert.equal(a._basePayload().solver, 'cpsat', '예시 병동은 표가 빨리 나오는 엔진으로');
-  a.currentProfile = 'w1'; assert.equal(a._basePayload().solver, 'highs');
+  a.currentProfile = 'w1'; assert.equal(a._basePayload().solver, 'cpsat', '기본 풀이 방식도 같다 (결정 1-130)'); a.solver = 'highs'; assert.equal(a._basePayload().solver, 'highs', '오래 · 정밀을 고르면 그 방식으로');
 }
 // ⑤ 명부 — 팀은 꼭 넣는다
 {

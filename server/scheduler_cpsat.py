@@ -11,6 +11,7 @@ Phase 4a: 변수 도메인 + 선형 하드 제약 + 피저빌리티 solve.
 from __future__ import annotations
 
 import os
+import time
 from datetime import date
 from typing import Dict
 
@@ -66,10 +67,12 @@ class _CpSatProgress:
 class _CpSatCb(cp_model.CpSolverSolutionCallback):
     """incumbent마다 진행 갱신·로그 push·취소 확인 (HiGHS 콜백 패리티).
     주의: 콜백은 개선 incumbent에서만 호출 → 취소 지연은 max_time_in_seconds가 백스톱."""
-    def __init__(self, prog: _CpSatProgress, log_sink):
+    def __init__(self, prog: _CpSatProgress, log_sink, table_fn=None):
         super().__init__()
         self._p = prog
         self._log = log_sink
+        self._table_fn = table_fn      # 찾는 도중의 표 (결정 1-130) — 값 읽는 함수를 받아 표를 돌려준다
+        self._last_table = 0.0
 
     def on_solution_callback(self):
         if self._p.cancelled:   # 멈춘 풀이(중지·레이스 패자)는 진행·기록을 남기지 않는다 — 다음 생성에 섞였다
@@ -91,6 +94,16 @@ class _CpSatCb(cp_model.CpSolverSolutionCallback):
         if self._log:
             self._log({"type": "log",
                        "msg": f"[CP-SAT] incumbent {ov:.0f} · bound {bound:.0f} · branches {self._p.nodes}"})
+        # 찾는 도중의 표 — 더 나은 답이 나올 때마다 화면에 보낸다(몰려 나올 때는 4초에 하나). 레이스는 두 엔진의 표가 섞여 보내지 않는다
+        if self._table_fn:
+            try:
+                from . import solver_progress
+                now = time.time()
+                if now - self._last_table >= solver_progress.PARTIAL_MIN_GAP_SEC and not solver_progress.in_race_thread():
+                    self._last_table = now
+                    solver_progress.push_table(self._table_fn(self.Value))
+            except Exception:
+                pass
 
 
 class CpSatScheduler(_SchedulerBase):
@@ -104,6 +117,18 @@ class CpSatScheduler(_SchedulerBase):
         """다음 풀이를 시작하지 않는다 — 이 풀이가 취소됐거나(중지·레이스 정리) 사용자 중지·레이스 패자."""
         from . import solver_progress
         return prog.cancelled or solver_progress.is_cancelled() or solver_progress.was_cancel_all()
+
+    def _partial_fn(self, x, stage: str = "score"):
+        """찾는 도중의 표를 만드는 함수 (결정 1-130) — 값 읽는 함수(콜백의 Value · 풀이의 Value)를 받아 끝난 풀이와 같은 길로 표를 만든다."""
+        def build(value) -> Dict:
+            from .scheduler import NurseScheduler      # 풀린 칸 세기는 HiGHS 와 한 곳에서
+            schedule, extended = self._extract_solution(x, lambda v: value(v))
+            scores, details = self._compute_nurse_scores(schedule)
+            relaxed = NurseScheduler._relaxed_cells_of(self, schedule)[0] if self.allow_pre_relax else {}
+            return {"success": True, "partial": True, "schedule": schedule, "extended_schedule": extended,
+                    "nurse_scores": scores, "nurse_score_details": details, "relaxed_cells": relaxed,
+                    "message": "찾는 도중에 나온 표입니다.", "stage": stage}
+        return build
 
     def _priority_pass(self, model, x) -> bool:
         """원티드 다음으로 먼저 맞추는 것을 **모양보다 먼저** 푼다 — 생휴 → 한 사람의 1오프 한도 → 자동 연차 → 이 달 야간 고르기
@@ -147,6 +172,11 @@ class CpSatScheduler(_SchedulerBase):
                 break
             for i, e in enumerate(exprs):
                 model.Add(sum(e) <= sum(int(s.Value(v)) for v in e))
+            try:        # 단계가 낸 표도 화면에 — 첫 표가 모양 풀이를 기다리지 않게
+                if not solver_progress.in_race_thread():
+                    solver_progress.push_table(self._partial_fn(x, "priority")(s.Value))
+            except Exception:
+                pass
             model.ClearHints()
             for days in x.values():
                 for cell in days.values() if isinstance(days, dict) else days:
@@ -257,7 +287,7 @@ class CpSatScheduler(_SchedulerBase):
                                          cons=len(proto.constraints))
         except Exception:
             pass
-        cb = _CpSatCb(prog, _log_sink)
+        cb = _CpSatCb(prog, _log_sink, self._partial_fn(x))
         prog.solver = solver  # cancel() → stop_search() 즉시 중단 경로
         prog.fingerprint = fingerprint
         solver_progress.register(prog)
@@ -572,7 +602,7 @@ class CpSatScheduler(_SchedulerBase):
             p1.solver = s1
             solver_progress.register(p1)
             try:
-                st1 = None if self._halted(p1) else s1.Solve(model, _CpSatCb(p1, _relax_log_sink))
+                st1 = None if self._halted(p1) else s1.Solve(model, _CpSatCb(p1, _relax_log_sink, self._partial_fn(x, "keep")))
             finally:
                 solver_progress.unregister(p1)
             if st1 is None or p1.cancelled or st1 == cp_model.INFEASIBLE:   # 멈췄거나 완화로도 안 된다 — 2단계 없이
@@ -608,7 +638,7 @@ class CpSatScheduler(_SchedulerBase):
         solver.parameters.relative_gap_limit = stage2_gap
         solver.parameters.num_workers = max(1, min(8, os.cpu_count() or 4))
         solver.parameters.random_seed = 1
-        cb = _CpSatCb(prog, _relax_log_sink)
+        cb = _CpSatCb(prog, _relax_log_sink, self._partial_fn(x))
         prog.solver = solver
         prog.fingerprint = fingerprint
         solver_progress.register(prog)
