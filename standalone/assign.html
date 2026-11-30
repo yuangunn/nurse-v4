@@ -834,6 +834,52 @@
   /* ── 배정표 양식 보기 (M11 ②, 2026-09-28) — 엑셀 양식을 그대로 그린 종이 + 오른쪽 설명 열.
      종이는 다크 모드에서도 흰 바탕(엑셀 그대로). 층은 바탕·눈금·선·글자·그림·표시 — 글자가 한 층이라 넘친 글자가 옆 칸 바탕에 안 가린다 */
   #scrForm.screen{max-width:1836px}
+  /* ── 엑셀 편집 (결정 2-58) — 양식 보기 위에 얹는 틀: 도구 줄 · 칸 내용 줄 · 열 글자/행 번호 · 고른 칸 ── */
+  #scrForm:not(.xl) #xlBar,#scrForm:not(.xl) #xlFx{display:none}
+  #scrForm.xl>.wknav{display:none}
+  #scrForm.xl.screen{max-width:none}
+  #xlBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  #xlBar .ttl{font-weight:800;font-size:17px;margin:0 8px 0 4px;white-space:nowrap}
+  #xlBar .ttl small{font-weight:600;color:var(--ink-3);font-size:12.5px;margin-left:8px}
+  #xlBar .sp{flex:1} #xlBar .sep{width:1px;height:22px;background:var(--rule-2);margin:0 2px}
+  #xlBar .seg button.on{background:var(--ink);color:var(--paper);font-weight:700}
+  #xlBar button:disabled{opacity:.4;cursor:default}
+  #xlFx{display:flex;align-items:center;background:var(--card);border-radius:10px;box-shadow:var(--shadow-card);margin-bottom:10px;min-height:40px;overflow:hidden}
+  #xlFx .ref{width:74px;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;font-weight:800;border-right:1px solid var(--rule-2);font-variant-numeric:tabular-nums}
+  #xlFx .kind{margin:0 0 0 10px;padding:3px 10px;border-radius:999px;background:var(--ok-bg);color:var(--ok);font-weight:700;font-size:12.5px;white-space:nowrap}
+  #xlFx .kind:empty{display:none}
+  #xlFx input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;height:40px;outline:none}
+  #xlFx input:disabled{color:var(--ink-3)}
+  #scrForm.xl #fvPaper{padding:0;background:var(--paper-3);position:relative;max-height:none;height:calc(100vh - var(--tbH,60px) - 150px);min-height:320px}
+  #scrForm.xl #fvSheet{padding:30px 16px 24px 46px}
+  #scrForm.xl.pg #fvSheet{padding:24px 16px;display:flex;justify-content:center}
+  .xs>.xlHd{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;overflow:visible;z-index:8} .xs>.xlHdR{z-index:9}
+  .xlHd span{position:absolute;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:var(--paper-2);color:var(--ink-3);
+    font:600 calc(11px / var(--fvz,1)) 'Pretendard Variable',Pretendard,sans-serif;font-variant-numeric:tabular-nums;pointer-events:auto;cursor:pointer;user-select:none}
+  .xlHd .c{top:calc(-22px / var(--fvz,1));height:calc(20px / var(--fvz,1));border-right:1px solid var(--rule-2);cursor:default;box-shadow:0 calc(-9px / var(--fvz,1)) 0 var(--paper-3)}
+  .xlHd .r{left:calc(-36px / var(--fvz,1));width:calc(34px / var(--fvz,1));border-bottom:1px solid var(--rule-2);box-shadow:calc(-11px / var(--fvz,1)) 0 0 var(--paper-3)}
+  .xlHd .r:hover{background:var(--rule-2);color:var(--ink)}
+  .xlHd span.on{background:var(--ink);color:var(--card)}
+  #scrForm.xl.pg .xlHd{display:none}
+  #xlSelBox{position:absolute;display:none;pointer-events:none;z-index:6;box-shadow:0 0 0 calc(2px / var(--fvz,1)) var(--down),0 0 0 calc(5px / var(--fvz,1)) rgba(37,99,235,.16)}
+  #xlSub b{color:var(--ok);font-weight:700;margin-left:8px} #xlSub b.warn{color:var(--warn)}
+  #xlEd.on{opacity:1;pointer-events:auto}
+  #xlEd{position:fixed;z-index:60;display:none;opacity:0;pointer-events:none;box-sizing:border-box;border:2px solid var(--down);border-radius:2px;background:#fff;color:#000;padding:2px 4px;resize:none;outline:none;
+    font:14px/1.3 '맑은 고딕','Malgun Gothic','Apple SD Gothic Neo','Pretendard Variable',sans-serif;box-shadow:0 4px 14px rgba(15,17,21,.25)}
+  #xlMenu{position:fixed;z-index:61;display:none;background:var(--card);border-radius:10px;box-shadow:var(--shadow-pop);padding:6px;min-width:230px;font-size:13.5px}
+  #xlMenu button{display:flex;width:100%;justify-content:space-between;gap:16px;align-items:baseline;border:0;background:transparent;box-shadow:none;border-radius:6px;padding:8px 10px;text-align:left;font-size:13.5px;min-height:0}
+  #xlMenu button:hover:not(:disabled){background:var(--paper-2)} #xlMenu button:disabled{color:var(--ink-4)}
+  #xlMenu small{color:var(--ink-3);font-size:12px;font-weight:500} #xlMenu hr{border:0;border-top:1px solid var(--rule);margin:4px 0}
+  #fvSide .xlBlk{padding:14px 0;border-top:1px solid var(--rule)} #fvSide .xlBlk:first-child{border-top:0;padding-top:0}
+  #fvSide .xlBlk h4{margin:0 0 8px;font-size:14px;font-weight:800} #fvSide .xlBlk h4 small{color:var(--ink-3);font-weight:600;margin-left:6px}
+  #fvSide .xlBlk p{margin:6px 0 0;color:var(--ink-3);font-size:12.5px;line-height:1.5}
+  #fvSide .xlBlk select{width:100%;font:inherit;font-size:13.5px;padding:8px 10px;border-radius:8px;border:0;box-shadow:inset 0 0 0 1px var(--rule-2);background:var(--card);color:var(--ink)}
+  #fvSide .xlMeter{height:8px;border-radius:99px;background:var(--paper-2);overflow:hidden;margin:2px 0 6px} #fvSide .xlMeter i{display:block;height:100%;background:var(--ok)} #fvSide .xlMeter.warn i{background:var(--warn)}
+  #fvSide .xlBlk .inl{margin-top:8px}
+  #fvSide .xlSeat{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0} #fvSide .xlSeat b.chg{color:var(--down)}
+  #xlPrint{display:none}
+  @media print{ body.xlPrinting>*:not(#xlPrint){display:none !important} body.xlPrinting{background:#fff !important;padding:0 !important;margin:0 !important}
+    body.xlPrinting #xlPrint{display:block !important} #xlPrint .pg{margin:0 auto;overflow:hidden} #xlPrint .xs{box-shadow:none} }
   #fvModeSeg button.on{background:var(--ink);color:var(--paper);font-weight:700}
   #fvZoomSeg button.on,#fvGridBtn.on{background:var(--paper-2);color:var(--ink);font-weight:800;box-shadow:inset 0 0 0 1px var(--rule-2)}
   .fvHead{display:flex;flex-direction:column;min-width:0;max-width:420px}
@@ -1098,6 +1144,8 @@
     <span class="wkTools">
       <button class="act lite" onclick="addWorker()" title="쉬는 사람(OF·연차 등)을 그 날 근무로 올립니다 — 배정표에서 이름을 눌러도 같은 단추가 있습니다">＋ 쉬는 간호사 넣기</button>
       <button class="act lite" onclick="show('edit')" title="이 달 근무표를 칸마다 고칩니다">근무표 고치기</button>
+      <button class="act lite" id="btnXlEdit" onclick="openXlEdit()" title="배정표 양식을 엑셀처럼 띄워 고칩니다 — 아래 물품 체크·CPR·화재 칸까지, 행을 넣고 빼고, A4 한 장으로 바로 인쇄합니다">엑셀 편집</button>
+      <button class="act lite" id="btnWkPrint" onclick="printWeekForm()" title="이번 주 배정표를 병동 양식 모양 그대로 A4 한 장에 인쇄합니다 — 엑셀을 거치지 않습니다">인쇄</button>
       <button class="act lite" onclick="show('paste')" title="엑셀에서 복사한 근무표를 붙여넣습니다">새 근무표 넣기</button>
       <span class="wkSep"></span>
       <button id="btnDay" class="act lite" onclick="openDay()" title="하루치 어싸인표를 병동 한글 양식 그대로 인쇄하거나 한글 파일로 받습니다 — 표의 날짜를 눌러도 됩니다">하루 어싸인표</button>
@@ -1241,6 +1289,32 @@
       </span>
     </span>
   </div>
+  <!-- 엑셀 편집 (결정 2-58) — 배정표 화면의 [엑셀 편집]으로 들어온다. 관리의 [양식 보기]는 위 머리줄 그대로 -->
+  <div id="xlBar">
+    <button class="act lite" onclick="xlLeave()" title="배정표 화면으로 돌아갑니다 — 저장하지 않은 편집은 남아 있어 다시 들어오면 이어집니다">← 배정표</button>
+    <span class="ttl">엑셀 편집<small id="xlSub"></small></span>
+    <button class="act lite" id="xlUndoBtn" onclick="xlUndo()" title="방금 고친 것을 되돌립니다 (Ctrl+Z)">↶ 되돌리기</button>
+    <button class="act lite" id="xlRedoBtn" onclick="xlRedo()" title="되돌린 것을 다시 합니다 (Ctrl+Y)">↷ 다시</button>
+    <span class="sep"></span>
+    <button class="act lite" onclick="xlRowAct('below')" title="고른 칸 아래에 행을 하나 넣습니다 — 근무 구역 안이면 그 근무의 자리가 하나 늘어납니다">＋ 행 넣기</button>
+    <button class="act lite" onclick="xlRowAct('del')" title="고른 칸의 행을 지웁니다 — 근무 구역 안이면 그 근무의 마지막 자리 줄을 뺍니다">－ 행 지우기</button>
+    <button class="act lite" onclick="xlMerge()" title="고른 칸들을 한 칸으로 합칩니다 — 이미 합친 칸을 고르면 풉니다 (Shift+클릭으로 여러 칸을 고릅니다)">칸 합치기 · 풀기</button>
+    <span class="sep"></span>
+    <span class="seg" id="xlModeSeg">
+      <button data-m="map" onclick="fvSet('mode','map')" title="양식 그대로 보며 고칩니다 — 색칠한 칸은 앱이 채우는 칸입니다">양식 그대로</button>
+      <button data-m="fill" onclick="fvSet('mode','fill')" title="이번 주 배정표를 채운 모습 — 인쇄될 모습 그대로입니다">이번 주로 채워 보기</button>
+    </span>
+    <span class="sp"></span>
+    <span class="seg" id="xlZoomSeg">
+      <button data-z="page" onclick="fvSet('zoom','page')" title="A4 한 장을 통째로 봅니다">한 장 보기</button>
+      <button data-z="fit" onclick="fvSet('zoom','fit')" title="종이를 화면 폭에 맞춥니다">폭 맞춤</button>
+      <button data-z="1" onclick="fvSet('zoom','1')" title="엑셀 100% 크기로 봅니다">100%</button>
+    </span>
+    <button class="act lite" onclick="xlPrint()" title="이번 주 배정표를 이 양식 모양 그대로 A4 한 장에 인쇄합니다 — 엑셀을 거치지 않습니다">인쇄</button>
+    <button class="pri act" id="xlSaveBtn" onclick="fvSave()" title="고친 양식을 우리 병동 양식으로 저장합니다 — 배정표 화면과 엑셀 내보내기가 이 양식을 따릅니다">저장</button>
+  </div>
+  <div id="xlFx"><span class="ref" id="xlRef"></span><span class="kind" id="xlKind"></span>
+    <input id="xlInput" type="text" autocomplete="off" spellcheck="false" aria-label="고른 칸의 글자" placeholder="칸을 고르면 글자가 여기 나옵니다"></div>
   <div class="dayWrap fvWrap">
     <div id="fvPaper" class="card"><div id="fvSheet"></div></div>
     <aside id="fvSide" class="card"></aside>
@@ -1298,6 +1372,7 @@
   <div id="wizBody"></div>
   <div id="wizFoot"></div>
 </div></div>
+<div id="xlPrint"></div><div id="xlMenu"></div><textarea id="xlEd" aria-label="칸 글자 고치기"></textarea>
 <div id="printArea"><div class="sheet"><div class="col" style="justify-content:center;align-items:center;text-align:center;gap:6mm"><div style="font-size:16pt;font-weight:800">배정표는 화면 인쇄를 쓰지 않습니다</div><div style="font-size:11pt;line-height:1.7">배정표 화면의 [이번 주 배정표 엑셀로 내보내기]로 받아 엑셀에서 손본 뒤 인쇄하세요.<br>하루 어싸인표는 그 화면의 [인쇄]를 쓰세요.</div></div></div></div>
 <div id="drop">파일을 놓으세요 (.xlsx 근무표 / .js·.json 데이터·백업)</div>
 <div id="tourShield" onclick="tourNext()"></div><div id="tourHole"></div><div id="tourBox"></div>
@@ -3370,14 +3445,16 @@ const connected=()=>!!fileHandle||!!nativeInfo||!!window.__memoryMode;
 function show(name){
   if(name!=='start'&&!connected()){ name='start'; }
   if(curScr==='form'&&name!=='form'&&fvDirty()){
-    if(!confirm(`저장하지 않고 고친 것(${fvChangedCount()}곳)이 양식 보기에 있습니다.\n저장하지 않고 나갈까요? (취소를 누르면 양식 보기에 남습니다)`)) return;
-    fvDraft=null; }
+    if(fvXl) toast('저장하지 않은 엑셀 편집이 남아 있습니다 — [엑셀 편집]으로 돌아오면 이어집니다',5000);   // 묻지 않고 초안을 남긴다
+    else{ if(!confirm(`저장하지 않고 고친 것(${fvChangedCount()}곳)이 양식 보기에 있습니다.\n저장하지 않고 나갈까요? (취소를 누르면 양식 보기에 남습니다)`)) return;
+      fvDraft=null; } }
+  if(curScr==='form'&&name!=='form'){ xlEditOn=false; const ed=$('#xlEd'); ed.classList.remove('on'); ed.style.display='none'; xlMenuClose(); }
   curScr=name;
   renderFileInfo(); renderOnboard(); renderWardChip();
   for(const k in SCREENS) $('#'+SCREENS[k]).style.display=(k===name)?'':'none';
   $('.tbTabs').style.visibility=connected()?'':'hidden';   // 파일이 없으면 탭을 눌러도 시작 화면이다
   const tabOn={tabWeek:['week','day'],tabEdit:['edit','paste'],tabAdmin:['admin','form']};
-  for(const id in tabOn){ const b=$('#'+id), on=tabOn[id].includes(name); b.classList.toggle('on',on);
+  for(const id in tabOn){ const b=$('#'+id), on=name==='form'&&fvXl?id==='tabWeek':tabOn[id].includes(name); b.classList.toggle('on',on);
     if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }
   if(name==='week') renderWeek();
   if(name==='edit'){ edY=wkSunday.getFullYear(); edM=wkSunday.getMonth()+1; renderEditGrid(); }
@@ -3551,6 +3628,7 @@ function dayInfo(iso){
   }
   return has?day:null;
 }
+const tplNoMid=()=>!!(TPL&&TPL.__noMid);
 function midsOf(iso){
   const out=[];
   for(const n of store.order){
@@ -4018,7 +4096,7 @@ function renderWeek(){
       });
       h+='</tr>';
       // 양식이 중간번 자리를 따로 갖고 있으면(82) 아래에 또 붙이지 않는다
-      if(P==='D'&&li===nRows-1&&!slots.some(x=>/^중간번?$/.test(x))){
+      if(P==='D'&&li===nRows-1&&!slots.some(x=>/^중간번?$/.test(x))&&!tplNoMid()){
         h+=`<tr style="height:30px"><td class="midlab" colspan="2">중간번</td>${days.map(d=>
           `<td colspan="${noRm?1:2}" class="mid${tdCls(d)}">${midsOf(isoOfD(d)).map(esc).join(', ')}</td>`).join('')}</tr>`;
       }
@@ -4057,7 +4135,7 @@ function renderWeekWarnings(days,infos){
   const wb=$('#wkWarn');
   const w=[]; const push=(lv,html,fix)=>w.push({lv,html,fix});
   const md=iso=>iso.slice(5,7)+'/'+iso.slice(8,10);
-  const capMiss={}, capMissG={}, chgMiss=[], trMiss={}, roomIssue={}, noSched=[], hand={};
+  const capMiss={}, capMissG={}, chgMiss=[], trMiss={}, roomIssue={}, noSched=[], hand={}, noSeat=[];
   const allRooms=(store.rooms||[]).map(r=>String(r[0]));
   const allBeds=expandBeds(allRooms);              // 병상 단위 — 나눠 본 방도 빠짐없이 센다
   const anyDay=infos.some(Boolean);
@@ -4071,6 +4149,8 @@ function renderWeekWarnings(days,infos){
       }
     }
     if(!day){ if(anyDay) noSched.push(iso); return; }
+    // 양식에서 중간번 줄을 지웠으면(엑셀 편집, 결정 2-58) 그 날 중간번인 사람은 배정표에 자리가 없다
+    if(tplNoMid()){ const ms=midsOf(iso); if(ms.length) noSeat.push(`${md(iso)} ${ms.map(esc).join(', ')}`); }
     // 양식 칸보다 사람이 많으면 인쇄물에서 사라진다 — 서식마다 자리 수가 다르므로 secRows 로 센다
     // (102 는 D·E 가 4자리이고 대체 줄이 없다. 101·122 는 5·5·3)
     for(const P of ['D','E','N']){
@@ -4191,6 +4271,7 @@ function renderWeekWarnings(days,infos){
     push('err',`${esc(nm)} — ${capMiss[nm].join(', ')}: 가능 근무가 아닙니다${gs.length?` (${gs.map(x=>`'${esc(x)}'`).join('·')} 그룹에서 꺼 둔 근무)`:''}. 관리 > 간호사 관리에서 확인하세요.`,'caps'); }
   if(chgMiss.length) push('err',`차지 가능한 사람이 없어 자격 없이 차지가 됐습니다 — ${chgMiss.join(', ')}. 관리 > 간호사 관리에서 DC·EC·NC 를 확인하세요.`,'caps');
   for(const key in roomIssue){ const L=roomIssue[key]; push('err',`${L.length>=15?'이번 주 대부분':L.join(', ')} — ${key}. 관리 > 방 구성(또는 그날 방 수정)을 확인하세요.`,'schemes'); }
+  if(noSeat.length) push('warn',`<b>양식에 자리가 없는 사람</b> — 중간번 ${noSeat.join(' · ')}. 양식에 중간번 줄이 없어 배정표와 인쇄에 나오지 않습니다. <button class="inl" onclick="openXlEdit()" title="엑셀 편집에서 오른쪽 [중간번 줄 넣기]로 다시 넣습니다">엑셀 편집에서 다시 넣기</button>`);
   if(noSched.length){ const a=noSched[0], b=noSched[noSched.length-1];
     push('warn',`${md(a)}${a!==b?'~'+md(b):''} 근무표가 없습니다 — 다음 달 근무표를 넣으면 채워집니다. <button class="inl" onclick="show('paste')">새 근무표 넣기</button>`); }
   // 같은 그룹 인계 — 그룹마다 한 줄: 몇 건 · 앞 셋(넷이면 다) · 나머지는 [더 보기] · 왜 못 피했는지는 끝에 한 번
@@ -7301,7 +7382,8 @@ async function fvSource(){
   const ov=formOv(), F=formDef();
   return {tpl:await loadTemplate(),F,custom:!!ov,title:F.name,sub:ov?'우리 병동 양식 · '+(ov.name||''):'프로그램 기본 양식'};
 }
-async function openFormView(src){
+async function openFormView(src,xl){
+  fvXl=!!xl; if(!fvXl&&fvZoom==='page') fvZoom='fit';
   fvSrc=src||'current'; fvMode='map'; fvSun=new Date(wkSunday); fvCache=null;
   show('form');
 }
@@ -7322,6 +7404,9 @@ async function renderFormView(){
   $('#fvSub').textContent=src.sub;
   for(const b of document.querySelectorAll('#fvModeSeg button')) b.classList.toggle('on',b.dataset.m===fvMode);
   for(const b of document.querySelectorAll('#fvZoomSeg button')) b.classList.toggle('on',b.dataset.z===fvZoom);
+  $('#scrForm').classList.toggle('xl',fvXl); $('#scrForm').classList.toggle('pg',fvXl&&fvZoom==='page');
+  for(const b of document.querySelectorAll('#xlModeSeg button')) b.classList.toggle('on',b.dataset.m===fvMode);
+  for(const b of document.querySelectorAll('#xlZoomSeg button')) b.classList.toggle('on',b.dataset.z===fvZoom);
   $('#fvGridBtn').classList.toggle('on',fvGrid);
   $('#fvWeekNav').style.display=fvMode==='fill'?'':'none';
   $('#fvWeekTitle').textContent=`${fmtMD(days[0].date)} ~ ${fmtMD(days[6].date)}`;
@@ -7345,6 +7430,7 @@ async function renderFormView(){
   const editWhy=fvEditBlock(src), rowWhy=editWhy||fvMode!=='map'?'':await fvRowBlock(src);
   if(fvMode==='map'&&!editWhy){ const xs=sheetBox.querySelector('.xs'); xs.classList.add('edit'); xs.insertAdjacentHTML('beforeend','<div id="fvHov"></div>'); }
   fitFormView();
+  if(fvXl){ await xlAfterRender(src); return; }     // 엑셀 편집은 제 옆 칸(이 칸에 들어갈 것 · A4 한 장 · 배정표 화면에 반영)을 그린다
   // 오른쪽 열 — 무엇을 찾았나, 못 찾은 것, 색 설명
   const cnt={}; for(const ref in roles.marks){ const k=roles.marks[ref].cls; cnt[k]=(cnt[k]||0)+1; }
   const legend=Object.keys(FV_KIND).filter(k=>cnt[k]||(k==='lock'&&fvMode==='map'))
@@ -7394,13 +7480,19 @@ function fvRowsHtml(src,why){
 /* 종이를 칸 폭에 맞춘다 — 하루 어싸인표 미리보기와 같이 zoom 으로 (맞춤) 또는 실제 크기(100%) */
 function fitFormView(){
   const box=$('#fvSheet'), xs=box&&box.querySelector('.xs'); if(!xs||!fvCache) return;
-  const avail=box.clientWidth-4;
-  const z=fvZoom==='fit'&&avail>0?Math.min(1,Math.max(0.3,avail/fvCache.w)):1;
+  const cs=getComputedStyle(box), avail=box.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
+  const pap=$('#fvPaper'), availH=fvZoom==='page'&&pap?pap.clientHeight-52:0;     // 한 장 보기 — 종이 한 장이 칸 안에 다 들어오게
+  const z=fvZoom==='page'&&availH>0?Math.min(1,Math.max(0.15,Math.min(availH/fvCache.h,avail/fvCache.w)))
+    :fvZoom==='fit'&&avail>0?Math.min(1,Math.max(0.3,avail/fvCache.w)):1;
   xs.style.zoom=String(z); xs.style.setProperty('--fvz',String(z));   // 표시 글자는 줄여도 12px 로 읽히게
+  if(fvXl) xlStick();
 }
 window.addEventListener('resize',()=>{ if(curScr==='form') fitFormView(); });
-$('#fvSheet').addEventListener('click',e=>{ if(curScr!=='form'||fvMode!=='map'||!e.target.closest('.xs.edit')) return;
+$('#fvSheet').addEventListener('click',e=>{ if(curScr!=='form') return;
+  if(fvXl){ xlClick(e); return; }
+  if(fvMode!=='map'||!e.target.closest('.xs.edit')) return;
   const ref=fvCellAt(e); if(ref) fvPickCell(ref); });
+$('#fvSheet').addEventListener('dblclick',e=>{ if(curScr==='form'&&fvXl&&fvMode==='map'&&fvCellAt(e)) xlStartEdit(); });
 $('#fvSheet').addEventListener('mousemove',e=>{ const h=$('#fvHov'); if(!h) return;
   const ref=e.target.closest('.xs.edit')?fvCellAt(e):null; if(!ref){ h.style.display='none'; return; }
   const {X,Y,maxR,maxC}=fvCache.M, m=ref.match(/^([A-Z]+)(\d+)$/); let c1=colNum(m[1]), r1=+m[2], c2=c1, r2=r1;
@@ -7718,7 +7810,7 @@ async function fvSave(){
     (store.forms=store.forms||{})[id]={...keep,name:base+' (맵핑)',b64:bytesToB64(bytes),savedAt:Date.now(),ph:true};
     TPL=null; fvDraft=null; formCheckReset(); touch(); recompute();
     await renderFormView();
-    toast(`${[n?`칸 ${n}곳`:'',rows?`자리 줄 ${rows}`:''].filter(Boolean).join(' · ')}을 ${F.name}의 우리 병동 양식으로 저장했습니다 — 엑셀 내보내기에 바로 적용됩니다`,4200,true);
+    toast(`${[n?`칸 ${n}곳`:'',rows?`자리 줄 ${rows}`:''].filter(Boolean).join(' · ')||'고친 양식'}을 ${F.name}의 우리 병동 양식으로 저장했습니다 — 엑셀 내보내기에 바로 적용됩니다`,4200,true);
   }catch(e){ toast('저장 실패: '+e.message,4000); }
 }
 /* 저장한 양식 이름 — 올린 파일 이름에 '(고침)'·'(맵핑)' 꼬리를 하나만. 두 저장을 번갈아 하면 꼬리가 쌓이던 것 */
@@ -7750,6 +7842,362 @@ function fvCellAt(e){
   let r=1; while(r<maxR&&Y[r+1]<=y) r++;
   return colName(c)+r;
 }
+/* ══ 엑셀 편집 (결정 2-58) ══════════════════════════════════════════════════
+ * 배정표 양식을 엑셀처럼 — 시트 전체(아래 물품 체크·CPR·화재 칸까지)를 띄우고 칸을 골라 바로 타이핑하고, 행을 넣고 빼고, 칸을 합치고,
+ * A4 한 장으로 보고 그대로 인쇄한다. 새 저장소는 없다: 양식 보기의 초안(fvDraft)을 그대로 쓰고 [저장]은 fvSave — 맵핑은 여전히
+ * 칸 안의 자리표시자다(결정 2-40). 그래서 저장하면 배정표 화면(자리 수·중간번 줄)과 엑셀 내보내기가 바로 이 양식을 따른다.
+ * 지키는 것은 양식 보기와 같다 — 요일·구역·자리 이름 칸은 구조를 읽는 칸이라 글자를 바꾸지 않고, 요일 칸은 일요일 칸에 적은 것이 이레에 들어간다.
+ * 행: 근무 구역 안에서는 자리 줄 넣기·빼기(seatRowAdd/Del — 구역 끝), 중간번 줄은 지울 수 있고, 표 아래는 아무 행이나 넣고 뺀다.
+ * ponytail: 열 넣기·빼기, 글꼴·색·테두리, 122·82 모양은 아직 없다 — 다음 단계. */
+let fvXl=false, xlSel=null, xlEditOn=false;
+async function openXlEdit(){ xlSel=null; fvZoom='fit'; await openFormView('current',true); }
+function xlLeave(){ show('week'); }
+const xlRefOf=(c,r)=>colName(c)+r;
+function xlMergeAt(c,r){ const M=fvCache&&fvCache.M; if(M) for(const g of M.merges) if(c>=g.c1&&c<=g.c2&&r>=g.r1&&r<=g.r2) return g; return null; }
+/* 고른 범위의 바깥 상자 — 걸친 병합을 모두 품을 때까지 넓힌다 */
+function xlBoxOf(b){
+  const M=fvCache.M; let {c1,r1,c2,r2}=b, grew=true;
+  while(grew){ grew=false; for(const g of M.merges){ if(g.c2<c1||g.c1>c2||g.r2<r1||g.r1>r2) continue;
+    if(g.c1<c1){ c1=g.c1; grew=true; } if(g.c2>c2){ c2=g.c2; grew=true; } if(g.r1<r1){ r1=g.r1; grew=true; } if(g.r2>r2){ r2=g.r2; grew=true; } } }
+  return {c1,r1,c2:Math.min(c2,M.maxC),r2:Math.min(r2,M.maxR)};
+}
+function xlSelect(c,r,extend,row){
+  if(!fvCache||!fvCache.M) return;
+  const M=fvCache.M; c=Math.max(1,Math.min(M.maxC,c)); r=Math.max(1,Math.min(M.maxR,r));
+  const g=xlMergeAt(c,r); if(g){ c=g.c1; r=g.r1; }
+  if(row) xlSel={ac:1,ar:r,c1:1,r1:r,c2:M.maxC,r2:r,row:true};
+  else if(extend&&xlSel&&!xlSel.row) xlSel={ac:xlSel.ac,ar:xlSel.ar,...xlBoxOf({c1:Math.min(xlSel.ac,c),r1:Math.min(xlSel.ar,r),c2:Math.max(xlSel.ac,c),r2:Math.max(xlSel.ar,r)}),row:false,multi:true};
+  else xlSel={ac:c,ar:r,...xlBoxOf({c1:c,r1:r,c2:c,r2:r}),row:false};
+  xlPaintSel(true); xlSideRender();
+}
+function xlPaintSel(scroll){
+  const box=$('#xlSelBox'); if(!box||!fvCache) return;
+  if(!xlSel){ box.style.display='none'; return; }
+  const {X,Y,maxR,maxC}=fvCache.M, s=xlSel, c2=Math.min(s.c2,maxC), r2=Math.min(s.r2,maxR);
+  if(s.c1>maxC||s.r1>maxR){ xlSel=null; box.style.display='none'; return; }
+  Object.assign(box.style,{display:'block',left:X[s.c1]+'px',top:Y[s.r1]+'px',width:(X[c2+1]-X[s.c1])+'px',height:(Y[r2+1]-Y[s.r1])+'px'});
+  for(const h of document.querySelectorAll('.xlHd span')) h.classList.toggle('on',h.dataset.c?(!s.row&&+h.dataset.c>=s.c1&&+h.dataset.c<=c2):(+h.dataset.r>=s.r1&&+h.dataset.r<=r2));
+  if(scroll&&box.scrollIntoView) try{ box.scrollIntoView({block:'nearest',inline:'nearest'}); }catch(e){}
+}
+function xlClick(e){
+  xlMenuClose();
+  const hd=e.target.closest&&e.target.closest('.xlHd span');
+  if(hd){ if(hd.dataset.r){ xlSelect(1,+hd.dataset.r,false,true); if(fvMode==='map') xlMenuOpen(hd); } return; }
+  const ref=fvCellAt(e); if(!ref) return;
+  const m=ref.match(/^([A-Z]+)(\d+)$/); xlEndEdit(true); xlSelect(colNum(m[1]),+m[2],e.shiftKey);
+}
+/* 시트를 그린 뒤 — 열 글자·행 번호, 고른 칸, 한 장 표시, 옆 칸 */
+async function xlAfterRender(src){
+  const xs=$('#fvSheet .xs'); if(!xs||!fvCache) return;
+  const {X,Y,maxR,maxC}=fvCache.M; let hc='', hr='';
+  for(let c=1;c<=maxC;c++) hc+=`<span class="c" data-c="${c}" style="left:${X[c]}px;width:${X[c+1]-X[c]}px">${colName(c)}</span>`;
+  for(let r=1;r<=maxR;r++) hr+=`<span class="r" data-r="${r}" style="top:${Y[r]}px;height:${Y[r+1]-Y[r]}px" title="${r}행 — 누르면 행 넣기·지우기">${r}</span>`;
+  xs.insertAdjacentHTML('beforeend',`<div class="xlHd xlHdC">${hc}</div><div class="xlHd xlHdR">${hr}</div><div id="xlSelBox"></div>`);
+  if(fvMode==='map') xs.classList.add('edit');
+  const pi=xlPageInfo(src.tpl.sheetXml,fvCache.w,fvCache.h), days=weekData(fvSun||wkSunday);
+  $('#xlSub').innerHTML=esc(src.F.name||'')+(fvMode==='fill'?` · ${fmtMD(days[0].date)} ~ ${fmtMD(days[6].date)}`:'')+
+    `<b class="${pi.pct<35?'warn':''}">A4 ${pi.land?'가로':'세로'} 한 장 · 인쇄 크기 ${pi.pct}%</b>`;
+  $('#xlSaveBtn').disabled=!fvDirty(); $('#xlUndoBtn').disabled=!(fvDraft&&fvDraft.hist.length); $('#xlRedoBtn').disabled=!(fvDraft&&(fvDraft.redo||[]).length);
+  // 고른 칸 — 줄을 넣고 빼거나 합친 뒤에는 칸 모양이 달라졌으니 처음 누른 칸으로 다시 잡는다
+  const s=xlSel, ac=s?Math.min(s.ac,maxC):1, ar=s?Math.min(s.ar,maxR):1;
+  xlSel=s&&s.row?{ac:1,ar,c1:1,r1:ar,c2:maxC,r2:ar,row:true}:s&&s.multi?{...s,c2:Math.min(s.c2,maxC),r2:Math.min(s.r2,maxR)}:{ac,ar,...xlBoxOf({c1:ac,r1:ar,c2:ac,r2:ar}),row:false};
+  xlStick(); xlPaintSel(false); await xlSideRender(src,pi);
+}
+/* 열 글자·행 번호는 굴려도 제자리에 — 종이 층 안에 있어 굴린 만큼 되밀어 놓는다 */
+function xlStick(){
+  const p=$('#fvPaper'), xs=p&&p.querySelector('.xs'); if(!xs) return; const z=+xs.style.zoom||1;
+  const c=xs.querySelector('.xlHdC'), r=xs.querySelector('.xlHdR');
+  if(c) c.style.transform=`translateY(${Math.max(0,p.scrollTop-8)/z}px)`;
+  if(r) r.style.transform=`translateX(${Math.max(0,p.scrollLeft-10)/z}px)`;
+  if(xlEditOn) xlEdPlace();
+}
+$('#fvPaper').addEventListener('scroll',()=>{ if(fvXl) xlStick(); });
+const xlDraftXml=src=>fvDraft&&!src.checked&&fvDraft.key===fvKeyOf()?fvDraft.xml:src.tpl.sheetXml;
+/* A4 한 장 — 양식의 용지 방향·여백과 시트 크기로 '한 장에 맞춤' 인쇄 크기를 잰다 (엑셀의 fitToPage 와 같은 셈) */
+function xlPageInfo(xml,w,h){
+  const ps=(String(xml).match(/<pageSetup\b[^>]*>/)||[''])[0], pm=(String(xml).match(/<pageMargins\b[^>]*>/)||[''])[0];
+  const land=xlAttr(ps,'orientation')==='landscape', inch=(k,d)=>{ const v=xlAttr(pm,k); return v==null||isNaN(+v)?d:+v; };
+  const m={l:inch('left',0.7),r:inch('right',0.7),t:inch('top',0.75),b:inch('bottom',0.75)};
+  const PW=(land?297:210)/25.4-m.l-m.r, PH=(land?210:297)/25.4-m.t-m.b, k=Math.min(PW*96/Math.max(1,w),PH*96/Math.max(1,h));
+  return {land,k,pct:Math.round(k*100),fit:/<pageSetUpPr\b[^>]*fitToPage="1"/.test(String(xml)),mm:{l:m.l*25.4,r:m.r*25.4,t:m.t*25.4,b:m.b*25.4}};
+}
+/* 지금 초안의 구조 — 칸·병합·레이아웃·표 범위·잠긴 칸 */
+async function xlCtx(src){
+  src=src||await fvSource();
+  if(!src.checked&&!fvEditBlock(src)) try{ fvDraftEnsure(src); }catch(e){}     // 자리표시자 양식으로 본다 — 고치기 전에도 칸마다 무엇이 들어가는지 읽힌다
+  const xml=xlDraftXml(src), t={...src.tpl,sheetXml:xml}, cells=sheetCells(t), merges=sheetMerges(t);
+  let L={}; try{ L=layoutOf(src.F,cells,merges)||{}; }catch(e){}
+  let span=[0,0], locked=new Set(); try{ ({span,locked}=fvTableSpan(t,src.F,L,merges)); }catch(e){}
+  return {src,t,xml,cells,merges,L,span,locked,block:fvEditBlock(src)};
+}
+/* 고른 칸의 사정 — 고칠 칸(요일 칸은 일요일 칸), 지금 글자, 자리표시자, 글자를 고칠 수 있나 (fvPickCell 과 같은 판단) */
+function xlCellInfo(ctx,ref){
+  const sc=fvSourceCell(ref,ctx.L,ctx.merges,ctx.span); if(!sc) return null;
+  const curTxt=String(ctx.cells[sc.ref]||''); PH_RE.lastIndex=0;
+  const cur=(curTxt.match(PH_RE)||[]).join(''); PH_RE.lastIndex=0;
+  const plain=curTxt.replace(PH_RE,'').replace(/\r\n?/g,'\n').replace(/\s+$/,'').replace(/^\s+/,''); PH_RE.lastIndex=0;
+  const locked=ctx.locked.has(sc.ref);
+  let role=null; try{ role=cur?phRole(cur,cellSeat(cur)||rowSlots(ctx.L)[+sc.ref.match(/\d+$/)[0]]||null,withPaperLabels(ctx.src.F,ctx.cells,ctx.L)):null; }catch(e){}
+  const why=ctx.block||sc.block||(locked&&!(cur&&!sc.inDays)?`${sc.ref} 칸은 요일·구역·자리 이름을 읽는 칸이라 고치지 않습니다 — 바꾸면 채우는 자리가 달라집니다`:'');
+  return {sc,curTxt,cur,plain,role,locked,why,canText:!why&&!sc.inDays&&!locked,canTag:!why};
+}
+const xlPush=()=>{ fvDraft.hist.push(fvSnap()); fvDraft.redo=[]; };
+async function xlUndo(){ if(!fvDraft||!fvDraft.hist.length) return false; (fvDraft.redo=fvDraft.redo||[]).push(fvSnap()); Object.assign(fvDraft,fvDraft.hist.pop()); await renderFormView(); return true; }
+async function xlRedo(){ if(!fvDraft||!(fvDraft.redo||[]).length) return false; fvDraft.hist.push(fvSnap()); Object.assign(fvDraft,fvDraft.redo.pop()); await renderFormView(); return true; }
+/* 칸 글자를 바꾼다 — 자리표시자는 그대로. 구조를 바꾸는 글자면 고치지 않는다 */
+async function xlSetText(ref,text){
+  const src=await fvSource(); if(fvMode!=='map') return false;
+  fvDraftEnsure(src);
+  const ctx=await xlCtx(src), info=xlCellInfo(ctx,ref); if(!info) return false;
+  if(!info.canText){ toast(info.why||(info.sc.inDays?`${info.sc.ref} 칸은 앱이 날마다 채우는 칸입니다 — 오른쪽 [이 칸에 들어갈 것]에서 무엇을 채울지 고르세요`:'이 칸의 글자는 고치지 않습니다'),4500); return false; }
+  const tx=String(text).replace(/\r\n?/g,'\n').replace(/\s+$/,''); if(tx===info.plain) return true;
+  const nx=setCellPlain(fvDraft.xml,src.tpl,info.sc.ref,tx,info.cur);
+  const t3={...src.tpl,sheetXml:nx}, bad=formVerdict(ctx.L,layoutOf(src.F,sheetCells(t3),sheetMerges(t3)));
+  if(bad.length){ toast(`이 글자는 양식 구조(${bad.join(', ')})를 바꿉니다 — 고치지 않았습니다. 요일·구역·자리 이름으로 읽히는 글자(D·E·N·A~F·중간번·교육)는 피해 주세요`,6500); return false; }
+  xlPush(); fvDraft.xml=nx; await renderFormView(); return true;
+}
+/* 칸에 무엇을 채울지(자리표시자) — '' 는 앱이 채우지 않음 */
+async function xlSetTag(ref,value){
+  const src=await fvSource(); if(fvMode!=='map') return false;
+  fvDraftEnsure(src);
+  const ctx=await xlCtx(src), info=xlCellInfo(ctx,ref); if(!info) return false;
+  if(!info.canTag){ toast(info.why,5000); return false; }
+  if(value===info.cur) return true;
+  xlPush(); fvDraft.xml=setCellTag(fvDraft.xml,src.tpl,info.sc.ref,value,info.sc.inDays); await renderFormView(); return true;
+}
+/* 옆 칸 — 이 칸에 들어갈 것 · A4 한 장 · 배정표 화면에 반영 · 저장하지 않은 것 */
+async function xlSideRender(src,pi){
+  const side=$('#fvSide'); if(!side||!fvXl||!fvCache) return;
+  src=src||await fvSource(); pi=pi||xlPageInfo(xlDraftXml(src),fvCache.w,fvCache.h);
+  const ctx=await xlCtx(src), s=xlSel, ref=s?xlRefOf(s.ac,s.ar):'', info=s&&!s.row?xlCellInfo(ctx,ref):null;
+  const one=s&&xlBoxOf({c1:s.ac,r1:s.ar,c2:s.ac,r2:s.ar});
+  $('#xlRef').textContent=!s?'':s.row?s.ar+'행':one.c2===s.c2&&one.r2===s.r2&&one.c1===s.c1&&one.r1===s.r1?ref:xlRefOf(s.c1,s.r1)+':'+xlRefOf(s.c2,s.r2);
+  $('#xlKind').textContent=info&&info.role?info.role.tag:(info&&info.locked?'구조를 읽는 칸':'');
+  const inp=$('#xlInput'); inp.value=info?info.plain.replace(/\n/g,' ⏎ '):''; inp.disabled=!(info&&info.canText&&fvMode==='map'); inp.dataset.ref=ref;
+  inp.placeholder=!info?'칸을 고르면 글자가 여기 나옵니다':info.canText?'글자를 넣으세요':(info.sc.inDays?'앱이 날마다 채우는 칸입니다':'이 칸의 글자는 고치지 않습니다');
+  let cell='';
+  if(fvMode!=='map') cell=`<p>이번 주 배정으로 채운 모습입니다 — 인쇄하면 이대로 나옵니다. 고치려면 위의 [양식 그대로]로 돌아가세요.</p>`;
+  else if(!info) cell=`<p>${s&&s.row?`${s.ar}행을 골랐습니다 — 행 번호를 누르면 행 넣기·지우기가 나옵니다.`:'칸을 누르면 그 칸에 무엇이 들어갈지 정할 수 있습니다.'}</p>`;
+  else if(!info.canTag) cell=`<p>${esc(info.why)}</p>`;
+  else{
+    const groups=fvTagGroups(src.F,ctx.cells,ctx.L,info.cur,info.sc);
+    const has=groups.some(g=>g.options.some(o=>o.value===info.cur));
+    cell=`<select id="xlTagSel" aria-label="이 칸에 들어갈 것" onchange="xlSetTag('${ref}',this.value)">`+
+      (has?'':`<option value="${escA(info.cur)}" selected>${esc(info.role?info.role.tag:info.cur)}</option>`)+
+      groups.map(g=>`<optgroup label="${escA(g.name)}">${g.options.map(o=>`<option value="${escA(o.value)}"${o.value===info.cur?' selected':''}>${esc(o.value===''?'글자 그대로 (앱이 채우지 않음)':o.label)}</option>`).join('')}</optgroup>`).join('')+`</select>`+
+      `<p>${info.sc.inDays?(info.sc.day>0?`${WD[info.sc.day]}요일 칸입니다 — 요일 칸은 일요일 칸(${info.sc.ref})에 정한 것이 이레에 같은 자리로 들어갑니다.`:'요일 칸 — 여기서 정한 것이 월~토 칸에도 같은 자리로 들어갑니다.')
+        :info.canText?'글자는 칸에서 바로 타이핑하거나 위 줄에서 고칩니다. 앱이 채우는 것은 글자 뒤에 붙습니다.':'이름표 글자는 그대로 두고 채울 것만 바꿉니다.'}</p>`;
+  }
+  // 배정표 화면에 반영될 것 — 초안의 자리 수·중간번 줄과 지금 화면(저장한 양식)을 견준다
+  let seats='';
+  try{ const tr=tagRows(ctx.cells,ctx.L)||{}, secs=ctx.L.sections||[];
+    const mid=hasPlaceholders(ctx.cells)?Object.values(ctx.cells).some(v=>/\{\{\s*중간번/.test(String(v))):!!ctx.L.midRow;
+    seats=['D','E','N'].map(P=>{ const sec=secs.find(x=>x.P===P), n=tr[P]||(sec?sec.rows:0), was=secRows(P);
+      return `<div class="xlSeat"><span>${P} 근무</span><b class="${n!==was?'chg':''}">${n}자리${n!==was?` (지금 ${was})`:''}${P==='D'?(mid?' + 중간번':''):''}</b></div>`; }).join('')+
+      (!mid?`<div class="xlSeat"><span>중간번 줄</span><b class="${tplNoMid()?'':'chg'}">없음${tplNoMid()?'':' (지금은 있음)'}</b></div><p>중간번인 사람은 배정표에 자리가 없어 [이번 주 확인할 것]에 이름이 나옵니다.</p>`+
+        (fvMode==='map'?`<button class="inl" onclick="xlMidAdd()" title="D 근무 구역 바로 아래에 중간번 줄을 다시 넣습니다">중간번 줄 넣기</button>`:''):'');
+  }catch(e){}
+  const dirty=fvDirty();
+  const sideHtml=`<div class="xlBlk"><h4>이 칸에 들어갈 것<small>${esc(ref)}</small></h4>${cell}</div>`+
+    `<div class="xlBlk"><h4>A4 한 장</h4><div class="xlMeter${pi.pct<35?' warn':''}"><i style="width:${Math.min(100,pi.pct*2)}%"></i></div>`+
+      `<p><b style="color:var(--ink)">${pi.fit?'한 장에 맞습니다.':'이 양식은 엑셀에서 한 장 맞춤이 꺼져 있습니다.'}</b> 인쇄 크기 ${pi.pct}%. 행을 넣으면 한 장에 맞게 조금씩 줄어듭니다.${pi.pct<35?' <b style="color:var(--warn)">글자가 많이 작아집니다 — 행을 줄이거나 줄 높이를 낮추세요.</b>':''}</p></div>`+
+    `<div class="xlBlk"><h4>배정표 화면에 반영</h4>${seats}<p>저장하면 배정표 화면과 엑셀 내보내기, 인쇄가 이 양식을 따릅니다.</p></div>`+
+    (dirty?`<div class="xlBlk"><h4>저장하지 않은 것</h4><p>${xlChangeHtml()}</p>${fvDupHtml(src)}`+
+      `<div class="dsBtns"><button class="pri" onclick="fvSave()">저장</button><button onclick="fvDiscard()" title="저장하지 않고 고친 것을 모두 버립니다">처음대로</button></div></div>`:'');
+  side.innerHTML=sideHtml; xlArm();
+}
+/* 저장하지 않은 것 한 줄 — 고친 칸 · 자리 줄 · 표 밖 행 · (그 밖: 칸 합치기) */
+function xlChangeHtml(){
+  const n=fvCellEdits(), r=fvOpsText(), fr=((fvDraft&&fvDraft.ops)||[]).filter(o=>!o.P), k=fr.reduce((a,o)=>a+o.d,0);
+  return [n?`고친 칸 <b>${n}곳</b>`:'',r?`자리 줄 <b>${r}</b>`:'',fr.length?`행 <b>${k>0?'+'+k:k<0?'−'+(-k):'넣고 뺌'}</b>`:''].filter(Boolean).join(' · ')||'칸 모양을 고쳤습니다';
+}
+/* ── 칸에서 바로 타이핑 ──
+ * 고른 칸 위에 보이지 않는 입력 칸(#xlEd)을 두고 초점을 준다. 글자가 들어오면(input) 그때 보이게 하고 편집을 시작한다 —
+ * 한글은 조합 입력이라 keydown 으로는 무슨 글자인지 알 수 없어, 이렇게 해야 칸을 고르고 바로 한글을 칠 수 있다. 붙여넣기도 같은 길로 들어온다. */
+function xlEdPlace(){ const b=$('#xlSelBox'), ed=$('#xlEd'); if(!b||!ed) return; const r=b.getBoundingClientRect();
+  Object.assign(ed.style,{left:r.left+'px',top:r.top+'px',width:Math.max(120,r.width)+'px',height:Math.max(30,r.height)+'px'}); }
+function xlArm(){
+  const ed=$('#xlEd'); if(xlEditOn) return;
+  if(curScr!=='form'||!fvXl||fvMode!=='map'||!xlSel||xlSel.row||$('#xlInput').disabled){ ed.style.display='none'; return; }
+  const a=document.activeElement; if(a&&a!==ed&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)) return;     // 다른 입력 칸을 쓰는 중이면 초점을 뺏지 않는다
+  ed.value=''; ed.classList.remove('on'); ed.style.display='block'; xlEdPlace(); ed.focus({preventScroll:true});
+}
+function xlStartEdit(first){
+  if(!xlSel||xlSel.row||fvMode!=='map') return;
+  const inp=$('#xlInput'), ed=$('#xlEd'); if(inp.disabled){ toast(inp.placeholder,3500); return; }
+  xlEditOn=true; ed.dataset.ref=xlRefOf(xlSel.ac,xlSel.ar); if(first!==true) ed.value=first!=null?first:inp.value.replace(/ ⏎ /g,'\n');
+  ed.style.display='block'; ed.classList.add('on'); xlEdPlace(); ed.focus({preventScroll:true});
+  if(first!==true){ const n=ed.value.length; ed.setSelectionRange(n,n); }
+}
+async function xlEndEdit(commit,move,keepFocus){
+  const ed=$('#xlEd'); if(!ed||!xlEditOn) return;
+  xlEditOn=false; ed.classList.remove('on'); const ref=ed.dataset.ref, v=ed.value; ed.value='';
+  if(commit) await xlSetText(ref,v);
+  if(move) xlMove(move[0],move[1]); else if(!keepFocus) xlArm();
+}
+$('#xlEd').addEventListener('input',()=>{ if(!xlEditOn) xlStartEdit(true); });        // 보이지 않던 칸에 첫 글자가 들어왔다 — 그 글자로 편집 시작
+$('#xlEd').addEventListener('compositionstart',()=>{ if(!xlEditOn) xlStartEdit(true); });
+$('#xlEd').addEventListener('copy',e=>{ if(xlEditOn) return; e.preventDefault(); e.clipboardData.setData('text/plain',$('#xlInput').value.replace(/ ⏎ /g,'\n')); });
+$('#xlEd').addEventListener('keydown',e=>{ if(!xlEditOn) return;      // 편집 중이 아니면 문서의 키 처리(xlKey)가 맡는다
+  e.stopPropagation();
+  if(e.key==='Escape'){ e.preventDefault(); xlEndEdit(false); }
+  else if(e.key==='Enter'&&!e.altKey&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); xlEndEdit(true,[0,1]); }
+  else if(e.key==='Enter'&&e.altKey){ e.preventDefault(); const ed=e.target, a=ed.selectionStart; ed.value=ed.value.slice(0,a)+'\n'+ed.value.slice(ed.selectionEnd); ed.setSelectionRange(a+1,a+1); }
+  else if(e.key==='Tab'){ e.preventDefault(); xlEndEdit(true,[e.shiftKey?-1:1,0]); } });
+$('#xlEd').addEventListener('blur',()=>{ if(xlEditOn) xlEndEdit(true,null,true); });
+$('#xlInput').addEventListener('keydown',e=>{ e.stopPropagation();
+  if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); const el=e.target; el.blur(); xlSetText(el.dataset.ref,el.value.replace(/ ⏎ /g,'\n')).then(()=>xlArm()); }
+  else if(e.key==='Escape'){ e.preventDefault(); e.target.blur(); xlSideRender(); } });
+function xlMove(dc,dr,extend){
+  if(!xlSel) return; const s=xlSel;
+  if(extend) return xlSelect(dc>0?s.c2+1:dc<0?s.c1-1:(s.ac===s.c1?s.c2:s.c1), dr>0?s.r2+1:dr<0?s.r1-1:(s.ar===s.r1?s.r2:s.r1), true);
+  const one=xlBoxOf({c1:s.ac,r1:s.ar,c2:s.ac,r2:s.ar});
+  xlSelect(dc>0?one.c2+1:dc<0?one.c1-1:s.ac, dr>0?one.r2+1:dr<0?one.r1-1:s.ar);
+}
+/* 키 — 화살표·Enter·F2·Delete·Ctrl+Z/Y·바로 타이핑. 처리했으면 true */
+function xlKey(e){
+  const tg=e.target, tn=tg&&tg.tagName, armed=!!tg&&tg.id==='xlEd';
+  if(!armed&&(tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT'||(tg&&tg.isContentEditable))) return false;
+  const mod=e.ctrlKey||e.metaKey, k=e.key;
+  if(mod&&k.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?xlRedo():xlUndo().then(ok=>{ if(!ok) undoAny(); }); return true; }
+  if(mod&&k.toLowerCase()==='y'){ e.preventDefault(); xlRedo(); return true; }
+  if(mod&&k.toLowerCase()==='p'){ e.preventDefault(); xlPrint(); return true; }
+  if(k==='Escape'){ xlMenuClose(); return true; }
+  if(!xlSel||mod||e.altKey) return false;
+  if(tn==='BUTTON'&&(k==='Enter'||k===' ')) return false;
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
+  if(mv){ e.preventDefault(); xlMove(mv[0],mv[1],e.shiftKey); return true; }      // 채워 보기에서도 칸을 옮긴다 — 주는 배정표 화면의 주 그대로
+  if(fvMode!=='map') return false;
+  if(k==='Tab'){ e.preventDefault(); xlMove(e.shiftKey?-1:1,0); return true; }
+  if(k==='Enter'||k==='F2'){ e.preventDefault(); xlStartEdit(); return true; }
+  const off=$('#xlInput').disabled;
+  if(k==='Delete'||k==='Backspace'){ e.preventDefault(); if(!xlSel.row&&!off) xlSetText(xlRefOf(xlSel.ac,xlSel.ar),''); return true; }
+  if(k.length===1||k==='Process'){
+    if(off){ if(!xlSel.row) toast($('#xlInput').placeholder,3000); if(k.length===1) e.preventDefault(); return true; }
+    if(armed) return true;                       // 보이지 않는 입력 칸이 글자를 받는다 — input 에서 편집이 시작된다
+    if(k.length===1&&!e.isComposing){ e.preventDefault(); xlStartEdit(k); return true; }
+  }
+  return false;
+}
+/* ── 행 넣기·지우기 ── */
+/* 그 행이 무엇인가 — seat 근무 구역의 자리 줄 · mid 중간번 줄 · table 표의 다른 줄(요일·날짜·교육…) · free 표 밖 */
+function xlRowKind(ctx,r){
+  for(const s of ctx.L.sections||[]) if(r>=s.row&&r<=s.row+s.rows-1) return {kind:'seat',P:s.P,sec:s};
+  if(ctx.L.midRow&&r===ctx.L.midRow) return {kind:'mid'};
+  if(ctx.span&&r>=ctx.span[0]&&r<=ctx.span[1]) return {kind:'table'};
+  return {kind:'free'};
+}
+async function xlRowGeneric(at,d,from,label){
+  const src=await fvSource(), why=fvEditBlock(src)||await fvRowBlock(src); if(why){ toast(why,5000); return false; }
+  fvDraftEnsure(src);
+  const ap=x=>d>0?rowInsertShape(sheetRowShift(x,at,1),rowShape(x,from),at):sheetRowShift(x,at,-1);
+  xlPush(); fvDraft.xml=ap(fvDraft.xml); fvDraft.ref=ap(fvDraft.ref); fvDraft.ops.push({P:'',at,d,label:label||'행'});
+  await renderFormView(); return true;
+}
+/* how = 'above' | 'below' | 'del' — 고른 행에 */
+async function xlRowAct(how){
+  xlMenuClose(); if(!xlSel){ toast('먼저 칸이나 행 번호를 고르세요',3000); return; }
+  if(fvMode!=='map'){ toast('행은 [양식 그대로]에서 넣고 뺍니다',3500); return; }
+  const src=await fvSource(); fvDraftEnsure(src);
+  const ctx=await xlCtx(src), r=how==='below'?xlSel.r2:xlSel.r1, k=xlRowKind(ctx,r);
+  if(ctx.block){ toast(ctx.block,5000); return; }
+  if(k.kind==='seat'){ const n0=fvDraft.hist.length; await fvRowOp(k.P,how==='del'?-1:1); if(fvDraft&&fvDraft.hist.length>n0) fvDraft.redo=[]; return; }
+  if(k.kind==='mid'){
+    if(how!=='del'){ toast('중간번 줄 옆에는 행을 넣지 않습니다 — 자리는 근무 구역(D·E·N)에서, 다른 행은 표 아래에서 넣으세요',5000); return; }
+    if(await xlRowGeneric(r,-1,r,'중간번 줄')) toast('중간번 줄을 지웠습니다 — 저장하면 배정표 화면에서도 사라지고, 중간번인 사람은 [이번 주 확인할 것]에 나옵니다',6000);
+    return; }
+  if(k.kind==='table'){ toast('표의 요일·날짜·교육 줄은 넣고 빼지 않습니다 — 자리는 근무 구역(D·E·N)에서, 다른 행은 표 아래에서 넣고 뺍니다',5500); return; }
+  if(how==='del'){ if(await xlRowGeneric(r,-1,r)) toast(`${r}행을 지웠습니다`,2500); }
+  else{ const at=how==='above'?r:r+1; if(await xlRowGeneric(at,1,r)){ xlSel=null; xlSelect(1,at,false,true); toast(`${at}행에 새 행을 넣었습니다 — 고른 행의 모양을 따릅니다`,3000); } }
+}
+/* 중간번 줄 다시 넣기 — D 구역 바로 아래에 D 끝 줄 모양으로. 자리 이름 칸에 '중간번', 요일마다 칸을 합쳐 그 날 중간번이 들어가게 */
+async function xlMidAdd(){
+  if(fvMode!=='map'){ toast('[양식 그대로]에서 넣습니다',3000); return; }
+  const src=await fvSource(), why=fvEditBlock(src)||await fvRowBlock(src); if(why){ toast(why,5000); return; }
+  fvDraftEnsure(src);
+  const ctx=await xlCtx(src), sec=(ctx.L.sections||[]).find(s=>s.P==='D'), dc=ctx.L.dateCols||[];
+  if(ctx.L.midRow){ toast('중간번 줄이 이미 있습니다',3000); return; }
+  if(!sec||dc.length<2){ toast('D 구역이나 요일 칸을 찾지 못했습니다 — 엑셀에서 줄을 넣어 올려 주세요',5000); return; }
+  const last=sec.row+sec.rows-1, at=last+1, st=dc[1]-dc[0], lc=colName(ctx.L.labelCol||2);
+  const ap=x=>{ x=rowInsertShape(sheetRowShift(x,at,1),rowShape(x,last),at); x=setCellStr(x,lc+at,'중간번');
+    for(const c of dc){ if(st>1) x=sheetMergeSet(x,colName(c)+at+':'+colName(c+st-1)+at,true); x=setCellStr(x,colName(c)+at,'{{중간번}}'); }
+    return x; };
+  xlPush(); fvDraft.xml=ap(fvDraft.xml); fvDraft.ref=ap(fvDraft.ref); fvDraft.ops.push({P:'',at,d:1,label:'중간번 줄'});
+  xlSel={ac:1,ar:at,c1:1,r1:at,c2:1,r2:at,row:true};
+  await renderFormView(); toast(`${at}행에 중간번 줄을 넣었습니다 — 저장하면 배정표 화면에도 다시 나옵니다`,4500);
+}
+async function xlMenuOpen(anchor){
+  const m=$('#xlMenu'), ctx=await xlCtx(), r=+anchor.dataset.r, k=xlRowKind(ctx,r);
+  const seat=k.kind==='seat', note=seat?`${k.P} 근무 자리`:k.kind==='mid'?'중간번':k.kind==='table'?'표의 줄':'';
+  const ins=seat?`<small>${k.P} 자리 하나 추가</small>`:'', del=seat?`<small>${k.P} 마지막 자리 줄</small>`:k.kind==='mid'?'<small>배정표에서도 사라짐</small>':'';
+  const off=k.kind==='table'||!!ctx.block, offIns=off||k.kind==='mid';
+  m.innerHTML=`<button onclick="xlRowAct('above')"${offIns?' disabled':''}>위에 행 넣기 ${ins}</button><button onclick="xlRowAct('below')"${offIns?' disabled':''}>아래에 행 넣기 ${ins}</button>`+
+    `<button onclick="xlRowAct('del')"${off?' disabled':''}>이 행 지우기 ${del}</button>`+(note?`<hr><button disabled>${r}행 — ${note}</button>`:'');
+  const rc=anchor.getBoundingClientRect(); m.style.display='block';
+  m.style.left=Math.min(window.innerWidth-250,rc.right+6)+'px'; m.style.top=Math.min(window.innerHeight-m.offsetHeight-10,rc.top)+'px';
+}
+function xlMenuClose(){ const m=$('#xlMenu'); if(m) m.style.display='none'; }
+document.addEventListener('mousedown',e=>{ const m=$('#xlMenu'); if(m&&m.style.display==='block'&&!m.contains(e.target)&&!(e.target.closest&&e.target.closest('.xlHd'))) xlMenuClose(); });
+/* ── 칸 합치기·풀기 — 표 밖에서만 (표 안의 병합은 요일·구역을 읽는 데 쓰인다) ── */
+function sheetMergeSet(xml,ref,on){
+  const cur=[...String(xml).matchAll(/<mergeCell\s+ref="([^"]+)"\s*\/?>/g)].map(m=>m[1]).filter(r=>r!==ref);
+  if(on) cur.push(ref);
+  const blk=cur.length?'<mergeCells count="'+cur.length+'">'+cur.map(r=>'<mergeCell ref="'+r+'"/>').join('')+'</mergeCells>':'';
+  if(/<mergeCells\b/.test(xml)) return xml.replace(/<mergeCells\b[^>]*>[\s\S]*?<\/mergeCells>/,blk);
+  // 없던 시트 — 스키마 순서(…sheetProtection·autoFilter 뒤, phoneticPr·조건부 서식·인쇄 설정 앞)를 지켜야 엑셀이 연다
+  const m=xml.match(/<(phoneticPr|conditionalFormatting|dataValidations|hyperlinks|printOptions|pageMargins|pageSetup|headerFooter|rowBreaks|colBreaks|customProperties|cellWatches|ignoredErrors|smartTags|drawing|legacyDrawing|legacyDrawingHF|picture|oleObjects|controls|webPublishItems|tableParts|extLst)\b/);
+  const at=m?m.index:xml.lastIndexOf('</worksheet>'); return xml.slice(0,at)+blk+xml.slice(at);
+}
+async function xlMerge(){
+  if(!xlSel||xlSel.row){ toast('합칠 칸들을 고르세요 — 첫 칸을 누르고 Shift 를 누른 채 끝 칸을 누릅니다',4500); return; }
+  if(fvMode!=='map'){ toast('칸은 [양식 그대로]에서 합칩니다',3500); return; }
+  const src=await fvSource(); fvDraftEnsure(src);
+  const ctx=await xlCtx(src), s=xlSel; if(ctx.block){ toast(ctx.block,5000); return; }
+  if(ctx.span&&!(s.r1>ctx.span[1]||s.r2<ctx.span[0])){ toast('표 안의 칸은 합치거나 풀지 않습니다 — 요일·근무 구역을 읽는 데 병합이 쓰입니다. 표 위·아래 칸에서 쓰세요',5500); return; }
+  const ref=xlRefOf(s.c1,s.r1)+':'+xlRefOf(s.c2,s.r2), g=xlMergeAt(s.c1,s.r1);
+  const same=g&&g.c1===s.c1&&g.r1===s.r1&&g.c2===s.c2&&g.r2===s.r2;
+  if(!same&&s.c1===s.c2&&s.r1===s.r2){ toast('합칠 칸을 두 칸 이상 고르세요 — Shift 를 누른 채 끝 칸을 누릅니다',4000); return; }
+  const ap=x=>{ if(same) return sheetMergeSet(x,ref,false);
+    for(const mg of [...String(x).matchAll(/<mergeCell\s+ref="([^"]+)"\s*\/?>/g)].map(m=>m[1])){ const q=mg.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);
+      if(q&&colNum(q[1])>=s.c1&&colNum(q[3])<=s.c2&&+q[2]>=s.r1&&+q[4]<=s.r2) x=sheetMergeSet(x,mg,false); }     // 안에 든 병합은 먼저 푼다
+    for(let r=s.r1;r<=s.r2;r++) for(let c=s.c1;c<=s.c2;c++) if(!(r===s.r1&&c===s.c1)) x=clearCell(x,xlRefOf(c,r));   // 엑셀처럼 왼쪽 위 칸의 글자만 남긴다
+    return sheetMergeSet(x,ref,true); };
+  xlPush(); fvDraft.xml=ap(fvDraft.xml); fvDraft.ref=ap(fvDraft.ref);
+  await renderFormView(); toast(same?'칸을 풀었습니다':'칸을 합쳤습니다 — 왼쪽 위 칸의 글자만 남습니다',2800);
+}
+/* ── 인쇄 — 이번 주 배정표를 이 양식 모양 그대로 A4 한 장에 (엑셀을 거치지 않는다) ── */
+async function xlPrintHtml(saved){
+  // saved — 저장한 양식으로(배정표 화면의 [인쇄]). 아니면 지금 고치는 초안 그대로
+  let src=await fvSource(); const sun=saved?wkSunday:(fvSun||wkSunday), dr0=!saved&&fvDraft&&!src.checked&&fvDraft.key===fvKeyOf();
+  if(dr0) src={...src,tpl:{...src.tpl,sheetXml:fvDraft.xml},custom:true};
+  let days=weekData(sun), xml;
+  const keepSun=fvSun; fvSun=sun;
+  try{ const dr=dr0&&fvDraft.ops.length?await draftFill(src):null;
+    if(dr){ days=dr.days; xml=dr.xml; } else xml=await fillWeekXml(src.tpl,src.F,days,src.custom); }
+  finally{ fvSun=keepSun; }
+  const book=await xlsxBook(src.tpl), M=xlsxSheetModel(xml,src.tpl.sst,book);
+  const imgs=fvImgShift(await xlsxSheetImages(src.tpl),dr0?fvDraft.ops:null);
+  const r=xlsxSheetHtml(M,book,{marks:{},imgs,grid:false}), pi=xlPageInfo(xml,r.w,r.h);
+  return {html:`<div class="pg" style="width:${(r.w*pi.k).toFixed(1)}px;height:${(r.h*pi.k).toFixed(1)}px"><div style="width:${r.w}px;height:${r.h}px;transform:scale(${pi.k.toFixed(4)});transform-origin:0 0">${r.html}</div></div>`,pi,days};
+}
+/* 인쇄 상자를 차리고(prep) 치운다(done) — 검사는 prep 만 불러 PDF 로 본다 */
+async function xlPrintPrep(saved){
+  const p=await xlPrintHtml(saved), box=$('#xlPrint'), m=p.pi.mm;
+  box.innerHTML=p.html;
+  let st=$('#xlPrintCss'); if(!st){ st=document.createElement('style'); st.id='xlPrintCss'; document.head.appendChild(st); }
+  st.textContent=`@media print{ @page{size:A4 ${p.pi.land?'landscape':'portrait'};margin:${m.t.toFixed(1)}mm ${m.r.toFixed(1)}mm ${m.b.toFixed(1)}mm ${m.l.toFixed(1)}mm} }`;
+  document.body.classList.add('xlPrinting'); return p;
+}
+function xlPrintDone(){ document.body.classList.remove('xlPrinting'); $('#xlPrint').innerHTML=''; const st=$('#xlPrintCss'); if(st) st.textContent=''; }
+async function xlPrint(saved){
+  try{
+    await xlPrintPrep(saved);
+    window.addEventListener('afterprint',xlPrintDone,{once:true});
+    window.print();
+    if(!uiGet('printed')) uiSet('printed',1);
+  }catch(e){ xlPrintDone(); toast('인쇄할 모습을 만들지 못했습니다: '+e.message,5000); }
+}
+function printWeekForm(){ fvSrc='current'; return xlPrint(true); }
 /* 양식의 글자 칸을 HTML 안에서 고친다 — 앱이 채우는 칸과 자리표시자 칸은 빼고, 구조 인식에 쓰는 글자는 잠근다.
  * 고친 결과는 xlsx 로 다시 싸서 '우리 병동 양식'(store.forms[서식])으로 저장한다 — 데이터 파일에 함께 저장된다.
  * 칸을 늘리거나 합치는 구조 변경은 여기서 못 한다(엑셀에서 고쳐 올린다). */
@@ -8681,8 +9129,10 @@ async function loadTemplate(){
     const plan=ph||(Fd&&Fd.kind==='122')?null:paperPlan(cells,L,Fd&&Fd.kind), pick=k=>plan&&{D:(plan.D||{})[k],E:(plan.E||{})[k],N:(plan.N||{})[k]};
     TPL.__labels=ph?tagLabels(cells,L):pick('labels');
     TPL.__order=ph?tagOrder(cells):(o=>o&&{D:(o.D||[]).filter(Boolean),E:(o.E||[]).filter(Boolean),N:(o.N||[]).filter(Boolean)})(pick('seats'));
-    TPL.__crnSeat=crnSeatOf(cells,L,ph); TPL.__subD=!ph&&!!(Fd&&Fd.kind==='102'&&L&&L.subRow); }
-  catch(e){ TPL.__rows=null; TPL.__fromTags=false; TPL.__paper=null; TPL.__labels=null; TPL.__order=null; TPL.__crnSeat=null; TPL.__subD=false; }
+    TPL.__crnSeat=crnSeatOf(cells,L,ph); TPL.__subD=!ph&&!!(Fd&&Fd.kind==='102'&&L&&L.subRow);
+    // 자리표시자 양식에 {{중간번}}이 하나도 없으면 중간번 줄을 지운 양식이다 — 화면도 그 줄을 빼고 자리 없는 사람을 알린다 (결정 2-58)
+    TPL.__noMid=ph&&!Object.values(cells).some(v=>/\{\{\s*중간번/.test(String(v))); }
+  catch(e){ TPL.__noMid=false; TPL.__rows=null; TPL.__fromTags=false; TPL.__paper=null; TPL.__labels=null; TPL.__order=null; TPL.__crnSeat=null; TPL.__subD=false; }
   // 읽어 보니 자리 수가 달라졌으면(예전 5줄 양식을 쓰는 122 병동) 다시 계산해 그린다 — 화면과 인쇄가 어긋나지 않게
   // 관리 화면에서 양식 문구 고치기가 열려 있으면 패널은 그대로 둔다 — 다시 그리면 방금 연 편집 칸이 지워진다
   // (자리 이름·순서가 다시 그릴 일이 된 뒤로 올린 양식을 처음 읽을 때마다 그랬다, 2026-10-01)
@@ -12001,6 +12451,19 @@ const HELP=[
  tips:['차지 자리가 따로 있는 서식(101 의 A(CN) · 122 의 CN · 자리 이름에 A(CN)·D(CRN) 이 있는 양식)은 차지였던 사람을 <b>없음</b>으로 두세요 — 차지는 매일 자동으로 정해집니다.',
        '102 처럼 자리 이름에 CN 표기가 없고 이름 뒤에 <b>/CRN</b> 이 붙는 서식은 CRN 이 어느 방이든 봅니다 — CRN 이었던 사람도 <b>앉았던 자리</b>를 고르세요.']},
 
+{cat:'우리 병동 설정',id:'xledit',title:'엑셀 편집 (양식을 엑셀처럼 고치기·한 장으로 인쇄)',
+ lead:'배정표 양식을 엑셀처럼 띄워 고칩니다. 아래 물품 체크·CPR·화재 칸까지 한 화면에 나오고, 고친 양식은 배정표 화면·엑셀 내보내기·인쇄에 그대로 쓰입니다.',
+ steps:['배정표 화면의 <b>[엑셀 편집]</b>을 누릅니다. <b>[← 배정표]</b>로 돌아갑니다.',
+        '<b>칸을 누르고 바로 타이핑</b>하면 글자가 바뀝니다. 화살표로 옮기고, Enter·F2 로 고치고, Esc 로 그만둡니다. 칸 안에서 줄을 바꾸려면 Alt+Enter.',
+        '색칠한 칸은 앱이 날마다 채우는 칸입니다. 오른쪽 <b>[이 칸에 들어갈 것]</b>에서 이름·방·날짜·중간번·교육·행사 중에 고릅니다. 요일 칸은 일요일 칸에 정한 것이 이레에 같이 들어갑니다.',
+        '<b>행 번호</b>를 누르면 위에 넣기·아래에 넣기·지우기가 나옵니다. D·E·N 구역 안에서는 그 근무의 자리가 하나 늘거나 줄고, 표 아래에서는 고른 행 모양의 빈 행이 생깁니다.',
+        '<b>중간번 줄</b>을 지우고 저장하면 배정표 화면에서도 그 줄이 사라집니다. 그 주에 중간번인 사람은 배정표 화면 오른쪽에 <b>양식에 자리가 없는 사람</b>으로 나옵니다. 오른쪽 [중간번 줄 넣기]로 다시 넣습니다.',
+        '<b>[칸 합치기 · 풀기]</b> — 첫 칸을 누르고 Shift 를 누른 채 끝 칸을 누른 뒤 누릅니다. 합친 칸을 고르고 누르면 풉니다. 표 아래·위 칸에서 씁니다.',
+        '<b>[한 장 보기]</b>로 A4 한 장 전체를, <b>[이번 주로 채워 보기]</b>로 인쇄될 모습을 봅니다. 위에 인쇄 크기(%)가 나옵니다 — 행을 넣으면 한 장에 맞게 조금씩 줄어듭니다.',
+        '<b>[인쇄]</b>는 엑셀을 거치지 않고 이 양식 모양 그대로 A4 한 장에 인쇄합니다. 배정표 화면의 [인쇄]도 같습니다.',
+        '<b>[저장]</b>해야 양식이 바뀝니다. 저장 전에는 [되돌리기]·[다시], 저장 뒤에는 알림의 되돌리기(Ctrl+Z)로 되돌립니다.'],
+ tips:['요일·구역(D·E·N)·자리 이름(A·B…) 칸은 앱이 양식 구조를 읽는 칸이라 글자를 바꾸지 않습니다.',
+       '열 넣기·빼기, 글꼴·색·테두리는 아직 엑셀에서 고쳐 [양식 파일 검사]로 올립니다.']},
 {cat:'우리 병동 설정',id:'form',title:'배정표 양식 (서식 고르기·양식 보기·문구 고치기·양식 교체)',
  lead:'인쇄·엑셀에 쓰는 병실 배정표 양식입니다. 101병동·122병동 서식 중 고르고, 글자는 여기서 바로 고치고, 칸 구조가 다른 양식은 엑셀 파일을 올려 교체합니다.',
  steps:['관리 &gt; 배정표 양식 &gt; <b>서식</b>에서 <b>101병동 서식</b>(요일마다 방·이름) 또는 <b>122병동 서식</b>(요일마다 이름·싸인, 방은 일·월~금·토 열에 한 번씩)을 고릅니다. 배정표 화면의 자리 이름(A(CN)·B… / CN·A·B…)도 함께 바뀝니다.',
@@ -12534,7 +12997,7 @@ function aboutLine(){
 }
 function openHelp(id){
   $('#helpFoot').innerHTML=aboutLine();
-  helpCur=id||HELP_FOR_SCREEN[curScr]||'open';
+  helpCur=id||(curScr==='form'?(fvXl?'xledit':'form'):HELP_FOR_SCREEN[curScr])||'open';
   $('#helpWrap').classList.add('on');
   renderHelpNav($('#helpQ').value||'');
   renderHelpDoc(helpCur);
@@ -12586,6 +13049,7 @@ document.addEventListener('keydown',e=>{
   if(curScr==='day'&&!(e.ctrlKey||e.metaKey||e.altKey)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
     const t=e.target; if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
     e.preventDefault(); dayMove(e.key==='ArrowLeft'?-1:1); }
+  if(curScr==='form'&&fvXl&&xlKey(e)) return;
   if(curScr==='form'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){ e.preventDefault(); if(!fvUndoCell()) undoAny(); return; }
   if(curScr==='form'&&fvMode==='fill'&&!(e.ctrlKey||e.metaKey||e.altKey)&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
     const t=e.target; if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
@@ -12627,6 +13091,7 @@ window.__app={get store(){return store},set store(v){store=v},
   get wkSunday(){return wkSunday},set wkSunday(v){wkSunday=v},show,
   startWizard,closeWizard,wizGo,wizPaste,wizResume,WIZ,get wizAt(){return wizAt},renderWizard,
   hideOnboard,showOnboard,onboardItems,uiGet:(k)=>uiGet(k),
+  openXlEdit,xlSelect,xlSetText,xlSetTag,xlRowAct,xlRowKind,xlCtx,xlCellInfo,xlMerge,xlUndo,xlRedo,xlPageInfo,xlPrintHtml,xlPrintPrep,xlPrintDone,printWeekForm,xlMidAdd,xlStick,xlArm,xlKey,xlStartEdit,xlEndEdit,tplNoMid,sheetMergeSet,
   secRows,slotsOf,groupUnits,unitOfName,formIds,formDefOf,formFor,detectFormShape,autoMap,fillByPlaceholders,fillForm101,dateStyleSet,hiddenCells,putCell,setCellStr,dateFmtOf,fmtDateTok,weekEventLines,tagRows,formShapeText,checkFormFile,downloadMarkedForm,bytesToB64,appendRich,cellRuns,eventListLines,eventsPerDay,packXlsx,phTargets,phStaleCells,fillWeekXml,formMapRoles,fvPickCell,setCellTag,fvSourceCell,fvTagGroups,fvSave,fvUndoCell,fvDiscard,fvDirty,fvCellAt,fvDraftStart,fvEditBlock,formCellRoles,fvChangedCount,fvCellEdits,fvRowOp,fvRowBlock,fvImgShift,draftFill,fvRowParts,setCellPlain,richReplace,tagLabels,FORM_LBL,fvTableSpan,tagPaper,colNum,colName,get TPL(){return TPL},sheetRowShift,drawingRowShift,workbookRowShift,rowShiftRange,rowShiftFormula,rowCloneShape,rowMoveValues,seatRowAdd,seatRowDel,get fvDraft(){return fvDraft},get fvCache(){return fvCache},formLockMarks,phRole,openFormView,fvSet,renderFormView,fitFormView,downloadMarkedCurrent,
   xlsxBook,xlsxSheetModel,xlsxSheetHtml,xlsxSheetImages,xlColor,xlTint,xlDateText,xlNumText,zipPath,get fvState(){return {src:fvSrc,mode:fvMode,sun:fvSun,zoom:fvZoom,grid:fvGrid}},unitWorker,unitSlotName,toggleUnit,fillForm82,formNoRooms,renderWardChip,addWorker,offCandidates,
   canPrint,exportWeekXlsx,saveMsg,get dirty(){return dirty},set dirty(v){dirty=v},sideMode,syncWeekTools,togglePickShifts,closePick,get pkShiftOpen(){return pkShiftOpen},
