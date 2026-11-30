@@ -3650,6 +3650,78 @@ async function main() {
   eq('채운 시트 — D 일곱 줄에 일곱 이름, 일곱째 줄은 F 자리 사람, 자리표시자는 남지 않는다', s7.채움, [7, 7, true, false]);
   eq('한 근무 자리는 열 개까지', s7.끝, [10, 10, true]);
 
+  // ── 열 넣기·지우기, 82·122 모양의 줄 (결정 2-60) ──
+  const c3 = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, toastTxt=()=>(document.querySelector('#toast')||{}).textContent||'';
+      // 열 밀기 — 칸·병합·열 너비·수식
+      const X='<worksheet><dimension ref="A1:D2"/><cols><col min="1" max="2" width="5" customWidth="1"/><col min="3" max="4" width="9" customWidth="1"/></cols><sheetData>'+
+        '<row r="1" spans="1:4"><c r="A1" s="1"/><c r="B1" s="2"><f>SUM(C1:D1)</f><v>0</v></c><c r="C1" s="3"/><c r="D1" s="4"/></row><row r="2"><c r="B2" s="5"/></row></sheetData>'+
+        '<mergeCells count="2"><mergeCell ref="A1:B1"/><mergeCell ref="C1:D1"/></mergeCells></worksheet>';
+      const ins=A.sheetColShift(X,3,1), del=A.sheetColShift(X,2,-1);
+      out.밀기=[/<c r="D1" s="3"\\/><c r="E1" s="4"\\/>/.test(ins), /<f>SUM\\(D1:E1\\)<\\/f>/.test(ins), /ref="D1:E1"/.test(ins), /dimension ref="A1:E2"/.test(ins), /spans=/.test(ins),
+        A.colsRead(ins).map(c=>c.min+'-'+c.max).join(' ')];
+      out.지우기=[/<c r="B1" s="3"\\/>/.test(del), /A1:B1/.test(del), /ref="B1:C1"/.test(del), /<row r="2"><\\/row>|<row r="2"\\/>/.test(del), A.colsRead(del).map(c=>c.min+'-'+c.max).join(' ')];
+      // 열 넣기 — 옆에서 끝나는 병합은 새 열까지, 새 열은 고른 열의 서식·너비
+      { const r=A.colInsert(X,2,'right'); out.넣기=[r.at, /ref="A1:C1"/.test(r.xml), /<c r="C1" s="2"\\/>/.test(r.xml), /<c r="C2" s="5"\\/>/.test(r.xml), A.colsRead(r.xml).map(c=>c.min+'-'+c.max+':'+(c.rest.match(/width="(\\d+)"/)||[])[1]).join(' ')];
+        const l=A.colInsert(X,3,'left'); out.왼쪽=[l.at, /ref="C1:E1"/.test(l.xml), /<c r="C1" s="3"\\/>/.test(l.xml)]; }
+      // 101 — 요일 열은 이레에 한 열씩
+      await A.openExample('101'); await sleep(500); A.show('week'); await A.openXlEdit(); await sleep(600);
+      const L0=(await A.xlCtx()).L, dc0=L0.dateCols.slice();
+      A.xlSelect(dc0[0]+1,5); await sleep(100); await A.xlColAct('right'); await sleep(300);
+      { const c=await A.xlCtx(); out.요일열=[c.L.perDay, c.L.dateCols[1]-dc0[1], c.L.dateCols[6]-dc0[6], A.fvDraft.ops.filter(o=>o.col).length,
+          c.merges.some(m=>m===A.colName(dc0[0])+L0.wdRow+':'+A.colName(dc0[0]+2)+L0.wdRow), c.L.sections.map(s=>s.rows).join()]; }
+      await A.xlSetTag(A.colName(dc0[0]+2)+'6','{{이름:D.A}}'); await sleep(250);
+      await A.fvSave(); await sleep(500);
+      { const tpl=await A.loadTemplate(), F=A.formDef(), xml=await A.fillWeekXml(tpl,F,A.weekData(A.wkSunday),true), cells=A.sheetCells({...tpl,sheetXml:xml});
+        const ok=new DOMParser().parseFromString(xml,'application/xml').querySelector('parsererror');
+        out.채움=[!ok, /\\{\\{/.test(xml), [0,1,2,3].every(i=>(cells[A.colName(dc0[0]+3*i+1)+'6']||'')===(cells[A.colName(dc0[0]+3*i+2)+'6']||'')), !!cells[A.colName(dc0[0]+4)+'6']]; }
+      await A.openXlEdit(); await sleep(600);
+      A.xlSelect(dc0[0]+1,6); await sleep(100); await A.xlColAct('del'); await sleep(200); out.이름열=[/이름이 들어가는 열/.test(toastTxt()), (await A.xlCtx()).L.perDay];
+      A.xlSelect(1,6); await sleep(100); await A.xlColAct('right'); await sleep(200); out.이름표열=[/구역·자리 이름 열/.test(toastTxt()), (await A.xlCtx()).L.perDay];
+      await A.xlSetTag(A.colName(dc0[0]+2)+'6',''); await sleep(250);      // 이름 자리표시자를 지워야 그 열을 지울 수 있다
+      A.xlSelect(dc0[0]+2,6); await sleep(100); await A.xlColAct('del'); await sleep(300);
+      { const c=await A.xlCtx(); out.되지우기=[c.L.perDay, c.L.dateCols.join()===dc0.join()]; }
+      await A.xlUndo(); await sleep(200); out.되돌리기=(await A.xlCtx()).L.perDay;
+      A.fvDiscard(); A.store.forms={}; A.show('week'); A.leaveDemo(); await sleep(300);
+      // 82 모양 — 병동 자리 줄은 SU 줄 앞에서
+      await A.openExample('82'); await sleep(500); A.show('week'); out.u처음=A.slotsOf('D').join('/');
+      await A.openXlEdit(); await sleep(600);
+      await A.fvRowOp('D',1); await sleep(250);
+      { const c=await A.xlCtx(), s=c.L.sections.find(x=>x.P==='D'), lc=A.colName(c.L.labelCol||2), d0=A.colName(c.L.dateCols[0]);
+        out.u넣기=[s.rows, Array.from({length:s.rows},(_,i)=>c.cells[lc+(s.row+i)]).join('/'), c.cells[d0+(s.row+2)], c.cells[d0+(s.row+3)]]; }
+      await A.fvSave(); await sleep(500); A.show('week'); await sleep(200); out.u저장=[A.slotsOf('D').join('/'), A.slotsOf('E').join('/')];
+      await A.openXlEdit(); await sleep(600); await A.fvRowOp('D',-1); await sleep(250); await A.fvRowOp('N',-1); await sleep(200);
+      out.u빼기=[(await A.xlCtx()).L.sections.find(x=>x.P==='D').rows, /한 줄까지만/.test(toastTxt())];
+      A.fvDiscard(); A.store.forms={}; A.show('week'); A.leaveDemo(); await sleep(300);
+      // 122 모양 — 자리 줄과 표 밖 글자만
+      await A.openExample('122'); await sleep(500); A.show('week'); out.k처음=[A.secRows('D'), A.secRows('E')];
+      await A.openXlEdit(); await sleep(600);
+      { const c=await A.xlCtx(), s=c.L.sections.find(x=>x.P==='E'), inRef=A.colName(c.L.dateCols[1])+s.row;
+        const outRef=Object.keys(c.cells).find(k=>+k.match(/\\d+$/)[0]>c.span[1]&&String(c.cells[k]).length>3&&A.xlCellInfo(c,k).canText);
+        out.k칸=[A.xlCellInfo(c,inRef).canText, A.xlCellInfo(c,inRef).canTag, !!outRef, await A.xlSetText(outRef,'고친 글자'), (await A.xlCtx()).cells[outRef], /\\{\\{/.test(A.fvDraft.xml)]; }
+      A.xlSelect(5,3); await sleep(100); await A.xlColAct('right'); await sleep(200); out.k열=/열을 넣고 빼지 않습니다/.test(toastTxt());
+      await A.fvRowOp('E',1); await sleep(250);
+      await A.fvSave(); await sleep(500); A.show('week'); await sleep(300);
+      out.k저장=[A.secRows('E'), A.seatsFor('E'), /\\{\\{/.test((await A.loadTemplate()).sheetXml)];
+      A.store.forms={}; A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 120000);
+  eq('열을 넣으면 오른쪽 칸·수식·병합·시트 범위가 한 열 밀리고, 줄의 spans 는 지운다', c3.밀기, [true, true, true, true, false, '1-2 4-5']);
+  eq('열을 지우면 그 열의 칸이 빠지고 한 칸이 된 병합은 풀린다', c3.지우기, [true, false, true, true, '1-1 2-3']);
+  eq('열 넣기 — 옆에서 끝나는 병합이 새 열까지 늘고, 새 열은 고른 열의 서식·너비', c3.넣기, [3, true, true, true, '1-2:5 3-3:5 4-5:9']);
+  eq('왼쪽에 넣기 — 그 열에서 시작하는 병합이 새 열부터', c3.왼쪽, [3, true, true]);
+  eq('요일 열은 이레에 한 열씩 — 요일당 3열, 요일 칸의 병합이 새 열을 품는다', c3.요일열, [3, 1, 6, 7, true, '5,5,3']);
+  eq('새 열의 일요일 칸에 정한 것이 이레에 들어간다 (채운 시트)', c3.채움, [true, false, true, true]);
+  eq('간호사 이름이 들어가는 열은 지우지 않는다', c3.이름열, [true, 3]);
+  eq('구역·자리 이름 열은 넣고 빼지 않는다', c3.이름표열, [true, 3]);
+  eq('이름 자리표시자를 지운 뒤 넣은 열을 지우면 처음 구조로, 되돌리면 다시 3열', [c3.되지우기, c3.되돌리기], [[2, true], 3]);
+  eq('82 모양 — 병동 자리 줄은 SU 줄 앞에, 새 자리의 자리표시자가 붙는다', [c3.u처음, c3.u넣기], ['차지/A/SU/중간번', [5, 'A/B/C/SU/중간번', '{{이름:D.B}}', '{{이름:D.SU}}']]);
+  eq('82 모양 — 저장하면 화면의 D 자리가 하나 는다 (E 는 그대로)', c3.u저장, ['차지/A/B/SU/중간번', '차지/A/SU']);
+  eq('82 모양 — 뺀 뒤 D 는 네 줄, 병동 자리가 한 줄인 N 은 더 빼지 않는다', c3.u빼기, [4, true]);
+  eq('122 모양 — 표 안 칸은 그대로, 표 밖 글자는 고치고, 자리표시자는 만들지 않는다', [c3.k처음, c3.k칸], [[6, 5], [false, false, true, true, '고친 글자', false]]);
+  ok('122 모양 — 열은 넣고 빼지 않는다', c3.k열);
+  eq('122 모양 — E 에 자리 줄을 넣어 저장하면 화면도 6자리, 양식은 자리표시자 없이 그대로', c3.k저장, [6, 6, false]);
+
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');
   ok('페이지 오류 없음', !errs, String(errs));
