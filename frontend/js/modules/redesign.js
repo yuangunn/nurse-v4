@@ -76,6 +76,7 @@ window.RedesignModule = function() {
     verLog: [], verCur: null, verSeen: 0,   // 표 기록 (결정 1-95) — 이번 만들기에서 나온 표들 [{n, sec, gap, result, payload, stats, screen}] · 화면의 번호 · 본 적 있는 가장 큰 번호
     verCmp: {on:false, a:null, saved:null, mode:'overlay', onlyChanged:false, dim:true, color:true, old:true, kinds:{rest:true, work:true, swap:true}},   // 견주기 — a: 견주는 앞 번호(화면의 표가 뒤) · saved: 번호 대신 저장한 근무표와 견줄 때 {id, name, schedule, stats}
     verNums: {open:false},       // '번호마다 숫자' 창
+    verFold: false, verAutoOpen: false, verHome: null,   // 표 기록 줄을 접었나 · 자동저장본도 보이나 · 지금 연 묶음이 딸린 저장본 {id, name, rep 대표 번호} (결정 1-126)
     verSaved: [],                // 이 달에 저장한 표의 숫자 — 그 창을 열 때 읽는다 [{id, name, when, stats}] (결정 1-121)
     solveOpen: false,            // 표가 떠 있는 채로 더 찾는 동안 계산 현황을 펼쳐 볼지 (기본은 한 줄)
     genFirst: null,              // 이번 만들기에서 처음 나온 표 — 더 찾은 표와 견준다 {schedule, extended_schedule, relaxed_cells, mip_gap_percent, sec}
@@ -144,7 +145,7 @@ window.RedesignModule = function() {
     },
 
     // ── 공통 ──
-    get rdWard(){ return (this.profiles||[]).find(p=>p.id===this.currentProfile)?.name || '게스트'; },
+    get rdWard(){ const p=(this.profiles||[]).find(x=>x.id===this.currentProfile); return p ? (p.is_guest ? '예시' : p.name) : '예시'; },
     // 당월 칸 수 — 신규는 트레이닝 날만 빼고 센다 (달 중간에 독립하면 그 뒤는 보통 간호사, 엔진과 같은 규칙)
     get rdCells(){
       const days=(this.scheduleDays||[]).filter(d=>!this.isOverflow(d));
@@ -284,9 +285,71 @@ window.RedesignModule = function() {
     // ── 처음 시작 안내 (결정 1-71) — 새 병동은 번표 붙여넣기부터: 예시 명부 지우기 → 지난달 근무표 → 이번 달 사전입력 →
     //    명부 확인 → 필요 인원 확인 → 만들기. 끝낸 단계는 자료를 보고 판정하고(붙여넣은 표·사전입력·만든 표), 눈으로 확인하는
     //    두 단계와 건너뛰기·끝내기만 병동마다 localStorage('ns_onb:<병동>')에 적는다. 예시 명부(이름 앞 *)가 있는 새 병동에서 저절로 뜬다 ──
+    // ── 처음 시작 화면 · 예시 병동 (결정 1-128) — 첫 화면에서 계정을 고르게 하지 않는다. 병동이 없으면 시작 방법 셋(번표 붙여넣기 ·
+    //    직접 입력 · 예시 병동), 하나뿐이고 비밀번호가 없으면 바로 열고, 둘 이상일 때만 고른다. 예시 간호사는 예시 병동에만 있다.
+    //    예시 병동은 주휴 · 원티드 · 지난달 며칠을 채워 바로 만들어 볼 수 있게 하고, 닫을 때 고친 것이 있으면 묻는다 ──
+    start:{view:'', kind:'', name:'', err:'', busy:false, from:''}, demoAsk:false, _demoPre:'',
+    startOpened:false,   // 이 창에서 병동을 열었나 — 서버가 '열린 병동'을 알려 줘도(새로고침 직후) 화면이 아직 그 병동을 읽지 않았을 수 있다
+    get startWards(){ return (this.profiles||[]).filter(p=>!p.is_guest); },
+    get startGuest(){ return (this.profiles||[]).find(p=>p.is_guest)||null; },
+    get startView(){ return this.start.view || (this.startWards.length ? 'pick' : 'choose'); },
+    get isDemoOpen(){ const p=(this.profiles||[]).find(x=>x.id===this.currentProfile); return !!(p&&p.is_guest); },
+    get isDemo(){ return this.isDemoOpen && !this.profileScreen; },
+    startPick(kind){ this.start={...this.start, view:'name', kind, name:'', err:''}; setTimeout(()=>{ try{ document.getElementById('start-name').focus(); }catch(e){} }, 30); },
+    startBack(){ const s=this.start;
+      if(s.view==='name'&&s.from!=='demo'){ s.view='choose'; return; }
+      s.view=''; s.from='';
+      if(this.startOpened) this.profileScreen=false; },      // 병동을 연 채 들어온 화면이면 그 병동으로 돌아간다
+    startNewFromSwitch(){ this.profileSwitchModal=false; this._saveFullState(); this.start={view:'choose', kind:'', name:'', err:'', busy:false, from:'switch'}; this.profileScreen=true; },
+    async startAuto(){ const w=this.startWards; if(this.hasMasterPassword||w.length!==1||w[0].has_password) return; await this.selectProfile(w[0]); },
+    async startDemo(){ const g=this.startGuest; if(!g) return; this.start.view='';
+      if(this.startOpened&&this.currentProfile!==g.id){ this.profileScreen=false; await this.switchToProfile(g); } else await this.selectProfile(g); },
+    async startCreate(){
+      const s=this.start; if(s.busy) return; s.busy=true; s.err='';
+      const name=(s.name||'').trim()||'내 병동', id='w'+Date.now().toString(36), fromDemo=s.from==='demo', carry=fromDemo&&this.demoHasOwnData(), kind=s.kind;
+      try{
+        await this.api('POST', '/api/profiles/create', {id, name, password:'', from_guest:carry});
+        const cur=this.currentProfile, opened=this.startOpened ? cur : null; await this._loadProfiles(); this.currentProfile=cur;
+        const p=this.profiles.find(x=>x.id===id); if(!p) throw new Error('병동을 만들지 못했습니다.');
+        if(carry){ const keep=this._lsPid; this.profileScreen=false; this._lsPid=id; this._saveFullState(); this._lsPid=keep; }   // 화면의 사전입력 · 잠금 · 공휴일도 새 병동으로
+        this.start={view:'', kind:'', name:'', err:'', busy:false, from:''}; this.demoAsk=false;
+        if(opened){ this.profileScreen=false; await this.switchToProfile(p); } else await this.selectProfile(p);
+        if(this.currentProfile!==id){ this.profileScreen=true; this.start.err=this.profileError||'병동을 열지 못했습니다.'; return; }
+        if(fromDemo) this.demoForget();
+        this.onbStart();
+        if(kind==='paste'&&!carry) this.rdOnbDo('last');
+        else if(kind==='blank'&&!carry){ this.onb.open=false; this.activeTab='settings'; this.settingsSection='roster'; }
+      }catch(e){ s.err=(e&&e.message)||'병동을 만들지 못했습니다.'; }
+      finally{ this.start.busy=false; }
+    },
+    // 예시 병동 — 직접 넣은 명부인가(예시 이름 * 이 하나도 없다) · 고친 것이 있나
+    demoHasOwnData(){ const n=this.nurses||[]; return n.length>0 && !n.some(x=>String(x.name||'').startsWith('*')); },
+    demoDirty(){ return this.demoHasOwnData() || (this.savedSchedules||[]).length>0 || (!!this._demoPre && JSON.stringify(this.prevSchedule||{})!==this._demoPre); },
+    demoForget(){ try{ for(const k of Object.keys(localStorage)) if(k==='ns_full_state:guest'||k==='ns_onb:guest'||k.startsWith('ns_verlog:guest:')) localStorage.removeItem(k); }catch(e){} this._demoPre=''; },
+    demoKeep(){ this.demoAsk=false; this.start={view:'name', kind:'blank', name:'', err:'', busy:false, from:'demo'}; this.profileScreen=true; setTimeout(()=>{ try{ document.getElementById('start-name').focus(); }catch(e){} }, 30); },
+    async demoClose(force){
+      if(this.generating){ this.toast('근무표를 만드는 중에는 닫을 수 없습니다 — 끝나거나 멈춘 뒤에 닫으세요', 'info', 5000); return; }
+      if(!force&&this.demoDirty()){ this.demoAsk=true; return; }
+      this._lsPid=null; this.demoForget(); await this._closeCurrentProfile(); this.currentProfile=null; location.reload(); },
+    // 예시 병동을 처음 열면 — 간호사마다 주휴 요일 하나, 원티드 몇 칸, 지난달 며칠을 채운다. 빈 표만 있으면 무엇을 하는 화면인지 알 수 없다
+    demoFill(){
+      if(!this.isDemoOpen || this.demoHasOwnData() || !(this.nurses||[]).length || this.countPrevEntries(true)>0) return;
+      const days=this.scheduleDays||[], first=new Date(this.year, this.month-1, 1), ps={};
+      this.nurses.forEach((n, i)=>{ const row={}, juhu=i%7;
+        days.forEach((d, k)=>{ const key=this.dayKey(d);
+          if(d.getDay()===juhu) row[key]='주';
+          else if(d<first) row[key]=['D', 'E', 'OF'][(i+k)%3];
+        });
+        const inMonth=days.filter(d=>d>=first&&d.getMonth()===first.getMonth()&&d.getDay()!==juhu);
+        // 원티드는 사람마다 쉬는 날 하나 · 근무 하나, 셋 중 한 사람은 연차 하나 — 서로 멀리 떨어뜨려 그대로 다 지킬 수 있게 (풀어야 하는 예시는 첫 표가 늦다)
+        [[11+((i*5)%7), i%2 ? 'D' : 'E'], [21+((i*3)%4), i%3===0 ? 'V' : ''], [3+i, 'OF']].forEach(([at, code])=>{ const d=inMonth[at%inMonth.length]; if(d&&code) row[this.dayKey(d)]=code; });
+        ps[n.id]=row; });
+      this.prevSchedule=ps; this._demoPre=JSON.stringify(ps); this._checkViolations&&this._checkViolations();
+    },
     onbFlags(){ try{ return JSON.parse(localStorage.getItem('ns_onb:'+(this.currentProfile||''))||'{}')||{}; }catch(e){ return {}; } },
     onbSet(k, v){ const f=this.onbFlags(); f[k]=v; try{ localStorage.setItem('ns_onb:'+(this.currentProfile||''), JSON.stringify(f)); }catch(e){} this.onbTick++; },
     onbCheck(){
+      if(this.isDemo) return false;                // 예시 병동에는 띠가 있다 — 순서 안내는 내 병동에서
       const f=this.onbFlags(); if(f.done) return false;
       if(!f.started && !(this.nurses||[]).some(n=>String(n.name||'').startsWith('*'))) return false;   // 쓰던 병동에는 띄우지 않는다
       if(!f.started) this.onbSet('started', 1);
@@ -307,7 +370,7 @@ window.RedesignModule = function() {
       steps.push({id:'pre', title:`${this.month}월 사전입력 붙여넣기`, act:'사전입력 붙여넣기', skip:true, done:pre||!!f.pre, skipped:!pre&&f.pre==='skip',
         desc:'원티드·주휴·휴가가 든 표를 붙여넣습니다. 표에서 칸을 눌러 직접 넣어도 됩니다.'});
       steps.push({id:'roster', title:'명부 확인', act:'명부 열기', confirm:true, done:!!f.roster,
-        desc:'붙여넣은 표로는 알 수 없는 것을 확인합니다 — 할 수 있는 근무(차지·야간), 야간전담 달, 임산부, 순서(위가 선임).'});
+        desc:'붙여넣은 표로는 알 수 없는 것을 확인합니다 — 팀(A·B·C, 꼭), 할 수 있는 근무(차지·야간), 야간전담 달, 임산부, 순서(위가 선임).'});
       steps.push({id:'req', title:'필요 인원 확인', act:'필요 인원 열기', confirm:true, done:!!f.req,
         desc:'요일별 D·E·N 인원과, 공휴일처럼 그 날만 다른 인원을 확인합니다.'});
       steps.push({id:'make', title:'근무표 만들기', act:'근무표 만들기', done:!!this.rdSched,
@@ -765,7 +828,7 @@ window.RedesignModule = function() {
     async _multiSave(R, ym){
       const r=R.result, body={...ym, name:R.saveName, nurses:this.nurses, requirements:this.requirements, rules:this.rules, schedule:r.schedule, solver_log:R.log||'',
         prev_schedule:this.prevSchedule, nurse_scores:r.nurse_scores||{}, nurse_score_details:r.nurse_score_details||{}, locked_cells:this.lockedCells, cell_notes:this.cellNotes,
-        holidays:this.holidays, prev_day_reqs:this.prevDayReqs, prev_month_nights:this.prevMonthNights, relaxed_cells:r.relaxed_cells||{}};
+        holidays:this.holidays, prev_day_reqs:this.prevDayReqs, prev_month_nights:this.prevMonthNights, relaxed_cells:r.relaxed_cells||{}, versions:this._verPackFor(r.schedule)};
       try{ let old=[]; try{ old=((await this.api('GET', '/api/schedules'))||[]).filter(s=>s.name===R.saveName&&+s.year===ym.year&&+s.month===ym.month).map(s=>s.id); }catch(e){}
         await this.api('POST', '/api/schedules', body); for(const id of old){ try{ await this.api('DELETE', `/api/schedules/${id}`); }catch(e){} } R.saved=true;
       }catch(e){ R.saved=false; }
@@ -805,6 +868,34 @@ window.RedesignModule = function() {
     // kind — 만들기가 낸 표가 아닌 것: base 고치기 전(불러온 표) · edit 손으로 고친 표 · readjust 다시 맞춘 표 (결정 1-120)
     VER_KIND:{base:'고치기 전', edit:'손으로 고침', readjust:'다시 맞춤'},
     verChipName(v){ return `${v.n}번`+(v.kind ? ' · '+this.VER_KIND[v.kind] : (v.n===1 ? ' · 초안' : ''))+(v.n===this.verLast&&this.verLog.length>1 ? ' · 최신' : ''); },
+    // ── 표 기록의 묶음 (결정 1-126) — 번호와 저장한 표를 한 줄에 늘어놓으면 어느 표가 어느 표에서 나왔는지 알 수 없다.
+    //    첫 줄은 대표 표(지금 연 묶음 · 이 달에 저장한 표), 둘째 줄은 지금 연 묶음의 과정이다. 과정은 만들기(초안 · 더 찾은 표) ·
+    //    고치기 전 · (손으로 고침 → 다시 맞춤)으로 묶는다. 저장한 표를 누르면 그 표가 열리고 저장본에 든 과정(결정 1-112)이 둘째 줄에 나온다 ──
+    verFoldInit(){ try{ this.verFold=localStorage.getItem('ns_ver_fold')==='1'; }catch(e){} },
+    verFoldToggle(){ this.verFold=!this.verFold; try{ localStorage.setItem('ns_ver_fold', this.verFold ? '1' : '0'); }catch(e){} },
+    get verGroups(){ const out=[];
+      for(const v of this.verLog){ const g=out[out.length-1], key=v.kind==='base' ? 'base' : v.kind ? 'fix' : 'make';
+        const joins=g && ((key==='make'&&g.key==='make') || (v.kind==='readjust'&&g.key==='fix'&&g.items[g.items.length-1].kind==='edit'));
+        if(joins) g.items.push(v); else out.push({key, id:'g'+v.n, items:[v]}); }
+      return out; },
+    get verHomeName(){ return this.verHome ? this.verHome.name : (this.verLog.length ? '지금 만든 표' : ''); },
+    get verHomeSub(){ const n=this.verLog.length, r=this.verHome&&this.verHome.rep; return n>1 ? `과정 ${n}개`+(r!=null ? ` · 대표 ${r}번` : '') : (this.verHome ? '저장한 표' : ''); },
+    get verFoldText(){ const v=this.verLog.find(x=>x.n===this.verCur);
+      return [this.verHomeName, v&&this.verLog.length>1 ? this.verChipName(v) : '', this.verLog.length>1 ? `과정 ${this.verLog.length}개` : '', `저장한 표 ${this.rdSavedOfMonth.length}개`].filter(Boolean).join(' · '); },
+    _verIsAuto(s){ return String(s.name||'').startsWith('자동저장'); },
+    get verOtherCards(){ const home=this.verHome ? this.verHome.id : this.loadedSavedId;
+      return this.rdSavedOfMonth.filter(s=>s.id!==home && (this.verAutoOpen||!this._verIsAuto(s))).slice(0, 8); },
+    get verAutoCount(){ const home=this.verHome ? this.verHome.id : this.loadedSavedId; return this.rdSavedOfMonth.filter(s=>s.id!==home&&this._verIsAuto(s)).length; },
+    get verRepShow(){ return !!this.verHome && this.verCur!=null && this.verLog.length>1 && this.verCur!==this.verHome.rep && !this.generating; },
+    // 지금 화면의 번호를 그 저장본의 대표로 — 같은 이름으로 다시 저장한다(앞의 것은 지운다). 과정은 저장본에 함께 간다
+    async verMakeRep(){ const h=this.verHome, v=this.verLog.find(x=>x.n===this.verCur); if(!h||!v) return; this._verKeepScreen();
+      const R={result:{...v.result, schedule:v.screen||v.result.schedule}, saveName:h.name, log:''};
+      await this._multiSave(R, {year:+this.year, month:+this.month});
+      if(!R.saved){ this.toast('대표를 바꾸지 못했습니다 — 저장에 실패했습니다', 'error', 5000); return; }
+      if(this.loadSavedList) await this.loadSavedList();
+      const s=this.rdSavedOfMonth.find(x=>x.name===h.name);
+      this.verHome={id:s ? s.id : h.id, name:h.name, rep:v.n}; this.rdSaved=true;
+      this.toast(`‘${h.name}’의 대표를 ${v.n}번 표로 바꿨습니다`, 'success', 4000); },
     // 만들기가 낸 것이 아닌 표를 표 기록에 넣는다 — 같은 표가 이미 있으면 그 번호를 돌려준다(넣지 않는다)
     _verAddRaw(kind, t){
       const now=JSON.stringify(t.schedule||{}), same=this.verLog.find(v=>JSON.stringify(v.screen||v.result.schedule)===now);
@@ -813,7 +904,7 @@ window.RedesignModule = function() {
       const v={n:(this.verLast||0)+1, sec:null, gap:null, result:r, payload:null, stats:this.multiStats(r), screen:null, kind};
       const L=this.verLog.length>=8 ? [this.verLog[0], ...this.verLog.slice(2)] : this.verLog;
       this.verLog=[...L, v]; return {v, added:true}; },
-    verReset(){ this.verLog=[]; this.verCur=null; this.verSeen=0; this.verCmpOff(); this.verNums.open=false; },   // 화면에서만 지운다 (병동을 바꿀 때)
+    verReset(){ this.verLog=[]; this.verCur=null; this.verSeen=0; this.verHome=null; this.verCmpOff(); this.verNums.open=false; },   // 화면에서만 지운다 (병동을 바꿀 때)
     verClear(){ try{ localStorage.removeItem(this._verKey()); }catch(e){} this.verReset(); },
     _verPush(r, payload, shown){
       // 같은 표면 번호를 늘리지 않는다 — 찾는 도중에 이미 나온 표가 끝난 표로 다시 올 때, 내용만 끝난 것으로 바꾼다
@@ -1088,7 +1179,7 @@ window.RedesignModule = function() {
     // 저장한 근무표를 불러왔음을 알린다 (결정 1-88) — 알림 한 줄 + 표가 한 번 떠오르는 움직임 + 목록에서 그 줄에 '열려 있음'
     loadedSavedId: null, tableFlash: false,
     rdLoadedNotice(id, name, versions){
-      this.loadedSavedId=id; this.verAfterLoad(versions); this.toast(`‘${name||'근무표'}’를 불러왔습니다`, 'success', 3500);
+      this.loadedSavedId=id; this.verAfterLoad(versions); this.verHome={id, name:name||'근무표', rep:this.verCur}; this.toast(`‘${name||'근무표'}’를 불러왔습니다`, 'success', 3500);
       this.tableFlash=false; clearTimeout(this._flashT);
       const on=()=>{ this.tableFlash=true; this._flashT=setTimeout(()=>{ this.tableFlash=false; }, 900); };
       this.$nextTick ? this.$nextTick(on) : on();

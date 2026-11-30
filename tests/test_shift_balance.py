@@ -81,7 +81,7 @@ def test_default_rules_and_migration(tmp_path, monkeypatch):
                 "OR params LIKE '%\"evening\", \"evening\", \"evening\"%' OR params LIKE '%\"work\", \"work\", \"work\"%'")}
 
     new = got()
-    assert set(new) == set(names) and new["낮·저녁 고르게"] == (-100, {"tolerance": 4}) and new["같은 근무 5일 연속 (낮)"][0] == -300 and new["5일 연속 근무"][0] == -100
+    assert set(new) == set(names) and new["낮·저녁 고르게"] == (-100, {"tolerance": 4}) and new["같은 근무 5일 연속 (낮)"][0] == -600 and new["5일 연속 근무"][0] == -100
     with sqlite3.connect(path) as c:      # 옛 DB — 낮 5일 연속만 손으로 만들어 둠(다른 이름·다른 점수), 나머지는 없음
         c.execute("DELETE FROM scoring_rules WHERE name IN (?,?,?)", names[:1] + names[2:])
         c.execute("UPDATE scoring_rules SET name='내가 만든 것', score=-50 WHERE name=?", (names[1],))
@@ -94,3 +94,29 @@ def test_default_rules_and_migration(tmp_path, monkeypatch):
     db.init_db()
     assert names[0] not in got(), "지운 규칙을 되살리지 않는다"
 
+
+
+def test_five_same_penalty_moves_to_600_once(tmp_path, monkeypatch):
+    """같은 근무 5일 연속 감점 — 앞 기본값(-300) 그대로인 DB 만 -600 으로 한 번 올린다. 사람이 고친 값은 그대로 (결정 1-127)."""
+    import sqlite3
+
+    from server import database as db
+    monkeypatch.setenv("APPDATA", str(tmp_path))
+    db.init_db()
+    path = db.get_db_path()
+
+    def scores():
+        with sqlite3.connect(path) as c:
+            return dict(c.execute("SELECT name, score FROM scoring_rules WHERE name LIKE '같은 근무 5일 연속%'"))
+
+    assert set(scores().values()) == {-600}
+    with sqlite3.connect(path) as c:      # 옛 DB — 낮은 앞 기본값 그대로, 저녁은 사람이 고쳐 둠
+        c.execute("UPDATE scoring_rules SET score=-300 WHERE name='같은 근무 5일 연속 (낮)'")
+        c.execute("UPDATE scoring_rules SET score=-50 WHERE name='같은 근무 5일 연속 (저녁)'")
+        c.execute("PRAGMA user_version = 8")
+    db.init_db()
+    assert scores() == {"같은 근무 5일 연속 (낮)": -600, "같은 근무 5일 연속 (저녁)": -50}
+    with sqlite3.connect(path) as c:
+        c.execute("UPDATE scoring_rules SET score=-300 WHERE name='같은 근무 5일 연속 (낮)'")
+    db.init_db()
+    assert scores()["같은 근무 5일 연속 (낮)"] == -300, "한 번 옮긴 뒤 사람이 되돌린 값은 다시 바꾸지 않는다"

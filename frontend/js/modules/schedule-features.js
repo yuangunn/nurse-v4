@@ -288,7 +288,7 @@ window.ScheduleFeaturesModule = function() {
       // 표 기록에 남긴다 (결정 1-120) — 고치기 전의 표(기록이 비어 있을 때 — 저장본을 열어 고친 경우)와 손으로 고친 표를 번호로 넣어 두면,
       // 다시 맞춘 표가 그다음 번호로 들어가 셋을 나란히 견줄 수 있다. 다시 맞추지 못하면 방금 넣은 번호는 뺀다
       const hadLog=this.verLog.length>0, addedN=[];
-      if(!hadLog){ const b=this._verAddRaw('base',{...keep,schedule:keep.original}); if(b.added){ addedN.push(b.v.n); this.verCur=b.v.n; this.verSeen=b.v.n; } }
+      if(!hadLog){ const b=this._verAddRaw('base',{...keep,schedule:keep.original}); if(b.added){ addedN.push(b.v.n); this.verCur=b.v.n; this.verSeen=b.v.n; } if(this.verHome&&this.verHome.rep==null) this.verHome.rep=b.v.n; }
       { const e=this._verAddRaw('edit',keep); if(e.added) addedN.push(e.v.n); }
       const dropAdded=()=>{ if(!addedN.length) return; this.verLog=this.verLog.filter(v=>!addedN.includes(v.n)); if(!this.verLog.length) this.verReset(); else if(!this.verLog.some(v=>v.n===this.verCur)) this.verCur=this.verLog[this.verLog.length-1].n; this._verStore(); };
       const here=await this.generate({

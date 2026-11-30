@@ -72,6 +72,9 @@ _TRAINEE_PAIR_BONUS = 550
 # 넘거나 모자란 사람 하나마다. V(-500)·근무 원티드(완화 500)보다 작아서 그룹을 맞추려고 연차를 쓰거나 원티드를 깨지 않고,
 # 패턴 배점(±15~40)보다 커서 짤 수 있으면 맞춘다. 하드가 아니라서 그룹 때문에 생성이 막히지 않는다.
 _GROUP_LIMIT_PENALTY = 200
+# 팀 고르게 (결정 1-129, _team_balance_items) — 막내 팀이 나머지보다 많은 한 명마다 · 팀 사이 차이가 2 를 넘는 한 칸마다
+_TEAM_JUNIOR_PENALTY = 600
+_TEAM_SPREAD_PENALTY = 100
 
 def timeoff_class(code: str) -> str:
     """사전입력 코드의 보호 등급: 'leave' | 'off' | 'juhu' | 'work'.
@@ -2201,6 +2204,33 @@ class _SchedulerBase:
             eff = min(max(target, pre_n), pre_n + free)
             if eff > 0:
                 out.append((nurse, tail, eff))
+        return out
+
+    def _team_balance_items(self) -> list:
+        """팀 고르게 (결정 1-129) — [(d, 시간대 코드들, {팀: [그날 재적한 팀원 id]}, 막내 팀 또는 None)].
+        막내 팀 칸이 None 이면 그 근무에는 막내 몰림을 보지 않는다 — 필요 인원이 한 명인 근무는 누가 서도 혼자다.
+        팀 = 명부의 팀(nurse.group, 한 사람 하나). 팀이 둘 이상일 때만 건다. 막내 팀 = 명부 순서(위가 선임)의 평균이 가장 아래인 팀.
+        한 근무에 ① 막내 팀이 나머지 팀을 합친 것보다 많으면 안 되고(1/1/3 · 1/0/4 — 차지 하나에 신규 넷),
+        ② 가장 많은 팀과 가장 적은 팀의 차이는 2 까지(3/0/2 는 한 칸 넘는다). 날은 배점 날, 팀원은 그날 재적한 사람만."""
+        teams: Dict[str, list] = {}
+        for i, n in enumerate(self.nurses):
+            g = str(n.get("group") or "").strip()
+            if g:
+                teams.setdefault(g, []).append((n.get("seniority") if isinstance(n.get("seniority"), int) else i, n))
+        if len(teams) < 2:
+            return []
+        junior = max(teams, key=lambda g: sum(s for s, _ in teams[g]) / len(teams[g]))
+        periods = [(k, c) for k, c in (("D", self._resolve_group("day")), ("E", self._resolve_group("evening")), ("N", self._resolve_group("night"))) if c]
+        req = self.req.model_dump()
+        out = []
+        for d in self._score_days():
+            act = {g: [n["id"] for _, n in mem if self._nurse_active_idx(n, d)] for g, mem in teams.items()}
+            act = {g: ids for g, ids in act.items() if ids}
+            if len(act) < 2:
+                continue
+            dt = self.all_dates[d]
+            need = {**req.get(WEEKDAY_KEYS[dt.weekday()], {}), **self.per_day_req.get(dt.strftime("%Y-%m-%d"), {})}
+            out.extend((d, codes, act, junior if int(need.get(k) or 0) >= 2 else None) for k, codes in periods)
         return out
 
     def _nurse_group_limits(self) -> list:

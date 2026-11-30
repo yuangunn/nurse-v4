@@ -191,8 +191,9 @@ def _valid_profile_id(profile_id: str) -> bool:
 
 
 def create_profile(profile_id: str, name: str, password: str = "",
-                   is_guest: bool = False) -> Dict:
-    """새 프로필 생성"""
+                   is_guest: bool = False, copy_from: Optional[str] = None) -> Dict:
+    """새 프로필 생성. copy_from(DB 파일 경로)을 주면 그 DB 를 통째로 옮겨 시작한다 — 예시 병동에서 넣은 자료를 내 병동으로 (결정 1-128).
+    새 병동에는 예시 간호사를 넣지 않는다."""
     from datetime import datetime
 
     if not _valid_profile_id(profile_id):
@@ -237,7 +238,14 @@ def create_profile(profile_id: str, name: str, password: str = "",
         if not db_path.exists():
             # DB 초기화 — 경로를 넘긴다 (전역 get_db_path 를 잠깐 바꿔 끼우면 그 사이 다른 요청이 새 DB 로 갔다)
             from . import database as db
-            db.init_db(str(db_path))
+            if copy_from and Path(copy_from).exists():
+                src, dst = sqlite3.connect(copy_from), sqlite3.connect(str(db_path))
+                try:
+                    src.backup(dst)      # 열려 있는 DB 도 온전히 옮긴다 (파일 복사는 쓰는 중이면 깨질 수 있다)
+                finally:
+                    src.close()
+                    dst.close()
+            db.init_db(str(db_path), seed_nurses=False)
 
             # 비밀번호가 있으면 암호화
             if password:
@@ -341,7 +349,7 @@ def open_profile(profile_id: str, password: str = "") -> Dict:
     elif not db_path.exists():
         # DB가 아예 없으면 생성
         from . import database as db
-        db.init_db(str(db_path))
+        db.init_db(str(db_path), seed_nurses=False)
 
     return {"ok": True, "db_path": str(db_path), "is_guest": False}
 

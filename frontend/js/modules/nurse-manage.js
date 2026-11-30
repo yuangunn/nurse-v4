@@ -60,7 +60,10 @@ window.NurseManageModule = function() {
     setNursePref(k,pref){this._setNursePref(k,{pref:pref||''})},
     setNursePrefMax(k,v){const n=parseInt(v);this._setNursePref(k,{max:(v===''||v===null||isNaN(n))?'':Math.max(0,Math.min(31,n))})},
     toggleShift(s){const arr=this.nurseModal.data.capable_shifts;const idx=arr.indexOf(s);if(idx>=0)arr.splice(idx,1);else arr.push(s)},
-    async saveNurse(){if(!this.nurseModal.data.name.trim()){this.toast('이름을 입력하세요','error');return}await this.api('POST','/api/nurses',this.nurseModal.data);await this.loadNurses();this.nurseModal.open=false},
+    async saveNurse(){if(!this.nurseModal.data.name.trim()){this.toast('이름을 입력하세요','error');return}
+      // 팀은 꼭 넣는다 (결정 1-129) — 한 근무에 팀이 고르게 서도록 엔진이 팀을 본다. 붙여넣어 만든 명부는 명부 표의 팀 칸에 표시가 뜬다
+      this.nurseModal.data.group=String(this.nurseModal.data.group||'').trim().slice(0,3);
+      if(!this.nurseModal.data.group){this.toast('팀을 넣어 주세요 (A·B·C 등) — 한 근무에 팀이 고르게 서도록 엔진이 팀을 봅니다','error',5000);return}await this.api('POST','/api/nurses',this.nurseModal.data);await this.loadNurses();this.nurseModal.open=false},
     async removeNurse(id){
       // 인라인 확인: 첫 클릭은 표시만, 두 번째 클릭에서 실제 삭제
       if(this._removeConfirmId!==id){
@@ -130,6 +133,7 @@ window.NurseManageModule = function() {
     async inlineSetGroup(nurse,newGroup){
       newGroup=(newGroup||'').trim().slice(0,3);
       if(newGroup===nurse.group)return;
+      if(!newGroup){this.toast('팀은 비울 수 없습니다','warn');this.nurses=[...this.nurses];return}   // 칸을 원래 값으로 되돌린다
       await this._saveNurseInline(nurse,{group:newGroup});
       this._rememberGroup(newGroup);
     },
