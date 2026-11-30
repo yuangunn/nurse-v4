@@ -3605,6 +3605,51 @@ async function main() {
     ['<worksheet><sheetData/><sheetProtection/><mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells><pageMargins/></worksheet>', '<worksheet><sheetData/></worksheet>']);
   eq('A4 한 장 배율 — 가로 용지에 폭이 두 배인 시트는 50%', xl.한장, [true, 50, false]);
 
+  // ── 자리 수 한도 (결정 2-59) — 일곱째 자리부터 열 자리까지. 화면·방 구성 탭·채운 시트가 양식의 줄 수를 따른다 ──
+  const s7 = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, warn=()=>document.querySelector('#wkWarn').textContent;
+      await A.openExample('101'); await sleep(500); A.show('week'); await sleep(200);
+      out.처음=[A.seatsFor('D'), A.cntTabs()];
+      await A.openXlEdit(); await sleep(600);
+      await A.fvRowOp('D',1); await sleep(150); await A.fvRowOp('D',1); await sleep(150);
+      { const c=await A.xlCtx(), s=c.L.sections.find(x=>x.P==='D'); out.초안=[s.rows, c.cells['C'+(s.row+5)], c.cells['C'+(s.row+6)], c.cells['E'+(s.row+6)]]; }
+      await A.fvSave(); await sleep(500); A.show('week'); await sleep(300);
+      out.저장뒤=[A.seatsFor('D'), A.secRows('D'), A.cntTabs(), ['E','F'].map(l=>A.FORM_LBL(l,'D'))];
+      // 화요일 D 를 일곱 명으로 — 그 날 쉬는 사람을 D 로
+      const sun=new Date(A.wkSunday), tue=new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+2), iso=A.isoOfD(tue), S=A.store;
+      const per=n=>window.AssignCore.periodOf((S.cells[n]||{})[iso]||''); let k=S.order.filter(n=>per(n)==='D').length;
+      for(const n of S.order){ if(k>=7) break; const v=(S.cells[n]||{})[iso]||''; if(per(n)||/중/.test(v)) continue; (S.cells[n]=S.cells[n]||{})[iso]='D'; k++; }
+      A.recompute(); A.renderWeek(); await sleep(300);
+      { const d=A.dayInfo(iso).D; out.일곱=[Object.keys(d.labels).length, d.extra.length, !!d.labels.F, /7인 방 구성이 없습니다/.test(warn())]; }
+      // 7인 방 구성 — 기본 나눔이 없어 탭에는 자리 칸만, 처음 적을 때 만들어진다
+      A.presetUI.cnt=7; A.show('admin'); A.pickAdmin('schemes'); await sleep(300);
+      out.탭=[[...document.querySelectorAll('#schemes .psTabs button')].length, [...document.querySelectorAll('#schemes table.dt td.nm2')].map(x=>x.textContent).join(' '), !!S.schemes[7]];
+      { const rs=S.rooms.map(r=>String(r[0])); ['차지','A','B','C','D','E','F'].forEach((l,i)=>A.setPresetRooms(7,'default',l,rs.filter((_,j)=>j%7===i).join(','))); }
+      A.show('week'); await sleep(300);
+      out.방=[Object.keys(S.schemes[7]).length, /7인 방 구성이 없습니다/.test(warn()), document.querySelectorAll('#wkBody td.rm').length>0];
+      // 채운 시트(엑셀 내보내기·인쇄가 쓰는 것) — 화요일 D 일곱 줄에 일곱 이름, 일곱째 줄은 F 자리 사람
+      { const tpl=await A.loadTemplate(), F=A.formDef(), xml=await A.fillWeekXml(tpl,F,A.weekData(A.wkSunday),true), t2={...tpl,sheetXml:xml}, cells=A.sheetCells(t2);
+        const L=A.layoutOf(F,cells,A.sheetMerges(t2)), s=L.sections.find(x=>x.P==='D'), col=A.colName(L.dateCols[2]+1), nm=[];
+        for(let r=s.row;r<s.row+s.rows;r++) nm.push(String(cells[col+r]||''));
+        out.채움=[s.rows, nm.filter(Boolean).length, nm[6].indexOf(A.dayInfo(iso).D.labels.F)===0, /\\{\\{/.test(xml)]; }
+      // 열 자리가 끝
+      await A.openXlEdit(); await sleep(600);
+      for(let i=0;i<3;i++){ await A.fvRowOp('D',1); await sleep(120); }
+      const n10=(await A.xlCtx()).L.sections.find(x=>x.P==='D').rows; await A.fvRowOp('D',1); await sleep(150);
+      out.끝=[n10, (await A.xlCtx()).L.sections.find(x=>x.P==='D').rows, /10개까지/.test((document.querySelector('#toast')||{}).textContent||'')];
+      A.fvDiscard(); await sleep(150);
+      A.store.forms={}; A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 90000);
+  eq('101 은 처음에 D 5자리·방 구성 탭 5~2인', s7.처음, [5, [5, 4, 3, 2]]);
+  eq('D 에 자리 줄을 두 번 넣으면 일곱 줄 — 종이 이름은 F·G, 일곱째 줄은 F 자리 자리표시자', s7.초안, [7, 'F', 'G', '{{이름:D.F}}']);
+  eq('저장하면 D 는 7자리, 방 구성 탭은 7~2인, 자리 이름도 종이를 따른다', s7.저장뒤, [7, 7, [7, 6, 5, 4, 3, 2], ['F', 'G']]);
+  eq('일곱 명이 일곱 자리에 앉고(헬퍼 없음), 7인 방 구성이 없다고 알린다', s7.일곱, [7, 0, true, true]);
+  eq('방 구성 7인 탭 — 자리 칸 일곱 개가 보이고, 적기 전에는 만들지 않는다', s7.탭, [6, 'A(CN) B C D E F G', false]);
+  eq('7인 방 구성을 적으면 알림이 사라진다', s7.방, [7, false, true]);
+  eq('채운 시트 — D 일곱 줄에 일곱 이름, 일곱째 줄은 F 자리 사람, 자리표시자는 남지 않는다', s7.채움, [7, 7, true, false]);
+  eq('한 근무 자리는 열 개까지', s7.끝, [10, 10, true]);
+
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');
   ok('페이지 오류 없음', !errs, String(errs));

@@ -1386,7 +1386,9 @@
 (function (root) {
   const PERIOD_CODES = { D: ['DC', 'D'], E: ['EC', 'E'], N: ['NC', 'N'] };
   const CHARGE_CODES = { DC: 1, EC: 1, NC: 1 };
-  const LABELS = ['차지', 'A', 'B', 'C', 'D', 'E'];
+  // 자리 이름 — 한 근무에 많아야 10자리(차지 + A~I). 몇 자리를 쓸지는 opts.maxSeats 가 정한다(기본 5).
+  // ponytail: maxMatch 가 자리 집합을 비트마스크로 다 훑는다(2^자리 수) — 10자리까지는 가볍다. 더 늘리려면 매칭부터 바꿔야 한다
+  const LABELS = ['차지', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
   const DEFAULT_SEATS = 5;
 
   // 근무코드 → 'D'|'E'|'N'|null (중간번·D1·트레이니(/) 등은 어싸인 제외)
@@ -1415,7 +1417,7 @@
   }
 
   /* 최대 총 가중치 매칭 — W[i][j] = 간호사 i를 라벨 j에 둘 때 점수(0 = 불가).
-   * 라벨이 최대 6개라 라벨 집합을 비트마스크로 두고 정확한 최적해를 구한다
+   * 라벨이 최대 10개라 라벨 집합을 비트마스크로 두고 정확한 최적해를 구한다
    * (그리디는 "겹침 4를 잡느라 다른 사람 겹침 3을 통째로 날리는" 선택을 함). */
   function maxMatch(W, nL) {
     const full = 1 << nL;
@@ -1819,7 +1821,7 @@
             // 앉을 자리 — 허락된 빈 자리마다 차지를 앉혀 놓고 나머지 배정(place)을 **실제로** 돌려 본다. 그중
             //  ① 금지 방(회피)에 앉는 사람이 가장 적고 ② 이어 보는 병실이 가장 많은(차지 자신 포함, 원칙 등급이 먼저) 자리.
             // 예전엔 나머지가 이어 볼 몫을 따로 흉내 내 셌는데, 흉내가 실제 배정과 어긋나는 곳(금지 방·회피 복구·라벨 다툼)마다
-            // CRN 이 남의 방을 가져가거나 금지 방을 남에게 떠넘겼다 (2026-10-01 교차 검토). 자리는 많아야 6개라 여섯 번 돌려도 싸다.
+            // CRN 이 남의 방을 가져가거나 금지 방을 남에게 떠넘겼다 (2026-10-01 교차 검토). 자리는 많아야 열 개라 자리마다 돌려도 싸다.
             // 앉을 수 있는 자리는 전부 돌려 본다 — CRN 이 제 금지 방만 먼저 피하면 그 방을 남이 떠안아 이어 보기만 잃는 날이 있다
             // (금지 방에 앉는 사람 수가 같으면 이어 보기가 많은 쪽이다. 2026-10-01 검증)
             const seatL = floatSeats.filter(function (l) { return labels.indexOf(l) >= 0 && !assigned[l]; });
@@ -2187,7 +2189,7 @@ function formModal(o){
 
 /* 만든이·버전 — 여기만 고치면 도움말·관리·시작 화면에 함께 반영된다.
  * ver/date 는 빌드할 때 자동으로 채워진다(scripts/build-assign-standalone.mjs). */
-/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261118a'};/*BUILD_INFO_END*/
+/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261201b'};/*BUILD_INFO_END*/
 const ABOUT={
   name:'어싸인 배정표',
   by:'yuangunn',
@@ -3696,20 +3698,24 @@ function unitWorker(iso,P,unit){
   return '';
 }
 const formNoRooms=()=>!!(formDef()&&formDef().noRooms);
-const LBL_ORDER=['차지','A','B','C','D','E'];
+const LBL_ORDER=['차지','A','B','C','D','E','F','G','H','I'];   // 코어의 LABELS 와 같다 — 한 근무에 많아야 10자리
 /* 한 근무에 앉는 자리 수 — 양식의 병동 자리 줄 수(SU·중간번 칸 제외)를 따르되 5 아래로 내리지 않는다.
- * 102(D 4줄)는 예전처럼 5번째 사람도 자리에 앉혀 두고 '양식 칸을 넘는다'고 알린다. 6줄인 양식(122 의 D)만
- * 6번째 자리(E)를 연다 — 대체간호사가 오는 날 여섯이 병실을 나눈다(방 구성 6인 탭). 자리보다 많으면 헬퍼. */
-const MAX_SEATS=6;
+ * 102(D 4줄)는 예전처럼 5번째 사람도 자리에 앉혀 두고 '양식 칸을 넘는다'고 알린다. 6줄 이상인 양식(122 의 D,
+ * 엑셀 편집으로 자리 줄을 넣은 양식)은 그 줄 수만큼 자리를 연다 — 그 인원수의 방 구성 탭을 쓴다. 자리보다 많으면 헬퍼.
+ * 위 끝은 자리 이름의 수(10) — 결정 2-59 */
+const MAX_SEATS=LBL_ORDER.length;
 function seatsFor(P){ const n=seatOv&&seatOv[P]!=null?seatOv[P]:slotsOf(P).filter(x=>x!=='SU'&&!/^중간번?$/.test(x)).length; return Math.min(MAX_SEATS,Math.max(5,n)); }
 /* 양식 보기의 저장 전 초안에서 자리 줄을 넣고 뺐을 때만 잠깐 — 그 자리 수로 한 번 계산해 채워 본다(draftWeekData) */
 let seatOv=null;
-/* 방 구성 인원수 탭 — 6인은 6자리 양식을 쓸 때만 */
-const cntTabs=()=>(['D','E','N'].some(P=>seatsFor(P)>=6)?[6,5,4,3,2]:[5,4,3,2]);
+/* 방 구성 인원수 탭 — 가장 자리가 많은 근무의 자리 수부터 2인까지 (6인 이상은 그만큼 자리가 있는 양식을 쓸 때만) */
+const cntTabs=()=>{ const m=Math.max(...['D','E','N'].map(seatsFor)); return Array.from({length:m-1},(_,i)=>m-i); };
 /* 자리 이름 — 서식마다 다르다(FORMS.labels). P 를 주면 그 근무의 표기: 122 서식의 야간은 A·B·C */
 function FORM_LBL(l,P){ const F=formDef(), t=tplLabels(), q=t&&t[P||'D'];
   if(q&&q[l]) return q[l];   // 지금 쓰는 양식의 종이에 적힌 자리 이름 (paperPlan·tagLabels) — 화면·엑셀·근무표 칸 표기가 같은 이름을 쓴다
-  const m=(P==='N'&&F.labelsN)||F.labels; return m[l]||l; }
+  const m=(P==='N'&&F.labelsN)||F.labels; if(m[l]) return m[l];
+  // 서식 정의에 없는 자리(일곱째부터) — 마지막으로 정한 이름(E 자리)에서 글자를 이어 간다: 101 은 F 다음 G·H…, 글자가 아니면(대체) 그 말 그대로
+  const e=m.E||'', k=LBL_ORDER.indexOf(l)-LBL_ORDER.indexOf('E');
+  return k>0&&/^[A-Y]$/.test(e)?String.fromCharCode(Math.min(90,e.charCodeAt(0)+k)):(k>0&&e)||l; }
 /* 배정표 화면의 줄 순서 — 종이의 위에서부터 (옛 102 양식은 D(CRN) 이 맨 아래다). 모르면 자리 순서 */
 const tplOrder=()=>(typeof TPL!=='undefined'&&TPL&&TPL.__key===tplKey()&&TPL.__order)||null;
 function weekSlots(P){ const s=slotsOf(P), o=tplOrder(), q=o&&o[P];
@@ -3719,7 +3725,7 @@ function weekSlots(P){ const s=slotsOf(P), o=tplOrder(), q=o&&o[P];
  * 종이 이름(FORM_LBL)을 쓰므로 칸만 앱 안쪽 이름이면 101 에선 'D/A' 가 B 자리로 갔다 (2026-10-01 검증, 결정 2-44).
  * 'A(CN)' 은 'A' 로도, 차지 자리가 고정인 서식의 차지 자리는 'CN'·'CRN'·'차지' 로도 적을 수 있다. 없는 자리면 null */
 function seatNameNorm(s){ return String(s||'').toUpperCase().replace(/\s+/g,''); }
-function seatNames(P){ return LBL_ORDER.slice(0,seatsFor(P)).map(l=>[l,seatNameNorm(FORM_LBL(l,P))]).filter(([,p])=>/^[A-F](\(C?R?N\))?$|^C?R?N$/.test(p)); }
+function seatNames(P){ return LBL_ORDER.slice(0,seatsFor(P)).map(l=>[l,seatNameNorm(FORM_LBL(l,P))]).filter(([,p])=>/^[A-Z](\(C?R?N\))?$|^C?R?N$/.test(p)); }
 function seatOfLabel(lb,P,iso){
   const want=seatNameNorm(lb); if(!want) return null;
   const names=seatNames(P);
@@ -4135,7 +4141,7 @@ function renderWeekWarnings(days,infos){
   const wb=$('#wkWarn');
   const w=[]; const push=(lv,html,fix)=>w.push({lv,html,fix});
   const md=iso=>iso.slice(5,7)+'/'+iso.slice(8,10);
-  const capMiss={}, capMissG={}, chgMiss=[], trMiss={}, roomIssue={}, noSched=[], hand={}, noSeat=[];
+  const capMiss={}, capMissG={}, chgMiss=[], trMiss={}, roomIssue={}, noSched=[], hand={}, noSeat=[], noScheme={};
   const allRooms=(store.rooms||[]).map(r=>String(r[0]));
   const allBeds=expandBeds(allRooms);              // 병상 단위 — 나눠 본 방도 빠짐없이 센다
   const anyDay=infos.some(Boolean);
@@ -4171,6 +4177,8 @@ function renderWeekWarnings(days,infos){
     }
     for(const P of ['D','E','N']){
       const cnt=Object.keys(day[P].labels).length+day[P].extra.length;
+      // 그 인원수의 방 구성이 아예 없다(기본 나눔이 없는 7인 이상을 아직 적지 않음) — 통째로 비워 둔 것(안 쓰는 인원수)과는 다르다
+      { const c=clampCnt(Object.keys(day[P].labels).length+day[P].extra.length,P); if(c>=2&&!Object.keys(presetFor(P,c,iso).rooms||{}).length) (noScheme[c]=noScheme[c]||[]).push(`${md(iso)} ${P}`); }
       if(day[P].extra.length)
         push('warn',`${md(iso)} ${P} ${day[P].extra.map(esc).join(', ')} — 자리(${seatsFor(P)}개)보다 사람이 많아 어싸인 없이 근무합니다(헬퍼).`);
       // 차지 자격 — 차지 표기(DC 등) 없이 자동으로 뽑힌 사람이 차지 가능이 아니면 (표기가 있으면 위 '가능 근무' 경고가 맡는다)
@@ -4271,6 +4279,7 @@ function renderWeekWarnings(days,infos){
     push('err',`${esc(nm)} — ${capMiss[nm].join(', ')}: 가능 근무가 아닙니다${gs.length?` (${gs.map(x=>`'${esc(x)}'`).join('·')} 그룹에서 꺼 둔 근무)`:''}. 관리 > 간호사 관리에서 확인하세요.`,'caps'); }
   if(chgMiss.length) push('err',`차지 가능한 사람이 없어 자격 없이 차지가 됐습니다 — ${chgMiss.join(', ')}. 관리 > 간호사 관리에서 DC·EC·NC 를 확인하세요.`,'caps');
   for(const key in roomIssue){ const L=roomIssue[key]; push('err',`${L.length>=15?'이번 주 대부분':L.join(', ')} — ${key}. 관리 > 방 구성(또는 그날 방 수정)을 확인하세요.`,'schemes'); }
+  for(const c in noScheme) push('err',`<b>${c}인 방 구성이 없습니다</b> — ${noScheme[c].join(', ')}. 이 날은 방이 나오지 않습니다. <button class="inl" onclick="presetUI.cnt=${c};show('admin');pickAdmin('schemes')" title="관리 > 방 구성의 ${c}인 탭에서 자리마다 방을 적습니다">${c}인 방 구성 적기</button>`);
   if(noSeat.length) push('warn',`<b>양식에 자리가 없는 사람</b> — 중간번 ${noSeat.join(' · ')}. 양식에 중간번 줄이 없어 배정표와 인쇄에 나오지 않습니다. <button class="inl" onclick="openXlEdit()" title="엑셀 편집에서 오른쪽 [중간번 줄 넣기]로 다시 넣습니다">엑셀 편집에서 다시 넣기</button>`);
   if(noSched.length){ const a=noSched[0], b=noSched[noSched.length-1];
     push('warn',`${md(a)}${a!==b?'~'+md(b):''} 근무표가 없습니다 — 다음 달 근무표를 넣으면 채워집니다. <button class="inl" onclick="show('paste')">새 근무표 넣기</button>`); }
@@ -6344,14 +6353,14 @@ function renderSchemes(){
   if(!presetById(cnt,presetUI.sel[cnt])) presetUI.sel[cnt]='default';
   const selId=presetUI.sel[cnt], cur=presetById(cnt,selId);
   box.innerHTML=
-    `<div class="psTabs">${cntTabs().map(c=>`<button class="segbtn${c===cnt?' on':''}" onclick="presetUI.cnt=${c};renderSchemes()" title="${c}인 근무일 때의 프리셋${c===6?' — 대체간호사가 와서 여섯이 된 날 (자리가 6개인 양식)':''}">${c}인 근무</button>`).join('')}</div>
+    `<div class="psTabs">${cntTabs().map(c=>`<button class="segbtn${c===cnt?' on':''}" onclick="presetUI.cnt=${c};renderSchemes()" title="${c}인 근무일 때의 프리셋${c===6?' — 대체간호사가 와서 여섯이 된 날 (자리가 6개인 양식)':c>6?` — 자리가 ${c}개인 양식에서 ${c}명이 근무하는 날`:''}">${c}인 근무</button>`).join('')}</div>
      <div class="psList">${list.map(p=>`<button class="psChip${p.id===selId?' on':''}" onclick="presetUI.sel[${cnt}]='${p.id}';renderSchemes()" title="${esc(p.name)} 프리셋 보기·고치기">${esc(p.name)}${presetNoChg(cnt,p.id)?' <span class="psTag">차지 방 없음</span>':''}${presetUnused(p)?' <span class="psTag" title="통째로 비운 방 구성 — 이 인원수가 되는 날은 방 칸을 비워 둡니다">안 씀</span>':presetEmpty(p)?' <span class="psWarn">비어 있음</span>':presetBad(p)?' <span class="psWarn">확인</span>':''}</button>`).join('')}
        <button onclick="addPreset(${cnt})" title="지금 보고 있는 프리셋을 복제해 새 프리셋을 만듭니다">＋ 새 프리셋</button>
        ${selId!=='default'?`<button onclick="renamePreset(${cnt},'${selId}')" title="이 프리셋의 이름을 바꿉니다">이름 바꾸기</button><button class="danger" onclick="deletePreset(${cnt},'${selId}')" title="이 프리셋을 지웁니다 — 계획표나 그날 적용에서 쓰던 곳은 기본으로 돌아갑니다">삭제</button>`:''}
      </div>
      ${['D','E','N'].some(P=>!crnFloat(P)&&crnSeats(P).length>1)?`<label class="psNoChg" title="켜면 이 프리셋을 쓰는 날(요일 계획·그날 적용)은 차지가 따로 방을 맡지 않습니다 — 차지도 어제 보던 자리·방을 그대로 보고, 화면·종이에 이름 뒤 /CRN 이 붙습니다. 평일엔 차지 방이 있고 주말·공휴일·나이트엔 없는 병동은 주말·나이트 프리셋에 켜세요"><input type="checkbox"${presetNoChg(cnt,selId)?' checked':''} onchange="setPresetNoChg(${cnt},'${selId}',this.checked)"> <b>차지 방 없음</b> <span class="dim">— 이 프리셋을 쓰는 날은 차지도 어제 보던 방을 그대로 봅니다(방이 튕기지 않음, 이름 뒤 /CRN)</span></label>`:''}
      <div class="schemeRow"><b>${cnt}인 근무 · ${esc(cur.name)}</b>${presetNoChg(cnt,selId)?' <span class="psTag">차지 방 없음</span>':''}${formDef().labelsN?` <span class="dim" style="font-weight:400">(야간은 배정표에 ${['차지','A','B'].map(l=>FORM_LBL(l,'N')).join('·')}로 표시)</span>`:''}
-      <table class="dt" style="margin-top:4px"><tr><th style="width:5em">자리</th><th>맡을 방 <span style="font-weight:600">(호수만)</span></th><th class="end" style="width:6em">병상</th></tr>${Object.keys(cur.rooms).map(l=>{
+      <table class="dt" style="margin-top:4px"><tr><th style="width:5em">자리</th><th>맡을 방 <span style="font-weight:600">(호수만)</span></th><th class="end" style="width:6em">병상</th></tr>${(Object.keys(cur.rooms).length?Object.keys(cur.rooms):LBL_ORDER.slice(0,cnt)).map(l=>{   // 7인 이상은 기본 나눔이 없다 — 자리 칸만 보이고, 처음 적을 때 만들어진다
         const bd=bedsIn(cur.rooms[l]);
         return `<tr><td class="nm2">${FORM_LBL(l)}</td>
         <td><input type="text" value="${esc(abbrevRooms(cur.rooms[l]))}" placeholder="예: ${roomHint()}"
@@ -6396,7 +6405,7 @@ async function addPreset(cnt){
   const name=await askText(`${cnt}인 근무의 새 프리셋`,{placeholder:'예: 회진일, 수술 많은 날'});
   if(name===null||!name.trim()) return;
   const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  store.presets[cnt].push({id,name:name.trim(),rooms:JSON.parse(JSON.stringify(src.rooms))});
+  (store.presets[cnt]=store.presets[cnt]||[]).push({id,name:name.trim(),rooms:JSON.parse(JSON.stringify(src.rooms))});   // 7인 이상은 목록이 아직 없다
   if(presetNoChg(cnt,src.id)) (store.noChg=store.noChg||{})[cnt+':'+id]=true;   // 복제 — 차지 방 없음도 같이
   presetUI.cnt=cnt; presetUI.sel[cnt]=id;
   touch(); recompute(); renderAdmin(); toast(`${cnt}인 프리셋 '${name.trim()}' 을 만들었습니다 — 자리별 방을 고치세요`,3600);
@@ -6409,7 +6418,7 @@ async function renamePreset(cnt,id){
 function deletePreset(cnt,id){
   cnt=clampCnt(cnt); const p=presetById(cnt,id); if(!p||id==='default') return;
   if(!confirm(`${cnt}인 프리셋 '${p.name}' 을 지울까요?\n계획표나 그날 적용에서 이 프리셋을 쓰던 곳은 기본으로 돌아갑니다.`)) return;
-  store.presets[cnt]=store.presets[cnt].filter(q=>q.id!==id);
+  store.presets[cnt]=(store.presets[cnt]||[]).filter(q=>q.id!==id);
   if(store.noChg) delete store.noChg[cnt+':'+id];
   const prune=map=>{ for(const k in map){ const m=map[k]; for(const P in m){ if(m[P][cnt]===id) delete m[P][cnt]; if(!Object.keys(m[P]).length) delete m[P]; } if(!Object.keys(m).length) delete map[k]; } };
   prune(store.presetPlan); prune(store.presetDay);
@@ -6424,7 +6433,9 @@ function setPresetNoChg(cnt,id,on){
   toast(on?`${cnt}인 '${p.name}' — 차지 방 없음: 이 프리셋을 쓰는 날은 차지도 어제 보던 방을 그대로 봅니다 (이름 뒤 /CRN)`:`${cnt}인 '${p.name}' — 차지가 다시 차지 자리(${FORM_LBL('차지')})의 방을 봅니다`,4200,true);
 }
 function setPresetRooms(cnt,id,l,str){
-  const p=presetById(clampCnt(cnt),id); if(!p) return;
+  cnt=clampCnt(cnt);
+  if(id==='default'&&!store.schemes[cnt]) store.schemes[cnt]=Object.fromEntries(LBL_ORDER.slice(0,cnt).map(k=>[k,[]]));   // 기본 나눔이 없던 인원수(7인 이상) — 처음 적을 때 만든다
+  const p=presetById(cnt,id); if(!p) return;
   p.rooms[l]=roomTokens(str).map(roomFull);      // '1~3, 12' 처럼 짧게 적어도 실제 호실로 저장 ('기본'은 store.schemes 를 직접 고친다)
   roomTextWarn(str);
   touch(); recompute(); renderAdmin();
@@ -7475,7 +7486,7 @@ function fvRowsHtml(src,why){
     ['D','E','N'].map(P=>{ const sec=secs.find(x=>x.P===P); if(!sec) return '';
       return `<div class="fvRow"><span>${P} 근무 <b>${sec.rows}자리</b></span>`+
         `<button onclick="fvRowOp('${P}',-1)" title="${P} 근무 마지막 자리 줄을 뺍니다 — 그 자리 사람은 종이에 안 나옵니다. 두 자리까지만 뺍니다"${sec.rows<=2?' disabled':''}>－ 빼기</button>`+
-        `<button onclick="fvRowOp('${P}',1)" title="${P} 근무 맨 끝에 자리 줄을 하나 넣습니다 — 여섯 자리까지"${sec.rows>=LBL_ORDER.length||sec.rows<2?' disabled':''}>＋ 넣기</button></div>`; }).join('')+`</div>`;
+        `<button onclick="fvRowOp('${P}',1)" title="${P} 근무 맨 끝에 자리 줄을 하나 넣습니다 — ${LBL_ORDER.length}자리까지"${sec.rows>=LBL_ORDER.length||sec.rows<2?' disabled':''}>＋ 넣기</button></div>`; }).join('')+`</div>`;
 }
 /* 종이를 칸 폭에 맞춘다 — 하루 어싸인표 미리보기와 같이 zoom 으로 (맞춤) 또는 실제 크기(100%) */
 function fitFormView(){
@@ -8996,7 +9007,7 @@ function findLayout(cells,merges){
   }
   // ③ 어싸인 라벨 열 — A(CN)/CRN/A~E 가 세로로 이어지는 열 (구역보다 먼저 찾는다.
   //    라벨 열에도 'D','E' 가 있어 구역과 헷갈리기 때문)
-  const labRe=/^(A\(CN\)|A\(CRN\)|CN|CRN|A|B|C|D|E|F)$/;   // F = 여섯째 자리 (자리 줄 넣기, 2026-09-28)
+  const labRe=/^(A\(CN\)|A\(CRN\)|CN|CRN|[A-K])$/;   // F = 여섯째 자리 (자리 줄 넣기, 2026-09-28) · K 까지 = 열 자리(결정 2-59)
   const runs={};
   for(const r in rows) for(const c of rows[r]){
     if(c>5) continue;
@@ -12456,7 +12467,8 @@ const HELP=[
  steps:['배정표 화면의 <b>[엑셀 편집]</b>을 누릅니다. <b>[← 배정표]</b>로 돌아갑니다.',
         '<b>칸을 누르고 바로 타이핑</b>하면 글자가 바뀝니다. 화살표로 옮기고, Enter·F2 로 고치고, Esc 로 그만둡니다. 칸 안에서 줄을 바꾸려면 Alt+Enter.',
         '색칠한 칸은 앱이 날마다 채우는 칸입니다. 오른쪽 <b>[이 칸에 들어갈 것]</b>에서 이름·방·날짜·중간번·교육·행사 중에 고릅니다. 요일 칸은 일요일 칸에 정한 것이 이레에 같이 들어갑니다.',
-        '<b>행 번호</b>를 누르면 위에 넣기·아래에 넣기·지우기가 나옵니다. D·E·N 구역 안에서는 그 근무의 자리가 하나 늘거나 줄고, 표 아래에서는 고른 행 모양의 빈 행이 생깁니다.',
+        '<b>행 번호</b>를 누르면 위에 넣기·아래에 넣기·지우기가 나옵니다. D·E·N 구역 안에서는 그 근무의 자리가 하나 늘거나 줄고(2~10자리), 표 아래에서는 고른 행 모양의 빈 행이 생깁니다.',
+        '자리를 <b>6개 이상</b>으로 늘리면 관리 &gt; 방 구성에 그 인원수 탭(6인·7인…)이 생깁니다. 7인부터는 기본 나눔이 없으니 자리마다 방을 적어 주세요 — 비어 있으면 그 인원인 날 방이 나오지 않습니다.',
         '<b>중간번 줄</b>을 지우고 저장하면 배정표 화면에서도 그 줄이 사라집니다. 그 주에 중간번인 사람은 배정표 화면 오른쪽에 <b>양식에 자리가 없는 사람</b>으로 나옵니다. 오른쪽 [중간번 줄 넣기]로 다시 넣습니다.',
         '<b>[칸 합치기 · 풀기]</b> — 첫 칸을 누르고 Shift 를 누른 채 끝 칸을 누른 뒤 누릅니다. 합친 칸을 고르고 누르면 풉니다. 표 아래·위 칸에서 씁니다.',
         '<b>[한 장 보기]</b>로 A4 한 장 전체를, <b>[이번 주로 채워 보기]</b>로 인쇄될 모습을 봅니다. 위에 인쇄 크기(%)가 나옵니다 — 행을 넣으면 한 장에 맞게 조금씩 줄어듭니다.',
