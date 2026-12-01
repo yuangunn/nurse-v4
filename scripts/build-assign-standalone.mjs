@@ -62,6 +62,10 @@ out = out.replace(
   'src:url(data:font/woff2;base64,' + fontB64 + ") format('woff2-variations');" +
   'font-weight:45 920;font-display:swap}/*FONT_B64_END*/'
 );
+// 사용설명서 — docs/manual/build.mjs 가 만든 한 파일(그림 포함)을 그대로 싣는다 (결정 2-62).
+// text/plain 스크립트 안이라 '</script' 만 피하면 된다. 함수로 바꿔 넣는다 — 본문의 '$' 가 치환 문자로 읽히지 않게.
+const manualHtml = readFileSync('docs/manual/manual.embed.html', 'utf8').replace(/<\/script/g, '<\\/script');
+out = out.replace(/\/\*MANUAL_BEGIN\*\/[\s\S]*?\/\*MANUAL_END\*\//, () => '/*MANUAL_BEGIN*/' + manualHtml + '/*MANUAL_END*/');
 out = out.replace(
   /\/\*BUILD_INFO_BEGIN\*\/[\s\S]*?\/\*BUILD_INFO_END\*\//,
   `/*BUILD_INFO_BEGIN*/const BUILD={ver:'${ASSIGN_VER}'};/*BUILD_INFO_END*/`

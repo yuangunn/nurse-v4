@@ -48,6 +48,29 @@ if (bad.length) {
 
 await page.pdf({ path: OUT, format: 'A4', printBackground: true, preferCSSPageSize: true,
                  margin: { top: '0mm', right: '0mm', bottom: '0mm', left: '0mm' } });
+// 프로그램 안에서 보는 설명서(manual.embed.html) — 그림을 WebP 로 줄여 문서 안에 넣은 한 파일.
+// standalone 빌드(scripts/build-assign-standalone.mjs)가 이 파일을 assign.html 에 싣는다. shots/ 는 커밋하지 않으므로 이 파일을 커밋한다.
+// 서체는 싣지 않는다 — assign.html 에 이미 들어 있는 Pretendard 를 열 때 끼운다(/*APP_FONT*/ 자리).
+const EMBED = path.join(HERE, 'manual.embed.html');
+// 파일에서 읽은 그림은 캔버스에서 꺼낼 수 없다(file:// 은 남의 출처로 친다) — 그림 바이트를 여기서 읽어 data URL 로 건넨다
+for (const src of await page.evaluate(() => [...new Set([...document.querySelectorAll('img')].map(i => i.getAttribute('src')))])) {
+  const png = 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, src)).toString('base64');
+  await page.evaluate(async ([src, png]) => {
+    const im = new Image(); im.src = png; await im.decode();
+    const w = Math.min(im.naturalWidth, 1400), h = Math.round(im.naturalHeight * w / im.naturalWidth);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
+    const url = cv.toDataURL('image/webp', 0.82);
+    for (const img of document.querySelectorAll('img')) if (img.getAttribute('src') === src) img.setAttribute('src', url);
+  }, [src, png]);
+}
+const embed = await page.evaluate(() => {
+  document.querySelectorAll('.pg').forEach((pg, i) => { pg.id = 'mp' + (i + 1); const h1 = pg.querySelector('h1');
+    pg.dataset.t = h1 ? [...h1.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : (i ? '' : '표지'); });
+  return '<!doctype html>' + document.documentElement.outerHTML;
+});
+fs.writeFileSync(EMBED, embed.replace(/@font-face\{[^}]*\}/, '/*APP_FONT*/'));
 await browser.close();
+console.log(`프로그램용 ${path.basename(EMBED)} — ${Math.round(fs.statSync(EMBED).size / 1024)} KB`);
 const n = (fs.readFileSync(SRC, 'utf8').match(/class="pg[ "]/g) || []).length;
 console.log(`PDF ${path.basename(OUT)} — ${n}쪽 · ${Math.round(fs.statSync(OUT).size / 1024)} KB`);

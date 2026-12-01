@@ -3770,6 +3770,36 @@ async function main() {
   eq('꾸미기를 되돌리면 칸의 번호도 초안의 서식도 처음으로', fm.되돌리기, [true, true]);
   eq('저장하면 양식의 서식에 남고 채운 시트도 그 번호를 쓴다', fm.저장, [true, true, true, true]);
 
+  // ── 사용설명서 (결정 2-62) — 프로그램 안에서 열리고, 지금 화면을 설명하는 쪽부터 ──
+  const mn = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, on=()=>document.querySelector('#manWrap').classList.contains('on');
+      const cur=()=>{ const k=A.manCur(); return k<0?'':A.manPages()[k].dataset.t; };
+      await A.openExample('101'); await sleep(500); A.show('week'); await sleep(200);
+      out.단추=[!!document.querySelector('#manBtn'), !!document.querySelector('#btnManual'), !!document.querySelector('#helpPanel .hHead button[onclick="openManual()"]'), A.manualSrc().length>500000];
+      document.querySelector('#manBtn').click(); for(let i=0;i<40&&!A.manReady;i++) await sleep(100); await sleep(300);
+      const d=document.querySelector('#manFrame').contentDocument, titles=A.manPages().map(p=>p.dataset.t);
+      out.문서=[on(), titles.length>=28, [...d.querySelectorAll('img')].every(i=>/^data:image\\/webp/.test(i.getAttribute('src'))), d.fonts.check('16px Pretendard'), document.querySelectorAll('#manToc option').length===titles.length];
+      out.배정표=cur();
+      // 화면마다 맞는 쪽 — 이름이 설명서에 없는 쪽을 가리키면 여기서 걸린다
+      out.없는쪽=[...Object.values(A.MAN_FOR_SCREEN),...Object.values(A.MAN_FOR_ADMIN)].filter(x=>!titles.includes(x));
+      const at=async fn=>{ A.closeManual(); fn(); await sleep(350); A.openManual(); await sleep(250); return cur(); };
+      out.화면=[await at(()=>{ A.show('admin'); A.pickAdmin('schemes'); }), await at(()=>{ A.show('admin'); A.pickAdmin('data'); }), await at(()=>A.show('paste')), await at(()=>A.openXlEdit())];
+      A.manStep(1); await sleep(200); out.다음=cur();
+      // 도움말 창의 단추 — 도움말은 닫히고 설명서가 열린다. Esc 로 닫는다
+      A.closeManual(); A.show('week'); A.openHelp(); await sleep(200); document.querySelector('#helpPanel .hHead button[onclick="openManual()"]').click(); await sleep(300);
+      out.도움말=[on(), document.querySelector('#helpWrap').classList.contains('on'), cur()];
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sleep(100); out.닫힘=on();
+      A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 90000);
+  eq('사용설명서 단추 — 머리줄·시작 화면·도움말 창, 설명서가 파일에 들어 있다', mn.단추, [true, true, true, true]);
+  eq('설명서가 열린다 — 28쪽 이상, 그림은 문서 안에, 서체는 앱의 것, 쪽 목록', mn.문서, [true, true, true, true, true]);
+  eq('배정표 화면에서 열면 배정표 보기 쪽', mn.배정표, '배정표 보기');
+  eq('화면에 맞춘 쪽 이름이 모두 설명서에 있다', mn.없는쪽, []);
+  eq('관리의 방 구성·데이터 보관, 근무표 넣기, 엑셀 편집에서 열면 그 쪽', mn.화면, ['방 나누기 정하기', '백업 받아 두기', '근무표 넣기 (1)', '양식을 엑셀처럼 고치기']);
+  eq('다음 쪽', mn.다음, '하루 어싸인표');
+  eq('도움말 창의 [사용설명서 보기] — 도움말은 닫히고 설명서가 열린다, Esc 로 닫는다', [mn.도움말, mn.닫힘], [[true, false, '배정표 보기'], false]);
+
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');
   ok('페이지 오류 없음', !errs, String(errs));
