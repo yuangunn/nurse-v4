@@ -3722,6 +3722,54 @@ async function main() {
   ok('122 모양 — 열은 넣고 빼지 않는다', c3.k열);
   eq('122 모양 — E 에 자리 줄을 넣어 저장하면 화면도 6자리, 양식은 자리표시자 없이 그대로', c3.k저장, [6, 6, false]);
 
+  // ── 꾸미기 (결정 2-61) — 서식은 덧붙이고, 칸이 새 번호를 가리킨다 ──
+  const fm = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={};
+      const ST='<styleSheet><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="14"/><color rgb="FF0000FF"/><name val="맑은 고딕"/></font></fonts>'+
+        '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'+
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment vertical="center" wrapText="1"/></xf></cellXfs></styleSheet>';
+      const last=(st,sec)=>A.stList(st,sec).slice(-1)[0];
+      { const o=A.styleApply(ST,0,{b:true,dsz:2,color:'FF0000'}); out.글꼴=[o.s, last(o.styles,'fonts'), /<fonts count="3"/.test(o.styles), /<cellXfs count="3"/.test(o.styles), A.stList(o.styles,'cellXfs')[0]===A.stList(ST,'cellXfs')[0]];
+        const again=A.styleApply(o.styles,0,{b:true,dsz:2,color:'FF0000'}); out.같은것=[again.s, A.stList(again.styles,'fonts').length, A.stList(again.styles,'cellXfs').length]; }
+      { const o=A.styleApply(ST,1,{b:false,fill:'FFFF00',border:'all',align:'left'}); const xf=last(o.styles,'cellXfs');
+        out.나머지=[last(o.styles,'fonts'), last(o.styles,'fills'), /<left style="thin">/.test(last(o.styles,'borders')), xf];
+        const off=A.styleApply(o.styles,o.s,{fill:'',border:'none'}); out.없애기=[/fillId="0"/.test(last(off.styles,'cellXfs')), /borderId="0"/.test(last(off.styles,'cellXfs'))]; }
+      out.칸=[A.cellSetStyle('<sheetData><row r="1"><c r="A1" s="3" t="s"><v>0</v></c><c r="B1"/></row></sheetData>','A1',7), A.cellSetStyle('<sheetData><row r="1"><c r="A1" s="3"/></row></sheetData>','B1',7),
+        A.cellSetStyle('<sheetData><row r="1"><c r="A1"/></row></sheetData>','A1',7)];
+      // 화면 — 범위를 꾸미고, 되돌리고, 저장하면 양식의 서식에 남는다
+      await A.openExample('101'); await sleep(500); A.show('week'); await A.openXlEdit(); await sleep(600);
+      const s0=A.cellStyleOf((await A.xlCtx()).xml,'C20'), n0=A.stList(await (async()=>{ const tpl=await A.loadTemplate(), e=tpl.ents.find(x=>x.name==='xl/styles.xml'); return new TextDecoder().decode(e.meth===8?await A.inflateRaw(e.raw):e.raw); })(),'cellXfs').length;
+      A.xlSelect(3,20); A.xlSelect(8,21,true); await sleep(150);
+      const okFmt=await A.xlFormat({fill:'#ffff00',color:'#ff0000'}); await sleep(300);
+      { const x=A.fvDraft.xml, st=A.fvDraft.styles, s=A.cellStyleOf(x,'C20'), xf=A.stList(st,'cellXfs')[s];
+        out.화면=[okFmt, s>=n0, /applyFill="1"/.test(xf), A.cellStyleOf(x,'H21')>=n0, A.fvDirty(), !document.querySelector('#xlSaveBtn').disabled,
+          getComputedStyle(document.querySelector('#fvSheet .xs')).display!=='none']; }
+      await A.xlUndo(); await sleep(250); out.되돌리기=[A.cellStyleOf(A.fvDraft.xml,'C20')===s0, A.fvDraft.styles==null];
+      await A.xlRedo(); await sleep(250); await A.xlFormat({b:'toggle'}); await sleep(250);
+      await A.fvSave(); await sleep(500);
+      { const tpl=await A.loadTemplate(), e=tpl.ents.find(x=>x.name==='xl/styles.xml'), st=new TextDecoder().decode(e.meth===8?await A.inflateRaw(e.raw):e.raw);
+        const s=A.cellStyleOf(tpl.sheetXml,'C20'), xfs=A.stList(st,'cellXfs'), fills=A.stList(st,'fills'), fid=+(xfs[s].match(/fillId="(\\d+)"/)||[])[1];
+        const xml=await A.fillWeekXml(tpl,A.formDef(),A.weekData(A.wkSunday),true);
+        out.저장=[s<xfs.length, /FFFFFF00/.test(fills[fid]||''), +(st.match(/<cellXfs count="(\\d+)"/)||[])[1]===xfs.length, A.cellStyleOf(xml,'C20')===s]; }
+      A.store.forms={}; A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 90000);
+  eq('굵게·크기·색 — 글꼴을 본떠 끝에 붙이고(굵게가 맨 앞) 있던 서식은 그대로',
+    fm.글꼴, [2, '<font><b/><sz val="13"/><color rgb="FFFF0000"/><name val="맑은 고딕"/></font>', true, true, true]);
+  eq('같은 꾸밈을 다시 하면 새로 붙이지 않는다', fm.같은것, [2, 3, 3]);
+  eq('굵게 끄기·칸 색·테두리·왼쪽 맞춤 — 있던 맞춤 속성(세로·줄바꿈)은 남는다', fm.나머지, [
+    '<font><sz val="14"/><color rgb="FF0000FF"/><name val="맑은 고딕"/></font>',
+    '<fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/><bgColor indexed="64"/></patternFill></fill>', true,
+    '<xf applyAlignment="1" applyBorder="1" applyFill="1" numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1"><alignment vertical="center" wrapText="1" horizontal="left"/></xf>']);   // 새 속성은 앞에 붙는다
+  eq('칸 색 없음·선 없음은 처음 번호(0)로', fm.없애기, [true, true]);
+  eq('칸의 서식 번호 바꾸기 — 있던 칸·없던 칸·번호 없던 칸', fm.칸, [
+    '<sheetData><row r="1"><c r="A1" s="7" t="s"><v>0</v></c><c r="B1"/></row></sheetData>',
+    '<sheetData><row r="1"><c r="A1" s="3"/><c r="B1" s="7"/></row></sheetData>', '<sheetData><row r="1"><c r="A1" s="7"/></row></sheetData>']);
+  eq('고른 범위를 꾸미면 칸마다 새 서식 번호, 저장이 켜진다', fm.화면, [true, true, true, true, true, true, true]);
+  eq('꾸미기를 되돌리면 칸의 번호도 초안의 서식도 처음으로', fm.되돌리기, [true, true]);
+  eq('저장하면 양식의 서식에 남고 채운 시트도 그 번호를 쓴다', fm.저장, [true, true, true, true]);
+
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');
   ok('페이지 오류 없음', !errs, String(errs));

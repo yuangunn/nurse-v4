@@ -850,6 +850,14 @@
   #xlFx .kind:empty{display:none}
   #xlFx input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:0 12px;height:40px;outline:none}
   #xlFx input:disabled{color:var(--ink-3)}
+  #xlFx #xlInput{flex:1}
+  #xlFmt{display:flex;align-items:center;gap:4px;flex:none;padding:0 8px;border-left:1px solid var(--rule-2);align-self:stretch}
+  #xlFmt>button,#xlFmt .seg button{min-height:0;height:28px;padding:0 9px;font-size:13px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--rule-2);background:var(--card);color:var(--ink)}
+  #xlFmt .seg{display:inline-flex;gap:0;margin:0 2px} #xlFmt .seg button{border-radius:0;margin-left:-1px} #xlFmt .seg button:first-child{border-radius:6px 0 0 6px;margin-left:0} #xlFmt .seg button:last-child{border-radius:0 6px 6px 0}
+  #xlFmt label{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;color:var(--ink-2);margin-left:4px}
+  #xlFmt input[type=color]{flex:none;width:26px;height:26px;padding:0;border:0;background:transparent;cursor:pointer}
+  #xlFmt select{height:28px;font:inherit;font-size:13px;border:0;border-radius:6px;box-shadow:inset 0 0 0 1px var(--rule-2);background:var(--card);color:var(--ink);padding:0 6px;margin-left:2px}
+  #scrForm.xl[data-mode="fill"] #xlFmt{opacity:.4;pointer-events:none}
   #scrForm.xl #fvPaper{padding:0;background:var(--paper-3);position:relative;max-height:none;height:calc(100vh - var(--tbH,60px) - 150px);min-height:320px}
   #scrForm.xl #fvSheet{padding:30px 16px 24px 46px}
   #scrForm.xl.pg #fvSheet{padding:24px 16px;display:flex;justify-content:center}
@@ -1316,7 +1324,20 @@
     <button class="pri act" id="xlSaveBtn" onclick="fvSave()" title="고친 양식을 우리 병동 양식으로 저장합니다 — 배정표 화면과 엑셀 내보내기가 이 양식을 따릅니다">저장</button>
   </div>
   <div id="xlFx"><span class="ref" id="xlRef"></span><span class="kind" id="xlKind"></span>
-    <input id="xlInput" type="text" autocomplete="off" spellcheck="false" aria-label="고른 칸의 글자" placeholder="칸을 고르면 글자가 여기 나옵니다"></div>
+    <input id="xlInput" type="text" autocomplete="off" spellcheck="false" aria-label="고른 칸의 글자" placeholder="칸을 고르면 글자가 여기 나옵니다">
+    <span id="xlFmt" role="group" aria-label="고른 칸 꾸미기">
+      <button onclick="xlFormat({b:'toggle'})" title="굵게 — 고른 칸의 글자를 굵게 하거나 풉니다 (Ctrl+B)"><b>가</b></button>
+      <button onclick="xlFormat({dsz:-1})" title="글자 작게 — 한 단계씩">가<small>−</small></button>
+      <button onclick="xlFormat({dsz:1})" title="글자 크게 — 한 단계씩">가<small>＋</small></button>
+      <label title="글자 색">글자<input type="color" id="xlFg" list="xlFgList" value="#000000" onchange="xlFormat({color:this.value})"></label>
+      <label title="칸 색 (칸을 칠합니다)">칸<input type="color" id="xlBg" list="xlBgList" value="#ffff00" onchange="xlFormat({fill:this.value})"></label>
+      <button onclick="xlFormat({fill:''})" title="칸 색 없애기">색 없음</button>
+      <span class="seg"><button onclick="xlFormat({align:'left'})" title="왼쪽 맞춤">왼쪽</button><button onclick="xlFormat({align:'center'})" title="가운데 맞춤">가운데</button><button onclick="xlFormat({align:'right'})" title="오른쪽 맞춤">오른쪽</button></span>
+      <select id="xlBd" aria-label="테두리" title="테두리 — 고른 칸마다 선을 긋거나 지웁니다" onchange="const v=this.value; this.value=''; if(v) xlFormat({border:v})">
+        <option value="">테두리</option><option value="all">모든 칸에 선</option><option value="none">선 없음</option></select>
+      <datalist id="xlFgList"><option value="#000000"><option value="#ff0000"><option value="#c00000"><option value="#0000ff"><option value="#0070c0"><option value="#00b050"><option value="#7030a0"><option value="#ffffff"></datalist>
+      <datalist id="xlBgList"><option value="#ffff00"><option value="#ffe699"><option value="#fce4d6"><option value="#e2efda"><option value="#ddebf7"><option value="#d9d9d9"><option value="#e4dfec"><option value="#ffffff"></datalist>
+    </span></div>
   <div class="dayWrap fvWrap">
     <div id="fvPaper" class="card"><div id="fvSheet"></div></div>
     <aside id="fvSide" class="card"></aside>
@@ -7410,14 +7431,14 @@ async function renderFormView(){
   let src;
   try{ src=await fvSource(); }catch(e){ sheetBox.innerHTML=`<div class="tip"><b>양식을 읽지 못했습니다</b><span>${esc(e.message)}</span></div>`; return; }
   if(fvDraft&&(src.checked||fvDraft.key!==fvKeyOf())) fvDraft=src.checked?fvDraft:null;   // 양식이 바뀌면(저장·교체) 초안은 버린다
-  if(fvDraft&&!src.checked) src={...src,tpl:{...src.tpl,sheetXml:fvDraft.xml},custom:true};
+  if(fvDraft&&!src.checked) src={...src,tpl:tplWithStyles({...src.tpl,sheetXml:fvDraft.xml},fvDraft.styles),custom:true};
   if(!fvSun) fvSun=new Date(wkSunday);
   let days=weekData(fvSun);
   $('#fvTitle').textContent=src.title;
   $('#fvSub').textContent=src.sub;
   for(const b of document.querySelectorAll('#fvModeSeg button')) b.classList.toggle('on',b.dataset.m===fvMode);
   for(const b of document.querySelectorAll('#fvZoomSeg button')) b.classList.toggle('on',b.dataset.z===fvZoom);
-  $('#scrForm').classList.toggle('xl',fvXl); $('#scrForm').classList.toggle('pg',fvXl&&fvZoom==='page');
+  $('#scrForm').classList.toggle('xl',fvXl); $('#scrForm').classList.toggle('pg',fvXl&&fvZoom==='page'); $('#scrForm').dataset.mode=fvMode;
   for(const b of document.querySelectorAll('#xlModeSeg button')) b.classList.toggle('on',b.dataset.m===fvMode);
   for(const b of document.querySelectorAll('#xlZoomSeg button')) b.classList.toggle('on',b.dataset.z===fvZoom);
   $('#fvGridBtn').classList.toggle('on',fvGrid);
@@ -7640,7 +7661,7 @@ function fvDraftEnsure(src){
   const x=fvDraftStart(src.tpl,src.F);
   return (fvDraft={key:fvKeyOf(),base:x,ref:x,xml:x,sst:src.tpl.sst||[],ops:[],hist:[]});
 }
-const fvSnap=()=>({xml:fvDraft.xml,ref:fvDraft.ref,ops:fvDraft.ops.slice()});
+const fvSnap=()=>({xml:fvDraft.xml,ref:fvDraft.ref,ops:fvDraft.ops.slice(),styles:fvDraft.styles});
 /* 초안의 자리 수로 그 주를 계산해 채운다 — 자리 수(seatsFor)는 방 나누기(clampCnt)에도 쓰이므로 계산부터 채우기까지 한 번에(기다림 없이)
  * 하고, 전역 계산 결과(result)는 되돌린다. 자리표시자가 없거나 자리 수를 못 읽으면 null */
 async function draftFill(src){
@@ -7819,8 +7840,8 @@ async function fvSave(){
     const bad=formVerdict(lay(fvDraft.ref||fvDraft.base),lay(fvDraft.xml));
     if(bad.length){ toast(`고친 칸 때문에 양식 구조(${bad.join(', ')})가 달라집니다 — 저장하지 않았습니다. 요일·구역·자리 이름 칸은 그대로 두세요`,6500); return; }
     // 배정표 화면 인쇄가 없어 칸 맵핑을 고쳐도 묻지 않는다 (엑셀 내보내기가 고친 양식을 그대로 쓴다)
-    const w=await applyWrapStyles(tpl,fvDraft.xml);
-    const parts={...await fvRowParts(tpl,fvDraft.ops),'xl/worksheets/sheet1.xml':w.xml}; if(w.styles) parts['xl/styles.xml']=w.styles;
+    const w=await applyWrapStyles(tplWithStyles(tpl,fvDraft.styles),fvDraft.xml);      // 꾸미기로 바꾼 서식(fvDraft.styles) 위에 줄바꿈 서식을 얹는다
+    const parts={...await fvRowParts(tpl,fvDraft.ops),'xl/worksheets/sheet1.xml':w.xml}; if(w.styles||fvDraft.styles!=null) parts['xl/styles.xml']=w.styles||fvDraft.styles;
     const bytes=packXlsx(tpl,parts);
     const n=fvCellEdits(), rows=fvOpsText();
     snapshot();
@@ -8090,6 +8111,7 @@ function xlKey(e){
   if(mod&&k.toLowerCase()==='z'){ e.preventDefault(); e.shiftKey?xlRedo():xlUndo().then(ok=>{ if(!ok) undoAny(); }); return true; }
   if(mod&&k.toLowerCase()==='y'){ e.preventDefault(); xlRedo(); return true; }
   if(mod&&k.toLowerCase()==='p'){ e.preventDefault(); xlPrint(); return true; }
+  if(mod&&k.toLowerCase()==='b'){ e.preventDefault(); xlFormat({b:'toggle'}); return true; }
   if(k==='Escape'){ xlMenuClose(); return true; }
   if(!xlSel||mod||e.altKey) return false;
   if(tn==='BUTTON'&&(k==='Enter'||k===' ')) return false;
@@ -8243,11 +8265,85 @@ async function xlMerge(){
   xlPush(); fvDraft.xml=ap(fvDraft.xml); fvDraft.ref=ap(fvDraft.ref);
   await renderFormView(); toast(same?'칸을 풀었습니다':'칸을 합쳤습니다 — 왼쪽 위 칸의 글자만 남습니다',2800);
 }
+/* ── 꾸미기 (결정 2-61) — 굵게·글자 크기·글자 색·칸 색·가로 정렬·테두리 ──
+ * 칸의 서식 번호(s)가 가리키는 서식(cellXfs 의 xf → 글꼴·채우기·테두리)을 본떠 바꾼 것을 styles.xml 끝에 붙이고 칸이 그 번호를 가리키게 한다.
+ * 있던 서식은 건드리지 않는다 — 같은 번호를 쓰는 다른 칸이 따라 바뀌지 않게. 바뀐 styles.xml 은 초안(fvDraft.styles)에 두고 저장할 때 같이 싼다.
+ * ponytail: 한 칸 안에서 글자마다 서식이 다른 칸(조각 서식)은 조각의 글꼴이 이긴다 — 그런 칸의 굵게·색은 엑셀에서. 선은 가는 실선 하나, 세로 정렬·글꼴 이름·셀 서식(날짜·숫자)은 아직 없다 */
+const tplWithStyles=(tpl,styles)=>styles==null?tpl:{...tpl,__book:null,ents:tpl.ents.map(e=>e.name==='xl/styles.xml'?{...e,meth:0,raw:enc.encode(styles)}:e)};
+const ST_ITEM={fonts:'font',fills:'fill',borders:'border',cellXfs:'xf'};
+function stList(st,sec){ const tag=ST_ITEM[sec], m=st.match(new RegExp('<'+sec+'\\b[^>]*>([\\s\\S]*?)</'+sec+'>'));
+  return m?(m[1].match(new RegExp('<'+tag+'\\b[^>]*?(?:/>|>[\\s\\S]*?</'+tag+'>)','g'))||[]):[]; }
+/* 같은 것이 있으면 그 번호, 없으면 끝에 붙인다 → [styles, 번호] */
+function stAdd(st,sec,item){
+  const list=stList(st,sec), i=list.indexOf(item); if(i>=0) return [st,i];
+  return [st.replace(new RegExp('(<'+sec+'\\b[^>]*?)(\\scount="\\d+")?([^>]*>)([\\s\\S]*?)(</'+sec+'>)'),(m,a,c,b,body,e)=>a+' count="'+(list.length+1)+'"'+b+body+item+e),list.length];
+}
+/* 서식 번호 s 에 바꿀 것(ch)을 입힌 새 서식 번호 — ch = {b:true|false, dsz:±1, color:'RRGGBB', fill:'RRGGBB'|'', border:'all'|'none', align:'left'|'center'|'right'} */
+function styleApply(st,s,ch){
+  const xfs=stList(st,'cellXfs'); let xf=xfs[s]||xfs[0]||'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>', id;
+  const setA=(x,k,v)=>new RegExp('^<xf\\b[^>]*?\\s'+k+'="').test(x)?x.replace(new RegExp('^(<xf\\b[^>]*?\\s'+k+'=")[^"]*"'),(m,a)=>a+v+'"'):x.replace(/^<xf\b/,'<xf '+k+'="'+v+'"');
+  const before=(f,tags,item)=>{ const m=f.match(new RegExp('<(?:'+tags.join('|')+')\\b')); return m?f.slice(0,m.index)+item+f.slice(m.index):f.replace(/<\/font>$/,item+'</font>'); };
+  if(ch.b!=null||ch.dsz!=null||ch.color!=null){
+    let f=stList(st,'fonts')[+xlAttr(xf.match(/^<xf\b[^>]*>/)[0],'fontId')||0]||'<font><sz val="11"/></font>';
+    if(!/<\/font>$/.test(f)) f='<font></font>';
+    if(ch.b!=null){ f=f.replace(/<b\b[^>]*\/>/,''); if(ch.b) f=f.replace(/^<font\b[^>]*>/,m=>m+'<b/>'); }      // 스키마 순서: b 가 맨 앞
+    if(ch.dsz!=null){ const cur=+(xlAttr((f.match(/<sz\b[^>]*>/)||[''])[0],'val')||11), z='<sz val="'+Math.max(6,Math.min(72,cur+ch.dsz))+'"/>';
+      f=/<sz\b/.test(f)?f.replace(/<sz\b[^>]*\/>/,z):before(f,['color','name','family','charset','scheme'],z); }
+    if(ch.color!=null){ const c='<color rgb="FF'+ch.color+'"/>'; f=/<color\b/.test(f)?f.replace(/<color\b[^>]*\/>/,c):before(f,['name','family','charset','scheme'],c); }
+    [st,id]=stAdd(st,'fonts',f); xf=setA(setA(xf,'fontId',id),'applyFont','1');
+  }
+  if(ch.fill!=null){
+    if(ch.fill) [st,id]=stAdd(st,'fills','<fill><patternFill patternType="solid"><fgColor rgb="FF'+ch.fill+'"/><bgColor indexed="64"/></patternFill></fill>'); else id=0;
+    xf=setA(setA(xf,'fillId',id),'applyFill','1');
+  }
+  if(ch.border!=null){
+    const side=k=>ch.border==='all'?'<'+k+' style="thin"><color auto="1"/></'+k+'>':'<'+k+'/>';
+    [st,id]=stAdd(st,'borders','<border>'+['left','right','top','bottom'].map(side).join('')+'<diagonal/></border>');
+    xf=setA(setA(xf,'borderId',id),'applyBorder','1');
+  }
+  if(ch.align!=null){
+    if(/<alignment\b/.test(xf)) xf=xf.replace(/<alignment\b([^>]*?)\s*\/>/,(a,at)=>'<alignment'+at.replace(/\s*horizontal="[^"]*"/,'')+' horizontal="'+ch.align+'"/>');
+    else if(/\/>$/.test(xf)) xf=xf.replace(/\/>$/,'><alignment horizontal="'+ch.align+'"/></xf>');
+    else if(/<protection\b/.test(xf)) xf=xf.replace(/<protection\b/,'<alignment horizontal="'+ch.align+'"/><protection');
+    else xf=xf.replace(/<\/xf>$/,'<alignment horizontal="'+ch.align+'"/></xf>');
+    xf=setA(xf,'applyAlignment','1');
+  }
+  [st,id]=stAdd(st,'cellXfs',xf);
+  return {styles:st,s:id};
+}
+/* 칸의 서식 번호를 바꾼다 — 없는 칸은 빈 칸으로 만든다 */
+function cellSetStyle(xml,ref,s){
+  const m=xml.match(cellRe(ref));
+  if(!m) return putCell(xml,ref,'','').replace('<c r="'+ref+'"></c>',()=>'<c r="'+ref+'" s="'+s+'"/>');
+  return xml.slice(0,m.index)+m[0].replace(/^<c r="[A-Z]+\d+"([^>]*?)(\/?)>/,(x,a,sl)=>'<c r="'+ref+'"'+(/\bs="\d+"/.test(a)?a.replace(/\bs="\d+"/,'s="'+s+'"'):a.replace(/\s+$/,'')+' s="'+s+'"')+sl+'>')+xml.slice(m.index+m[0].length);
+}
+const cellStyleOf=(xml,ref)=>{ const m=xml.match(cellRe(ref)); return +((cellAttrs(m).match(/\bs="(\d+)"/)||[])[1]||0); };
+/* 고른 칸들을 꾸민다 — ch 는 styleApply 와 같고, b:'toggle' 은 처음 고른 칸을 보고 굵게를 켜거나 끈다. 색은 '#rrggbb' 로 받는다 */
+async function xlFormat(ch){
+  if(!xlSel){ toast('먼저 꾸밀 칸을 고르세요',3000); return false; }
+  if(fvMode!=='map'){ toast('꾸미기는 [양식 그대로]에서 합니다',3500); return false; }
+  const src=await fvSource(), why=fvEditBlock(src); if(why){ toast(why,5000); return false; }
+  fvDraftEnsure(src);
+  let st=fvDraft.styles; if(st==null){ const e=src.tpl.ents.find(x=>x.name==='xl/styles.xml'); if(!e){ toast('이 양식에는 서식 정보가 없어 꾸미지 못합니다',4500); return false; }
+    st=dec.decode(e.meth===8?await inflateRaw(e.raw):e.raw); }
+  ch={...ch}; for(const k of ['color','fill']) if(ch[k]) ch[k]=String(ch[k]).replace(/^#/,'').toUpperCase();
+  let x=fvDraft.xml; const s0=xlSel, s=cellStyleOf(x,xlRefOf(s0.ac,s0.ar));
+  if(ch.b==='toggle'){ const f=stList(st,'fonts')[+xlAttr(((stList(st,'cellXfs')[s]||'').match(/^<xf\b[^>]*>/)||[''])[0],'fontId')||0]||''; ch.b=!/<b\b(?![^>]*val="(?:0|false)")/.test(f); }
+  const map={};
+  for(let r=s0.r1;r<=s0.r2;r++) for(let c=s0.c1;c<=s0.c2;c++){
+    const ref=xlRefOf(c,r), cur=cellStyleOf(x,ref);
+    if(map[cur]===undefined){ const o=styleApply(st,cur,ch); st=o.styles; map[cur]=o.s; }
+    if(map[cur]!==cur) x=cellSetStyle(x,ref,map[cur]);
+  }
+  if(x===fvDraft.xml) return true;
+  xlPush(); fvDraft.xml=x; fvDraft.styles=st;
+  await renderFormView(); return true;
+}
 /* ── 인쇄 — 이번 주 배정표를 이 양식 모양 그대로 A4 한 장에 (엑셀을 거치지 않는다) ── */
 async function xlPrintHtml(saved){
   // saved — 저장한 양식으로(배정표 화면의 [인쇄]). 아니면 지금 고치는 초안 그대로
   let src=await fvSource(); const sun=saved?wkSunday:(fvSun||wkSunday), dr0=!saved&&fvDraft&&!src.checked&&fvDraft.key===fvKeyOf();
-  if(dr0) src={...src,tpl:{...src.tpl,sheetXml:fvDraft.xml},custom:true};
+  if(dr0) src={...src,tpl:tplWithStyles({...src.tpl,sheetXml:fvDraft.xml},fvDraft.styles),custom:true};
   let days=weekData(sun), xml;
   const keepSun=fvSun; fvSun=sun;
   try{ const dr=dr0&&fvDraft.ops.length?await draftFill(src):null;
@@ -12655,12 +12751,13 @@ const HELP=[
         '<b>중간번 줄</b>을 지우고 저장하면 배정표 화면에서도 그 줄이 사라집니다. 그 주에 중간번인 사람은 배정표 화면 오른쪽에 <b>양식에 자리가 없는 사람</b>으로 나옵니다. 오른쪽 [중간번 줄 넣기]로 다시 넣습니다.',
         '<b>열 글자</b>를 누르면 왼쪽에 넣기·오른쪽에 넣기·지우기가 나옵니다. 요일 칸의 열은 <b>이레에 같은 자리로</b> 한 열씩 들어가고 빠집니다 — 새 열의 일요일 칸에서 무엇을 채울지 정하면 월~토에도 들어갑니다. 구역·자리 이름 열과 간호사 이름이 들어가는 열은 그대로 둡니다.',
         '<b>[칸 합치기]</b> — 첫 칸을 누르고 Shift 를 누른 채 끝 칸을 누른 뒤 누릅니다. 합친 칸을 고르고 누르면 풉니다. 표 아래·위 칸에서 씁니다.',
+        '<b>꾸미기</b> — 칸(여러 칸은 Shift+클릭)을 고르고 칸 내용 줄 오른쪽에서 <b>굵게</b>(Ctrl+B)·글자 크게/작게·<b>글자 색</b>·<b>칸 색</b>·왼쪽/가운데/오른쪽 맞춤·<b>테두리</b>(모든 칸에 선 / 선 없음)를 누릅니다. 앱이 채우는 칸도 꾸밀 수 있고, 꾸민 모양은 엑셀로 내보낸 파일과 인쇄에 그대로 나옵니다.',
         '<b>[한 장 보기]</b>로 A4 한 장 전체를, <b>[이번 주로 채워 보기]</b>로 인쇄될 모습을 봅니다. 위에 인쇄 크기(%)가 나옵니다 — 행을 넣으면 한 장에 맞게 조금씩 줄어듭니다.',
         '<b>[인쇄]</b>는 엑셀을 거치지 않고 이 양식 모양 그대로 A4 한 장에 인쇄합니다. 배정표 화면의 [인쇄]도 같습니다.',
         '<b>[저장]</b>해야 양식이 바뀝니다. 저장 전에는 [되돌리기]·[다시], 저장 뒤에는 알림의 되돌리기(Ctrl+Z)로 되돌립니다.'],
  tips:['요일·구역(D·E·N)·자리 이름(A·B…) 칸은 앱이 양식 구조를 읽는 칸이라 글자를 바꾸지 않습니다.',
        'SU 줄이 근무 구역 안에 있는 양식(82 모양)은 병동 자리 줄을 SU 줄 앞에서 넣고 뺍니다. 122 모양은 자리 줄과 표 밖의 글자·행만 고칩니다 — 방을 일·월~금·토 열에 묶어 적는 양식이라 칸에 채울 것과 열은 그대로 둡니다.',
-       '글꼴·색·테두리는 아직 엑셀에서 고쳐 [양식 파일 검사]로 올립니다.']},
+       '굵은 선·점선, 글꼴 종류, 세로 맞춤, 한 칸 안에서 글자마다 다른 색은 아직 엑셀에서 고쳐 [양식 파일 검사]로 올립니다.']},
 {cat:'우리 병동 설정',id:'form',title:'배정표 양식 (서식 고르기·양식 보기·문구 고치기·양식 교체)',
  lead:'인쇄·엑셀에 쓰는 병실 배정표 양식입니다. 101병동·122병동 서식 중 고르고, 글자는 여기서 바로 고치고, 칸 구조가 다른 양식은 엑셀 파일을 올려 교체합니다.',
  steps:['관리 &gt; 배정표 양식 &gt; <b>서식</b>에서 <b>101병동 서식</b>(요일마다 방·이름) 또는 <b>122병동 서식</b>(요일마다 이름·싸인, 방은 일·월~금·토 열에 한 번씩)을 고릅니다. 배정표 화면의 자리 이름(A(CN)·B… / CN·A·B…)도 함께 바뀝니다.',
@@ -13288,7 +13385,7 @@ window.__app={get store(){return store},set store(v){store=v},
   get wkSunday(){return wkSunday},set wkSunday(v){wkSunday=v},show,
   startWizard,closeWizard,wizGo,wizPaste,wizResume,WIZ,get wizAt(){return wizAt},renderWizard,
   hideOnboard,showOnboard,onboardItems,uiGet:(k)=>uiGet(k),
-  openXlEdit,xlSelect,xlSetText,xlSetTag,xlRowAct,xlRowKind,xlCtx,xlCellInfo,xlMerge,xlUndo,xlRedo,xlColAct,xlColKind,unitRowEdit,fvRowOp,sheetColShift,colInsert,colDelete,colsRead,xlPageInfo,xlPrintHtml,xlPrintPrep,xlPrintDone,printWeekForm,xlMidAdd,xlStick,xlArm,xlKey,xlStartEdit,xlEndEdit,tplNoMid,sheetMergeSet,
+  openXlEdit,xlSelect,xlSetText,xlSetTag,xlRowAct,xlRowKind,xlCtx,xlCellInfo,xlMerge,xlUndo,xlRedo,xlFormat,styleApply,stList,cellSetStyle,cellStyleOf,tplWithStyles,xlColAct,xlColKind,unitRowEdit,fvRowOp,sheetColShift,colInsert,colDelete,colsRead,xlPageInfo,xlPrintHtml,xlPrintPrep,xlPrintDone,printWeekForm,xlMidAdd,xlStick,xlArm,xlKey,xlStartEdit,xlEndEdit,tplNoMid,sheetMergeSet,
   secRows,slotsOf,groupUnits,unitOfName,formIds,formDefOf,formFor,detectFormShape,autoMap,fillByPlaceholders,fillForm101,dateStyleSet,hiddenCells,putCell,setCellStr,dateFmtOf,fmtDateTok,weekEventLines,tagRows,formShapeText,checkFormFile,downloadMarkedForm,bytesToB64,appendRich,cellRuns,eventListLines,eventsPerDay,packXlsx,phTargets,phStaleCells,fillWeekXml,formMapRoles,fvPickCell,setCellTag,fvSourceCell,fvTagGroups,fvSave,fvUndoCell,fvDiscard,fvDirty,fvCellAt,fvDraftStart,fvEditBlock,formCellRoles,fvChangedCount,fvCellEdits,fvRowOp,fvRowBlock,fvImgShift,draftFill,fvRowParts,setCellPlain,richReplace,tagLabels,FORM_LBL,fvTableSpan,tagPaper,colNum,colName,get TPL(){return TPL},sheetRowShift,drawingRowShift,workbookRowShift,rowShiftRange,rowShiftFormula,rowCloneShape,rowMoveValues,seatRowAdd,seatRowDel,get fvDraft(){return fvDraft},get fvCache(){return fvCache},formLockMarks,phRole,openFormView,fvSet,renderFormView,fitFormView,downloadMarkedCurrent,
   xlsxBook,xlsxSheetModel,xlsxSheetHtml,xlsxSheetImages,xlColor,xlTint,xlDateText,xlNumText,zipPath,get fvState(){return {src:fvSrc,mode:fvMode,sun:fvSun,zoom:fvZoom,grid:fvGrid}},unitWorker,unitSlotName,toggleUnit,fillForm82,formNoRooms,renderWardChip,addWorker,offCandidates,
   canPrint,exportWeekXlsx,saveMsg,get dirty(){return dirty},set dirty(v){dirty=v},sideMode,syncWeekTools,togglePickShifts,closePick,get pkShiftOpen(){return pkShiftOpen},
