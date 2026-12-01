@@ -116,11 +116,11 @@ assert.equal(periodOf('OF'), null);
 }
 // ── 자리 6개 (2026-09-27 — 122 양식 D 6칸, 대체간호사가 오는 날) ──
 {
-  assert.deepEqual(LABELS, ['차지', 'A', 'B', 'C', 'D', 'E']);
+  assert.deepEqual(LABELS.slice(0, 6), ['차지', 'A', 'B', 'C', 'D', 'E']);
   const nurses = [0, 1, 2, 3, 4, 5, 6].map((i) => N('n' + i, i));
   const six = {}; nurses.slice(0, 6).forEach((n, i) => (six[n.id] = { d1: i === 0 ? 'DC' : 'D' }));
   let r = compute(nurses, six, ['d1'], { maxSeats: 6 });
-  assert.deepEqual(Object.keys(r.byDay.d1.D.labels).sort(), [...LABELS].sort());
+  assert.deepEqual(Object.keys(r.byDay.d1.D.labels).sort(), LABELS.slice(0, 6).sort());
   assert.equal(r.byDay.d1.D.extra.length, 0);                 // 6명이 6자리에 다 앉는다
   assert.equal(r.byDay.d1.D.labels['E'], 'n5');               // 막내가 마지막 자리
   const seven = {}; nurses.forEach((n, i) => (seven[n.id] = { d1: i === 0 ? 'DC' : 'D' }));
@@ -132,11 +132,23 @@ assert.equal(periodOf('OF'), null);
   assert.equal(Object.keys(r.byDay.d1.D.labels).length, 6);
   assert.equal(Object.keys(r.byDay.d2.E.labels).length, 5);
   assert.equal(r.byDay.d2.E.extra.length, 1);
-  // 잘못된 값은 기본 5 · 7 이상은 6으로
+  // 잘못된 값은 기본 5
   r = compute(nurses, six, ['d1'], { maxSeats: 'x' });
   assert.equal(Object.keys(r.byDay.d1.D.labels).length, 5);
+  // 자리 7개 이상 (2026-12-01 — 양식에 자리 줄을 일곱째부터 넣을 수 있다): 일곱이 일곱 자리에, 막내가 F
   r = compute(nurses, seven, ['d1'], { maxSeats: 9 });
-  assert.equal(Object.keys(r.byDay.d1.D.labels).length, 6);
+  assert.equal(Object.keys(r.byDay.d1.D.labels).length, 7);
+  assert.equal(r.byDay.d1.D.labels['F'], 'n6');
+  assert.equal(r.byDay.d1.D.extra.length, 0);
+  // 열 자리가 끝 — 그보다 큰 값은 10으로, 열한 번째부터 헬퍼
+  {
+    const many = Array.from({ length: 12 }, (_, i) => N('m' + i, i)), s12 = {};
+    many.forEach((n, i) => (s12[n.id] = { d1: i === 0 ? 'DC' : 'D' }));
+    const r12 = compute(many, s12, ['d1'], { maxSeats: 99 });
+    assert.deepEqual(Object.keys(r12.byDay.d1.D.labels).sort(), [...LABELS].sort());
+    assert.equal(LABELS.length, 10);
+    assert.deepEqual(r12.byDay.d1.D.extra, ['m10', 'm11']);
+  }
 }
 // ── 자리 6개 + 방 기준 연속성: 5인→6인(대체 한 명이 온 날)에도 정규 간호사는 보던 방을 잇는다 ──
 {

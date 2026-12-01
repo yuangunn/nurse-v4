@@ -1,4 +1,4 @@
-// 설명서용 실제 화면 캡처 — 예시 데이터(홍길동 등) (2026-09-18, 2026-09-27·09-28·10-09·10-10·10-11 다시 찍음)
+// 설명서용 실제 화면 캡처 — 예시 데이터(홍길동 등) (2026-09-18, 2026-09-27·09-28·10-09·10-10·10-11·12-01 다시 찍음)
 // 25-example 만 앱의 예시(makeExample('101') — 옛이야기 이름)로 찍는다
 import { chromium } from 'playwright-core';
 import { mkdirSync, mkdtempSync, copyFileSync } from 'node:fs';
@@ -179,8 +179,14 @@ await page.evaluate(()=>closeModal(null));
 await page.evaluate(()=>{ show('week'); window.scrollTo(0,0); });
 await page.waitForTimeout(400);
 await el('11-toolbar','#scrWeek .wknav');
-// ── 10. 엑셀로 내보내기 단추 — 배정표는 화면 인쇄 없이 엑셀로 받아 엑셀에서 인쇄한다 (결정 2-53) ──
+// ── 10. 인쇄·엑셀로 내보내기 단추 — 양식 모양 그대로 바로 인쇄하거나 엑셀로 받는다 (결정 2-58) ──
 await el('10-export','#scrWeek .wkTools');
+// ── 28. 엑셀 편집 — 양식 시트 전체, 표 아래 칸을 하나 골라 꾸미기 줄이 보이게 (결정 2-58~2-61) ──
+await page.evaluate(()=>openXlEdit()); await page.waitForTimeout(1500);
+await page.evaluate(async()=>{ const c=await xlCtx(); xlSelect(3,c.span[1]+2); }); await page.waitForTimeout(500);
+await page.evaluate(()=>{ const tt=document.querySelector('#toast'); if(tt) tt.style.display='none'; document.querySelector('#fvPaper').scrollTop=0; });
+await shot('28-xledit',{x:0,y:60,width:1920,height:1020});
+await page.evaluate(()=>{ const tt=document.querySelector('#toast'); if(tt) tt.style.display=''; show('week'); window.scrollTo(0,0); }); await page.waitForTimeout(400);
 await el('20-header','.topbar');   // 맨 위 줄 — 병동 · 가운데 탭 · 저장 상태 · 도움말 (2026-09-28 머리줄 바꿈)
 
 // ── 당직표·번호 — 정형외과식 당직표(연차만 적힘) + 번호표. 번호표에 없는 이름 하나(번호 없음) ──
