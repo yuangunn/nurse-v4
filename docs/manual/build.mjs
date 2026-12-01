@@ -6,13 +6,17 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+// 본앱 설명서도 같은 스크립트로 만든다:  node docs/manual/build.mjs app
+//   app → docs/manual-app/manual.html 을 읽어 PDF 와 frontend/assets/manual.html(서버가 /assets/ 로 내보낸다)을 만든다
+const BASE = path.dirname(fileURLToPath(import.meta.url));
+const APP  = process.argv[2] === 'app';
+const HERE = APP ? path.resolve(BASE, '../manual-app') : BASE;
 const SRC  = path.join(HERE, 'manual.html');
-const OUT  = path.join(HERE, '어싸인_배정표_사용설명서.pdf');
+const OUT  = path.join(HERE, APP ? '간호사_근무표_사용설명서.pdf' : '어싸인_배정표_사용설명서.pdf');
 const EXE  = process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
 if (!fs.existsSync(path.join(HERE, 'shots'))) {
-  console.error('그림이 없다 — 먼저 node docs/manual/shots.mjs 로 캡처할 것');
+  console.error(`그림이 없다 — 먼저 node ${APP ? 'docs/manual-app' : 'docs/manual'}/shots.mjs 로 캡처할 것`);
   process.exit(1);
 }
 
@@ -51,7 +55,8 @@ await page.pdf({ path: OUT, format: 'A4', printBackground: true, preferCSSPageSi
 // 프로그램 안에서 보는 설명서(manual.embed.html) — 그림을 WebP 로 줄여 문서 안에 넣은 한 파일.
 // standalone 빌드(scripts/build-assign-standalone.mjs)가 이 파일을 assign.html 에 싣는다. shots/ 는 커밋하지 않으므로 이 파일을 커밋한다.
 // 서체는 싣지 않는다 — assign.html 에 이미 들어 있는 Pretendard 를 열 때 끼운다(/*APP_FONT*/ 자리).
-const EMBED = path.join(HERE, 'manual.embed.html');
+const EMBED = APP ? path.resolve(BASE, '../../frontend/assets/manual.html') : path.join(HERE, 'manual.embed.html');
+fs.mkdirSync(path.dirname(EMBED), { recursive: true });
 // 파일에서 읽은 그림은 캔버스에서 꺼낼 수 없다(file:// 은 남의 출처로 친다) — 그림 바이트를 여기서 읽어 data URL 로 건넨다
 for (const src of await page.evaluate(() => [...new Set([...document.querySelectorAll('img')].map(i => i.getAttribute('src')))])) {
   const png = 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, src)).toString('base64');
@@ -69,7 +74,10 @@ const embed = await page.evaluate(() => {
     pg.dataset.t = h1 ? [...h1.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim() : (i ? '' : '표지'); });
   return '<!doctype html>' + document.documentElement.outerHTML;
 });
-fs.writeFileSync(EMBED, embed.replace(/@font-face\{[^}]*\}/, '/*APP_FONT*/'));
+// 본앱은 서버가 서체 파일을 내보내므로 그 주소를 적고, 배정표(단일 파일)는 열 때 끼울 자리만 남긴다
+fs.writeFileSync(EMBED, embed.replace(/@font-face\{[^}]*\}/, APP
+  ? "@font-face{font-family:'Pretendard';src:url(../fonts/PretendardVariable.woff2) format('woff2-variations');font-weight:45 920;font-display:swap}"
+  : '/*APP_FONT*/'));
 await browser.close();
 console.log(`프로그램용 ${path.basename(EMBED)} — ${Math.round(fs.statSync(EMBED).size / 1024)} KB`);
 const n = (fs.readFileSync(SRC, 'utf8').match(/class="pg[ "]/g) || []).length;

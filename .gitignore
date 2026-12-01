@@ -49,3 +49,4 @@ standalone/~$*
 
 # 실제 근무표 예시 (실명 포함 가능) — 커밋하지 않는다.
 /예시데이터/
+docs/manual-app/shots/

@@ -333,8 +333,17 @@ window.RedesignModule = function() {
       this._lsPid=null; this.demoForget(); await this._closeCurrentProfile(); this.currentProfile=null; location.reload(); },
     // 예시 병동을 처음 열면 — 간호사마다 주휴 요일 하나, 원티드 몇 칸, 지난달 며칠을 채운다. 빈 표만 있으면 무엇을 하는 화면인지 알 수 없다
     demoFill(){
+      // 예시 병동은 필요 인원보다 사람이 남는다(18명) — 남는 날은 연차(V)로만 흡수되는데 '연차 월 최대 1회'로는 못 채우는 달이 있다
+      // (2027년 1월: 쉬는 날 199일을 주휴·오프·법·생·연차 1회로 다 못 채워 첫 표부터 '만들 수 없어요'). 예시에서는 3회까지 둔다 — 규칙 화면에도 3으로 보인다
+      if(this.isDemoOpen && !this.demoHasOwnData() && this.rules && (+this.rules.maxVPerMonth||0)>0 && +this.rules.maxVPerMonth<3) this.rules.maxVPerMonth=3;
       if(!this.isDemoOpen || this.demoHasOwnData() || !(this.nurses||[]).length || this.countPrevEntries(true)>0) return;
       const days=this.scheduleDays||[], first=new Date(this.year, this.month-1, 1), ps={};
+      // 쉬는 원티드(OF·V)는 그 날 쉬는 사람(주휴 + 원티드)이 '사람 수 − 필요 인원 − 2'를 넘지 않는 날에만 놓는다 — 넘는 날은 다음 날로 민다.
+      // 요일 배열은 달마다 달라, 날을 세지 않으면 어떤 달은 한 날에 몰려 그 날 인원이 모자랐다(2027년 1월 26일: 필요 13명에 12명 — 예시의 첫 표가 '만들 수 없어요'였다)
+      const WK=['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], rest={};
+      const need=d=>Object.values({...((this.requirements||{})[WK[d.getDay()]]||{}), ...((this.prevDayReqs||{})[this.dayKey(d)]||{})}).reduce((s, v)=>s+(+v||0), 0);
+      const cap=d=>Math.max(0, this.nurses.length-need(d)-2);
+      this.nurses.forEach((n, i)=>days.forEach(d=>{ if(d.getDay()===i%7){ const k=this.dayKey(d); rest[k]=(rest[k]||0)+1; } }));
       this.nurses.forEach((n, i)=>{ const row={}, juhu=i%7;
         days.forEach((d, k)=>{ const key=this.dayKey(d);
           if(d.getDay()===juhu) row[key]='주';
@@ -342,10 +351,47 @@ window.RedesignModule = function() {
         });
         const inMonth=days.filter(d=>d>=first&&d.getMonth()===first.getMonth()&&d.getDay()!==juhu);
         // 원티드는 사람마다 쉬는 날 하나 · 근무 하나, 셋 중 한 사람은 연차 하나 — 서로 멀리 떨어뜨려 그대로 다 지킬 수 있게 (풀어야 하는 예시는 첫 표가 늦다)
-        [[11+((i*5)%7), i%2 ? 'D' : 'E'], [21+((i*3)%4), i%3===0 ? 'V' : ''], [3+i, 'OF']].forEach(([at, code])=>{ const d=inMonth[at%inMonth.length]; if(d&&code) row[this.dayKey(d)]=code; });
+        [[11+((i*5)%7), i%2 ? 'D' : 'E'], [21+((i*3)%4), i%3===0 ? 'V' : ''], [3+i, 'OF']].forEach(([at, code])=>{ if(!code||!inMonth.length) return;
+          const off=code==='OF'||code==='V';
+          for(let s=0; s<inMonth.length; s++){ const d=inMonth[(at+s)%inMonth.length], key=this.dayKey(d);
+            if(row[key]||(off&&(rest[key]||0)>=cap(d))) continue;
+            row[key]=code; if(off) rest[key]=(rest[key]||0)+1; break; } });
         ps[n.id]=row; });
       this.prevSchedule=ps; this._demoPre=JSON.stringify(ps); this._checkViolations&&this._checkViolations();
     },
+    // ── 사용설명서 (결정 1-131) — 지금 화면을 설명하는 쪽부터 연다. 쪽 번호가 아니라 쪽 제목으로 찾는다(쪽이 끼어들어도 어긋나지 않게) ──
+    manual:{open:false, ready:false, idx:0, titles:[]},
+    manualPageFor(){
+      if(this.profileScreen) return '처음 켰을 때';
+      const t=this.activeTab;
+      if(t==='settings') return this.settingsSection==='roster' ? '설정 (1) 간호사 명부' : '설정 (2) 필요 인원 · 규칙';
+      if(t==='preinput') return '사전입력 (1) 표에 넣기';
+      if(t==='analysis') return '분석 — 만들 수 있는지 미리 보기';
+      if(t==='schedule') return this.rdSched ? '근무표 만들기 (2) 찾는 동안 · 결과' : '근무표 만들기 (1) 고르기';
+      if(t==='saved') return '내보내기 · 저장';
+      return '이 프로그램이 하는 일';
+    },
+    manualFrame(){ return document.getElementById('rman-frame'); },
+    manualPages(){ const f=this.manualFrame(), d=f&&this.manual.ready&&f.contentDocument; return d ? [...d.querySelectorAll('.pg')] : []; },
+    manualOpen(title){
+      const want=title||this.manualPageFor(); this.showHelpModal=false; this.manual.open=true;
+      const go=()=>{ this.manualFit(); const i=this.manualPages().findIndex(p=>p.dataset.t===want); this.manualGo(i<0 ? 1 : i); };
+      this.$nextTick(()=>{ const f=this.manualFrame(); if(!f) return;
+        if(this.manual.ready) return go();
+        f.onload=()=>{ const d=f.contentDocument; if(!d||!d.querySelector('.pg')) return;
+          // 화면에서는 종이처럼 띄우고 폭에 맞춰 키운다 — 설명서는 A4(폭 210mm) 기준이라 넓은 모니터에서 글씨가 작다. 인쇄는 원래 크기 그대로
+          const st=d.createElement('style'); st.textContent='@media screen{html{background:#e6e9ef;zoom:var(--mz,1)}body{padding:18px 0 40px}.pg{margin:0 auto 18px;box-shadow:0 2px 14px rgba(15,17,21,.14);border-radius:4px}}'; d.head.appendChild(st);
+          this.manual.ready=true; this.manual.titles=this.manualPages().map(p=>p.dataset.t||'');
+          d.addEventListener('keydown', e=>{ if(e.key==='Escape') this.manual.open=false; });
+          f.contentWindow.addEventListener('scroll', ()=>{ const k=this.manualCur(); if(k>=0) this.manual.idx=k; }, {passive:true});
+          go(); };
+        f.src='assets/manual.html'; });
+    },
+    manualFit(){ const f=this.manualFrame(), d=f&&f.contentDocument; if(d) d.documentElement.style.setProperty('--mz', String(Math.max(.6, Math.min(1.4, (f.clientWidth-60)/794)))); },
+    manualCur(){ const f=this.manualFrame(), y=f.clientHeight/3; return this.manualPages().findIndex(p=>{ const r=p.getBoundingClientRect(); return r.top<=y && r.bottom>y; }); },
+    manualGo(i){ const ps=this.manualPages(); if(!ps.length) return; i=Math.max(0, Math.min(ps.length-1, i)); ps[i].scrollIntoView({block:'start'}); this.manual.idx=i; },
+    manualStep(d){ const k=this.manualCur(); this.manualGo((k<0 ? this.manual.idx : k)+d); },
+    manualPrint(){ const f=this.manualFrame(); if(f&&this.manual.ready){ f.contentWindow.focus(); f.contentWindow.print(); } },
     onbFlags(){ try{ return JSON.parse(localStorage.getItem('ns_onb:'+(this.currentProfile||''))||'{}')||{}; }catch(e){ return {}; } },
     onbSet(k, v){ const f=this.onbFlags(); f[k]=v; try{ localStorage.setItem('ns_onb:'+(this.currentProfile||''), JSON.stringify(f)); }catch(e){} this.onbTick++; },
     onbCheck(){

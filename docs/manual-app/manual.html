@@ -1,0 +1,270 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<title>간호사 근무표 사용설명서</title><style>
+@font-face{font-family:'Pretendard';src:url(../../frontend/fonts/PretendardVariable.woff2) format('woff2-variations');font-weight:45 920;font-display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Pretendard',sans-serif;color:#17191c;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4 portrait;margin:0}
+.pg{width:210mm;height:297mm;padding:16mm 15mm 14mm;page-break-after:always;position:relative;display:flex;flex-direction:column;background:#fff}
+.pg:last-child{page-break-after:auto}
+.pgnum{position:absolute;bottom:8mm;right:15mm;font-size:10pt;color:#9aa1ab}
+.pgft{position:absolute;bottom:8mm;left:15mm;font-size:10pt;color:#9aa1ab}
+
+/* 표지 */
+.cover{justify-content:center;align-items:center;text-align:center;background:linear-gradient(160deg,#10131a 0%,#1d2533 60%,#2b3purple 100%);background:#131722;color:#fff}
+.cover .big{font-size:44pt;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+.cover .sub{font-size:16pt;font-weight:600;color:#aab4c4;margin-top:8mm;line-height:1.7}
+.cover .box{margin-top:18mm;padding:8mm 12mm;border-radius:6mm;background:rgba(255,255,255,.08);font-size:13pt;line-height:2;color:#e6ebf3;text-align:left}
+.cover .box b{color:#fff}
+.cover .foot{position:absolute;bottom:16mm;left:0;right:0;font-size:11pt;color:#7e8899}
+
+/* 제목 */
+h1{font-size:26pt;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-bottom:3mm}
+h1 .tag{display:inline-block;font-size:12pt;font-weight:800;color:#fff;background:#2b6ef2;border-radius:3mm;padding:1.5mm 4mm;margin-right:3mm;vertical-align:.8mm}
+h1 .tag.g{background:#17925a}h1 .tag.o{background:#c76a12}h1 .tag.r{background:#c0392f}h1 .tag.p{background:#6a49c4}h1 .tag.t{background:#0e7c86}
+.lead{font-size:13.5pt;line-height:1.75;color:#3c434e;margin-bottom:6mm}
+h2{font-size:15pt;font-weight:800;margin:6mm 0 3mm;color:#17191c}
+
+/* 단계 */
+.steps{list-style:none}
+.steps li{display:flex;gap:4mm;margin-bottom:4.5mm;font-size:13pt;line-height:1.7}
+.steps .n{flex:0 0 9mm;height:9mm;border-radius:50%;background:#17191c;color:#fff;font-weight:800;font-size:12pt;display:flex;align-items:center;justify-content:center;margin-top:.5mm}
+.steps b{font-weight:800}
+.steps .k{display:inline-block;background:#eef2f8;border:.4mm solid #c9d3e2;border-radius:2mm;padding:.3mm 2mm;font-weight:800;font-size:12pt}
+
+/* 캡처 */
+figure{margin:4mm 0}
+figure img{width:100%;border:.5mm solid #d7dce4;border-radius:2.5mm;display:block}
+figcaption{font-size:11pt;color:#6b7482;margin-top:2mm;line-height:1.6}
+.small img{width:78%;margin:0 auto}
+.tiny img{width:58%;margin:0 auto}
+figure.fit img{width:auto;max-width:100%;margin:0 auto}
+figure img+img{margin-top:1.5mm}
+
+/* 상자 */
+.tip{margin:5mm 0;padding:4.5mm 5mm;border-radius:3mm;background:#f3f7ff;border-left:1.6mm solid #2b6ef2;font-size:12.5pt;line-height:1.75}
+.warn{background:#fff5f3;border-left-color:#c0392f}
+.ok{background:#f1faf4;border-left-color:#17925a}
+.tip b{font-weight:800}
+.tip .h{display:block;font-weight:800;margin-bottom:1.5mm}
+
+table.qa{width:100%;border-collapse:collapse;font-size:12pt;margin-top:3mm}
+table.qa td{border-bottom:.4mm solid #e3e7ee;padding:3.5mm 2mm;vertical-align:top;line-height:1.65}
+table.qa td.q{width:42%;font-weight:800}
+table.qa tr:last-child td{border-bottom:none}
+
+.cards{display:flex;flex-direction:column;gap:3.5mm;margin-top:4mm}
+.card{border:.5mm solid #dde2ea;border-radius:3mm;padding:4mm 5mm}
+.card .t{font-size:13pt;font-weight:800;margin-bottom:1.5mm}
+.card .d{font-size:12pt;color:#4a525e;line-height:1.7}
+.when{display:inline-block;font-size:10.5pt;font-weight:800;color:#fff;background:#6b7482;border-radius:2mm;padding:.8mm 2.5mm;margin-right:2mm}
+.when.a{background:#2b6ef2}.when.b{background:#17925a}.when.c{background:#c76a12}
+</style></head>
+<body><div class="pg cover">
+<div class="big">간호사 근무표<br>사용설명서</div>
+<div class="sub">사전입력만 넣으면<br>한 달 근무표를 자동으로 만들어 줍니다</div>
+<div class="box">
+처음 한 번만 &nbsp;<b>간호사 명부와 필요 인원 넣기</b><br>
+매달 &nbsp;<b>사전입력 넣기 → 근무표 만들기</b><br>
+다 되면 &nbsp;<b>엑셀로 내보내거나 인쇄하기</b>
+</div>
+<div class="foot">이 설명서의 모든 화면은 실제 프로그램의 예시 병동 화면입니다.<br>이름은 프로그램이 지어낸 가상의 이름입니다.</div></div><div class="pg ">
+<h1>이 프로그램이 하는 일</h1>
+<div class="lead">주휴·연차·희망 근무(원티드)를 넣어 두면, <b>필요 인원과 병동 규칙을 지키는 한 달 근무표</b>를 자동으로 짜 줍니다.
+만든 표는 손으로 고칠 수 있고, 고친 자리에 맞춰 나머지를 다시 맞춰 줍니다.</div>
+
+<h2>순서는 늘 같습니다</h2>
+<div class="cards">
+  <div class="card"><div class="t"><span class="when a">처음 한 번</span>설정 — 간호사 명부 · 필요 인원 · 규칙</div>
+    <div class="d">간호사 이름과 팀, 할 수 있는 근무를 넣고, 요일마다 낮·저녁·야간에 몇 명이 있어야 하는지 정합니다. 인원이 바뀔 때만 다시 들어옵니다.</div></div>
+  <div class="card"><div class="t"><span class="when b">매달 1</span>사전입력 — 주휴 · 연차 · 희망 근무</div>
+    <div class="d">지난달 마지막 주 근무와 이번 달에 미리 정해진 것을 표에 넣습니다. 엑셀 번표를 붙여넣어도 됩니다.</div></div>
+  <div class="card"><div class="t"><span class="when b">매달 2</span>분석 — 사람이 모자라는 날 확인</div>
+    <div class="d">만들기 전에, 인원이 모자라 만들 수 없는 날이 있는지 미리 봅니다.</div></div>
+  <div class="card"><div class="t"><span class="when c">매달 3</span>근무표 — 만들고, 고치고, 내보내기</div>
+    <div class="d">[근무표 만들기]를 누르면 1~2분 뒤 첫 표가 나오고, 고른 시간만큼 더 좋은 표를 찾습니다. 엑셀·그림·인쇄로 내보냅니다.</div></div>
+</div>
+
+<div class="tip ok"><span class="h">자료는 이 컴퓨터에만 있습니다</span>
+인터넷으로 아무것도 보내지 않습니다. 병동마다 자료가 따로 저장되고, 비밀번호를 걸 수 있습니다.</div>
+<div class="tip"><span class="h">잘못 눌러도 괜찮습니다</span>
+칸을 고친 것은 <b>Ctrl 키와 Z 키</b>로 되돌립니다. 표를 통째로 바꾸는 동작(다시 맞추기)에는 되돌리는 단추가 따로 나옵니다.</div>
+<div class="pgnum">2</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag">준비</span>처음 켰을 때</h1>
+<div class="lead">병동이 아직 없으면 <b>어떻게 시작할지</b>부터 묻습니다. 병동이 하나 있으면 묻지 않고 바로 그 병동이 열립니다.</div>
+<figure><img src="shots/01-start.png"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><b>지난달 번표가 있어요</b> — 엑셀 번표를 붙여넣으면 간호사 명부와 지난달 근무가 한 번에 들어갑니다. 가장 빠른 길입니다.</div></li>
+<li><span class="n">2</span><div><b>명부부터 직접 넣을게요</b> — 빈 병동으로 시작해 간호사를 한 명씩 넣습니다.</div></li>
+<li><span class="n">3</span><div><b>먼저 둘러볼게요</b> — 가상의 간호사 18명이 든 <b>예시 병동</b>에서 근무표를 만들어 봅니다. 여기서 한 것은 저장되지 않습니다.</div></li>
+</ol>
+<figure class="small"><img src="shots/02-start-name.png"><figcaption>1번이나 2번을 고르면 <b>병동 이름</b>만 묻습니다. 이름을 적고 만들면 그 병동이 열리고, 할 일을 차례로 알려 주는 <b>시작 안내</b>가 뜹니다.</figcaption></figure>
+<div class="tip"><span class="h">시작 안내는 닫아도 됩니다</span>
+왼쪽 아래 <b>시작 안내</b> 단추로 다시 열립니다. 다 끝냈으면 [안내 끝내기]를 누릅니다.</div>
+<div class="pgnum">3</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag">준비</span>화면 보는 법</h1>
+<div class="lead">맨 위 두 줄만 알면 됩니다. 윗줄은 <b>어느 병동의 몇 월</b>인지, 아랫줄은 <b>지금 어느 단계</b>인지입니다.</div>
+<figure><img src="shots/03-top.png"><figcaption>예시 병동을 연 모습입니다. 맨 위 노란 띠는 예시 병동일 때만 나옵니다 — <b>[내 병동 만들기]</b>로 실제 병동을 만들고, <b>[예시 닫기]</b>로 나갑니다.</figcaption></figure>
+<ol class="steps">
+<li><span class="n">1</span><div>가운데 <b>◀ 2027년 1월 ▶</b> 로 만들 달을 고릅니다.</div></li>
+<li><span class="n">2</span><div>오른쪽 <span class="k">사용설명서</span> 는 이 설명서, <span class="k">도움말</span> 은 짧은 사용법과 자주 묻는 질문, <span class="k">병동 바꾸기</span> 는 다른 병동을 열거나 새로 만듭니다.</div></li>
+<li><span class="n">3</span><div>아랫줄 <b>설정 → 1 사전입력 → 2 분석 → 3 근무표</b> 를 눌러 단계를 오갑니다. 끝낸 단계에는 초록 체크가 붙고, 옆 글자로 지금 상태(몇 칸 입력됨, 부족한 날 있음…)를 알려 줍니다.</div></li>
+</ol>
+<div class="tip ok"><span class="h">사용설명서 단추는 지금 화면의 쪽을 엽니다</span>
+사전입력 화면에서 누르면 사전입력 쪽이, 근무표 화면에서 누르면 근무표 만들기 쪽이 바로 나옵니다.</div>
+<div class="pgnum">4</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag">처음 한 번</span>설정 (1) 간호사 명부</h1>
+<div class="lead"><span class="k">설정</span> 을 누르면 왼쪽에 <b>간호사 명부 · 필요 인원 · 규칙</b>이 나옵니다. 명부는 위에서부터 <b>시니어 순서</b>입니다.</div>
+<figure><img src="shots/07-roster.png"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><span class="k">간호사 추가</span> 로 한 명씩 넣거나, <span class="k">엑셀로 명부 관리</span> 에서 템플릿을 받아 채운 뒤 한꺼번에 가져옵니다.</div></li>
+<li><span class="n">2</span><div><b>팀(A·B·C)은 꼭</b> 넣습니다. 한 근무에 한 팀만 몰리지 않게 짜는 데 씁니다.</div></li>
+<li><span class="n">3</span><div><b>할 수 있는 근무</b>의 색 단추를 눌러 끕니다 — 차지(DC·EC·NC)를 못 보는 사람, 야간을 안 서는 사람은 그 근무를 꺼 둡니다.</div></li>
+<li><span class="n">4</span><div>순서 칸(⠿)을 끌어 순서를 바꿉니다. 체크 칸을 여러 명 고르면 함께 옮기거나 한 번에 고칩니다.</div></li>
+</ol>
+<div class="tip"><span class="h">야간전담 · 임산부 · 그룹</span>
+<span class="k">편집</span> 에서 야간전담(나이트킵), 임산부 휴무, 근무 성향을 정합니다. <b>그룹</b>은 "신규끼리 같이 일하지 않기"처럼 묶어서 규칙을 걸 때 만듭니다.</div>
+<div class="pgnum">5</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag">처음 한 번</span>설정 (2) 필요 인원 · 규칙</h1>
+<div class="lead">요일마다 <b>낮(D) · 저녁(E) · 야간(N)</b>에 몇 명이 있어야 하는지 정합니다. 프로그램은 이 숫자보다 <b>더 세우지도, 덜 세우지도 않습니다.</b></div>
+<figure class="fit"><img src="shots/09-reqs.png" style="max-height:54mm"><figcaption>차지 1명이 포함된 숫자입니다. 법정공휴일처럼 <b>그 날만 다른 날</b>은 아래쪽 날짜별 인원이나 사전입력 표 아래 줄에서 고칩니다.</figcaption></figure>
+<figure class="fit"><img src="shots/10-rules.png" style="max-height:82mm"><figcaption><b>규칙</b> — 주 1회 오프, 야간 뒤 휴무, 최대 연속 근무·연속 야간, 월 최대 야간처럼 꼭 지킬 것을 켜고 숫자를 정합니다.</figcaption></figure>
+<div class="tip"><span class="h">고친 뒤에는 저장</span>
+필요 인원과 규칙은 <span class="k">저장</span> 을 눌러야 남습니다. 근무 정의와 우선순위(배점)는 거의 건드릴 일이 없습니다.</div>
+<div class="pgnum">6</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag g">매달</span>사전입력 (1) 표에 넣기</h1>
+<div class="lead">이번 달에 <b>미리 정해진 것</b>을 넣는 표입니다 — 주휴(주), 연차(V), 희망 근무, 그리고 지난달 마지막 며칠의 실제 근무.</div>
+<figure><img src="shots/04-preinput.png"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><b>칸을 누르고 키보드</b>로 넣습니다 — <b>D E N V O</b>(오프), 지우기는 <b>Del</b>. 여러 칸을 끌어 고른 뒤 한 번에 넣을 수도 있습니다.</div></li>
+<li><span class="n">2</span><div>엑셀 표가 있으면 <span class="k">가져오기</span> &gt; <b>엑셀 표 붙여넣기</b>. 지난달 근무표를 이 프로그램으로 만들었으면 <b>지난달 표 이어오기</b>가 앞 며칠을 채워 줍니다.</div></li>
+<li><span class="n">3</span><div><span class="k">자동 채움</span> &gt; <b>공휴일 채우기</b>는 법정공휴일에 '법'을 넣습니다.</div></li>
+</ol>
+<figure class="small"><img src="shots/06-import.png"></figure>
+<div class="tip"><span class="h">주휴는 사람이 정합니다</span>
+프로그램은 주휴(주)를 스스로 놓지 않습니다. 사람마다 주마다 <b>주</b>를 넣어 주세요. 표 맨 위 빨간 줄은 "이대로는 만들 수 없는 날"을 미리 알려 줍니다.</div>
+<div class="pgnum">7</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag g">매달</span>사전입력 (2) 칸 창 · 잠금</h1>
+<div class="lead">칸을 한 번 누르면 그 칸의 창이 뜹니다. 근무·휴가 종류를 고르고, 사연을 적고, 잠급니다.</div>
+<figure class="fit"><img src="shots/05-cell.png" style="max-height:92mm"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><b>기본 원티드</b> — 그 근무로 정해 둡니다. <b>세부 원티드</b>는 "이 날은 D 나 E 만"처럼 가능한 것만 켜 둡니다.</div></li>
+<li><span class="n">2</span><div><b>★OFF · ★D · ★E · ★N</b> 은 <b>희망</b>입니다 — 가능하면 들어주고, 안 되면 다른 근무가 들어갑니다.</div></li>
+<li><span class="n">3</span><div><span class="k">잠금</span>(키보드 <b>L</b>)을 걸면 그 칸은 <b>어떤 경우에도 바뀌지 않습니다.</b> 여러 칸을 고른 뒤 한꺼번에 잠글 수 있습니다.</div></li>
+<li><span class="n">4</span><div><b>메모</b>에 적은 사연은 근무표에도 함께 보입니다.</div></li>
+</ol>
+<div class="tip"><span class="h">다 넣었으면</span>
+오른쪽 위 <span class="k">근무표 만들기 →</span> 로 넘어갑니다. 그 전에 <span class="k">2 분석</span> 을 한 번 눌러 보세요.</div>
+<div class="pgnum">8</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag g">매달</span>분석 — 만들 수 있는지 미리 보기</h1>
+<div class="lead">날짜마다 <b>나올 수 있는 사람</b>과 <b>필요한 사람</b>을 견줘, 모자라는 날을 알려 줍니다. 근무표를 만들기 전에 한 번 봅니다.</div>
+<figure><img src="shots/11-analysis.png"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div>빨간 줄(<b>인원 부족</b>)이 이 달 날짜에 있으면 그대로는 만들 수 없습니다. 그 날의 주휴·연차를 옮기거나 필요 인원을 줄입니다.</div></li>
+<li><span class="n">2</span><div>아래 표의 <b>여유</b> 줄이 날마다 남는 사람 수입니다. 0이나 빨간 칸이 많으면 표가 빡빡하게 나옵니다.</div></li>
+<li><span class="n">3</span><div><b>주휴 추천 배분</b>은 주휴를 아직 안 넣었을 때 고르게 나눈 안을 보여 줍니다. <span class="k">사전입력에 적용</span> 으로 한 번에 넣습니다.</div></li>
+</ol>
+<div class="tip"><span class="h">지난달 날짜의 '부족'은 괜찮습니다</span>
+표 앞쪽의 지난달 며칠은 이미 지나간 사실이라 맞추지 않습니다.</div>
+<div class="pgnum">9</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag o">매달</span>근무표 만들기 (1) 고르기</h1>
+<div class="lead"><span class="k">3 근무표</span> 에서 <span class="k">근무표 만들기</span> 를 누르면 세 가지를 차례로 묻습니다.</div>
+<figure class="fit"><img src="shots/13-make-count.png" style="max-height:44mm"><figcaption><b>몇 개</b> — 보통은 <b>하나만</b>. 방향이 다른 표를 나란히 견주고 싶으면 <b>여러 개</b>(2~4장).</figcaption></figure>
+<figure class="fit"><img src="shots/14-make-dir.png" style="max-height:50mm"><figcaption><b>방향</b> — 처음에는 <b>추천</b> 그대로 두세요. 더 중요하게 볼 것(1오프 줄이기, 6일 연속 없이…)이 있을 때만 고릅니다.</figcaption></figure>
+<figure class="fit"><img src="shots/15-make-time.png" style="max-height:50mm"><figcaption><b>시간</b> — 20분이 기본입니다. <b>초안 먼저 보기</b>를 켜 두면 1분 30초쯤 뒤 첫 표가 나오고, 그 표에서 계속 더 좋은 표를 찾습니다.</figcaption></figure>
+<div class="tip"><span class="h">위의 체크 두 개</span>
+<b>사전입력 완화</b> — 원티드를 다 지키고는 만들 수 없을 때, 가장 덜 중요한 것부터 조금 풀어 만듭니다(잠근 칸은 풀지 않습니다).
+<b>연차(V) 무제한</b> — 사람이 남는 달에 남는 날을 연차로 채우게 둡니다.</div>
+<div class="pgnum">10</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag o">매달</span>근무표 만들기 (2) 찾는 동안 · 결과</h1>
+<div class="lead">만드는 동안에도 <b>지금까지 찾은 표</b>가 화면에 나옵니다. 기다리지 않고 살펴봐도 됩니다.</div>
+<figure><img src="shots/16-running.png"><figcaption>위쪽 띠에 남은 시간이 보입니다. <b>[멈추기]</b>를 누르면 그때까지 가장 좋은 표로 끝냅니다 — 실패가 아닙니다.</figcaption></figure>
+<figure class="fit"><img src="shots/19-schedule.png" style="max-height:62mm"><figcaption>다 되면 초록 띠에 <b>원티드를 몇 칸 지켰는지</b>가 나옵니다. 칸 모서리의 작은 세모는 사전입력에서 넣은 칸입니다. 오른쪽 끝은 사람별 D·E·N·휴무 횟수입니다.</figcaption></figure>
+<div class="tip"><span class="h">"만들 수 없어요"가 뜨면</span>
+빨간 띠에 <b>어느 날 몇 명이 모자라는지</b>와 고칠 수 있는 것이 나옵니다. 하나를 고치거나 <span class="k">사전입력 완화 켜고 다시 만들기</span> 를 누릅니다.</div>
+<div class="tip ok"><span class="h">결과 요약</span>
+<span class="k">결과 요약 다시 보기</span> 는 풀린 원티드, 단독 야간·1오프 같은 숫자, 처음 표와 달라진 점을 한 장으로 보여 줍니다.</div>
+<div class="pgnum">11</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag o">매달</span>표 기록 · 견주기</h1>
+<div class="lead">만들고 고치는 동안 생긴 표가 <b>번호</b>로 남습니다. 앞의 표로 돌아가거나 두 표를 견줄 수 있습니다.</div>
+<figure><img src="shots/20-verbar.png"><figcaption>윗줄은 <b>대표 표</b>(지금 만든 표, 저장한 표), 아랫줄은 그 표가 나오기까지의 <b>과정</b>입니다 — 1번 초안 → 2번 → 3번 최신.</figcaption></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><b>번호를 누르면</b> 그 표가 화면에 열립니다. 마음에 드는 표를 연 뒤 <span class="k">이 표를 대표로</span> 를 누르면 그 표가 저장한 표가 됩니다.</div></li>
+<li><span class="n">2</span><div><span class="k">앞 표와 견주기</span> — 달라진 칸만 달력 위에 색으로 겹쳐 봅니다.</div></li>
+<li><span class="n">3</span><div><span class="k">번호마다 숫자</span> — 표마다 단독 야간·1오프·풀린 원티드 수를 한 표로 견줍니다.</div></li>
+<li><span class="n">4</span><div><b>표 기록</b> 글자 앞 꺾쇠를 누르면 이 줄이 한 줄로 접힙니다.</div></li>
+</ol>
+<div class="tip"><span class="h">더 좋은 표를 원하면</span>
+표를 연 채로 <span class="k">이 표에서 더 찾기</span> 를 누르면 그 표에서 이어서 찾습니다. 처음부터 다시 만들려면 <span class="k">다시 만들기</span>.</div>
+<div class="pgnum">12</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag r">고치기</span>손으로 고치고 다시 맞추기</h1>
+<div class="lead">만든 표의 칸을 눌러 근무를 바꿀 수 있습니다. 바꾸면 그 날 인원이 어긋나는데, <b>나머지를 프로그램이 다시 맞춰 줍니다.</b></div>
+<figure class="fit"><img src="shots/23-edit-cell.png" style="max-height:78mm"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div>고칠 <b>칸을 누르고</b> 근무를 고릅니다(키보드 D E N V O 도 됩니다). 고친 칸에는 표시가 붙습니다.</div></li>
+<li><span class="n">2</span><div><span class="k">고친 대로 다시 맞추기</span> 를 누릅니다. 고친 칸은 그대로 두고, 인원과 규칙이 맞도록 <b>가장 적은 칸만</b> 따라 고칩니다.</div></li>
+<li><span class="n">3</span><div>따라 고친 칸은 색으로 표시됩니다. 마음에 들지 않으면 <span class="k">다시 맞추기 전으로</span> 로 되돌립니다.</div></li>
+</ol>
+<div class="tip"><span class="h">두 사람의 근무를 맞바꿀 때</span>
+칸 창의 <span class="k">다른 사람과 바꾸기</span> 는 그 날 근무를 다른 사람과 맞바꿔도 규칙에 걸리지 않는지 미리 보여 줍니다.</div>
+<div class="tip ok"><span class="h">원티드가 왜 풀렸나</span>
+원티드를 풀어 만든 표는 요약·리포트에 풀린 칸이 모입니다. <span class="k">칸별 이유가 궁금하다면?</span> 을 누르면 그 날 인원 사정을, <span class="k">이 칸을 지키면?</span> 을 누르면 부딪히는 규칙을 알려 줍니다.</div>
+<div class="pgnum">13</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag r">고치기</span>보기 · 강조해서 보기</h1>
+<div class="lead"><span class="k">보기</span> 는 표를 <b>어떻게 보일지</b>만 바꿉니다. 근무표 내용과 인쇄·엑셀은 그대로입니다.</div>
+<figure class="small"><img src="shots/21-view.png"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><b>근무·휴무만 색으로 보기</b> — 근무와 쉬는 날의 덩어리가 한눈에 보입니다.</div></li>
+<li><span class="n">2</span><div><b>원티드 색 보기</b> — 사전입력에서 넣은 칸을 진하게, <b>차지 보기</b> — DC·EC·NC 를 따로 표시합니다.</div></li>
+<li><span class="n">3</span><div><b>강조해서 보기</b> — 단독 야간, 3일 이상 연속 야간, 6일 이상 연속 근무, 1오프, 혼자인 주휴 같은 것을 골라 그 칸만 테두리로 짚어 줍니다. 옆의 숫자가 몇 건인지입니다.</div></li>
+</ol>
+<div class="tip"><span class="h">표를 살필 때</span>
+강조를 하나씩 켜 보면 어디를 손봐야 할지 빨리 보입니다. 다 봤으면 [강조 끄기]로 끕니다.</div>
+<div class="pgnum">14</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1><span class="tag o">매달</span>내보내기 · 저장</h1>
+<div class="lead">다 된 표는 <b>병동 번표 양식 엑셀</b>로 받거나, 그림으로 복사해 채팅창에 붙이거나, 바로 인쇄합니다.</div>
+<figure class="fit"><img src="shots/22-export.png" style="max-height:58mm"></figure>
+<ol class="steps">
+<li><span class="n">1</span><div><span class="k">내보내기</span> &gt; <b>엑셀 파일로 저장</b> — 병동 번표 양식(팀 색, 계 수식) 그대로입니다. 고쳐서 다시 올릴 수도 있습니다.</div></li>
+<li><span class="n">2</span><div><b>그림으로 복사</b> — 채팅창에 <b>Ctrl+V</b> 로 붙입니다. <b>공평성 리포트</b>는 야간·주말·휴무를 사람별로 한 장에 보여 줍니다.</div></li>
+<li><span class="n">3</span><div><b>어싸인용으로 복사</b> — 병실 배정표 프로그램(어싸인 배정표)에 붙일 표입니다.</div></li>
+<li><span class="n">4</span><div><span class="k">저장</span> 을 누르면 이름을 붙여 남깁니다. <span class="k">불러오기</span> 에서 저장한 표를 다시 열거나, 엑셀로 짠 표를 올려 그대로 저장합니다.</div></li>
+</ol>
+<figure class="fit"><img src="shots/24-load.png" style="max-height:38mm"></figure>
+<div class="tip"><span class="h">다음 달로 넘기기</span>
+<span class="k">더보기</span> &gt; <b>다음달로 이월</b>은 이 표의 마지막 며칠을 다음 달 사전입력 앞 칸에 넣어 줍니다.</div>
+<div class="pgnum">15</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1>이럴 땐 이렇게</h1>
+<table class="qa">
+<tr><td class="q">"이 조건으로는 만들 수 없어요"가 뜹니다</td><td>빨간 띠에 적힌 날의 주휴·연차를 옮기거나 필요 인원을 고칩니다. 급하면 <b>사전입력 완화</b>를 켜고 다시 만듭니다.</td></tr>
+<tr><td class="q">첫 표가 한참 안 나옵니다</td><td>만들기 창에서 <b>초안 먼저 보기</b>가 켜져 있는지 봅니다. 켜져 있으면 1~3분 안에 첫 표가 나옵니다.</td></tr>
+<tr><td class="q">사람이 남아 연차(V)가 많이 들어갑니다</td><td>필요 인원보다 더 세우지 않기 때문에, 남는 날은 연차로 채워집니다. 규칙의 <b>연차 월 최대</b>를 확인하세요.</td></tr>
+<tr><td class="q">꼭 지켜야 하는 칸이 바뀌었습니다</td><td>사전입력에서 그 칸을 <b>잠금</b>(L)하세요. 잠근 칸은 완화해도 바뀌지 않습니다.</td></tr>
+<tr><td class="q">고친 뒤 표가 통째로 달라졌습니다</td><td><b>다시 맞추기 전으로</b>를 누르거나, 표 기록에서 앞 번호를 누릅니다.</td></tr>
+<tr><td class="q">어제 하던 것이 안 보입니다</td><td>오른쪽 위 <b>병동 바꾸기</b>에서 병동이 맞는지 봅니다. 사전입력은 병동마다 따로 자동 보관됩니다.</td></tr>
+<tr><td class="q">야간이 한 사람에게 몰립니다</td><td>기본 방식은 이 달 야간을 먼저 고르게 나눕니다. 명부에서 그 사람의 야간 가능·야간전담 설정을 확인하세요.</td></tr>
+<tr><td class="q">글씨가 작습니다</td><td><b>Ctrl 키와 +</b> 로 키웁니다. 더보기 &gt; 전체화면은 표만 크게 보여 줍니다.</td></tr>
+</table>
+<div class="tip"><span class="h">더 궁금하면</span>
+<span class="k">도움말</span> 의 자주 묻는 질문과 단축키 안내를 보세요. 새 병동을 시작할 때의 순서는 도움말의 <b>처음 시작 안내 열기</b>로 다시 볼 수 있습니다.</div>
+<div class="pgnum">16</div><div class="pgft">근무표 프로그램 사용설명서</div></div><div class="pg ">
+<h1>한 장 요약</h1>
+<div class="lead">이 장만 책상에 붙여 두셔도 됩니다.</div>
+<div class="cards">
+  <div class="card"><div class="t"><span class="when a">처음 한 번</span></div>
+    <div class="d">① 시작 방법 고르기 — 번표가 있으면 <b>지난달 번표가 있어요</b><br>
+    ② <b>설정</b> &gt; 간호사 명부(팀 필수 · 할 수 있는 근무) → 필요 인원 → 규칙 → <b>[저장]</b><br>
+    먼저 눌러 보고 싶으면 <b>먼저 둘러볼게요</b>(예시 병동, 저장되지 않음)</div></div>
+  <div class="card"><div class="t"><span class="when b">매달</span></div>
+    <div class="d">① <b>사전입력</b> — 지난달 며칠 · 주휴 · 연차 · 희망 근무. 꼭 지킬 칸은 <b>잠금(L)</b><br>
+    ② <b>분석</b> — 빨간 '인원 부족'이 이 달에 없는지<br>
+    ③ <b>근무표</b> &gt; <b>[근무표 만들기]</b> → 하나만 → 추천 → 20분 · 초안 먼저 보기</div></div>
+  <div class="card"><div class="t"><span class="when c">만든 뒤</span></div>
+    <div class="d">칸을 눌러 고치고 <b>[고친 대로 다시 맞추기]</b> · 되돌리려면 <b>[다시 맞추기 전으로]</b><br>
+    <b>보기</b> &gt; 강조해서 보기로 단독 야간 · 1오프 살피기 · 표 기록의 번호로 앞 표 열기<br>
+    <b>내보내기</b> &gt; 엑셀 파일로 저장 · 그림으로 복사 · <b>[인쇄]</b> · <b>[저장]</b></div></div>
+  <div class="card"><div class="t">키보드</div>
+    <div class="d"><b>D E N V O</b> 근무 넣기 · <b>Del</b> 지우기 · <b>L</b> 잠금 · <b>Ctrl+Z</b> 되돌리기 · 방향키로 칸 옮기기</div></div>
+</div>
+<div class="tip"><span class="h">막히면</span>
+맨 위 오른쪽 <span class="k">사용설명서</span> 를 누르면 지금 화면을 설명하는 쪽이 열립니다.</div>
+<div class="pgnum">17</div><div class="pgft">근무표 프로그램 사용설명서</div></div></body></html>
