@@ -10,7 +10,8 @@
 | `어싸인_배정표_사용설명서.pdf` | 배포물. 그대로 인쇄하거나 메일에 첨부한다 |
 | `manual.html` | 설명서 원본. 글자·차례를 고칠 곳 |
 | `shots.mjs` | 캡처 생성 — `standalone/assign.html` 을 띄워 `shots/*.png` 를 만든다 |
-| `build.mjs` | 검사 + PDF 출력 |
+| `build.mjs` | 검사 + PDF 출력 + 프로그램용 한 파일 |
+| `manual.embed.html` | 프로그램 안에서 보는 설명서 — 그림을 WebP 로 줄여 넣은 한 파일. `scripts/build-assign-standalone.mjs` 가 `assign.html` 에 싣는다. **커밋한다**(그림 폴더가 없는 CI 에서도 빌드가 같아야 한다) |
 
 `shots/` 는 커밋하지 않는다 (PDF 안에 이미 들어 있고, 언제든 다시 찍을 수 있다).
 
@@ -19,7 +20,8 @@
 ```bash
 npm i playwright-core            # 리포 루트에 없으면
 node docs/manual/shots.mjs       # 그림 다시 찍기 (화면이 바뀌었을 때만)
-node docs/manual/build.mjs       # 검사 + PDF
+node docs/manual/build.mjs       # 검사 + PDF + manual.embed.html
+node scripts/build-assign-standalone.mjs   # 고친 설명서를 assign.html 에 싣기
 ```
 
 `build.mjs` 는 쪽마다 **내용이 넘치는지 · 쪽 번호와 겹치는지**를 먼저 보고
