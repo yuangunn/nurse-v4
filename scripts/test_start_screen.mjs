@@ -61,6 +61,22 @@ function make() { const a = app(); a.toast = () => {}; a.api = async () => ({});
   assert.ok(rows.every(r => Object.values(r).filter(c => c === '주').length >= 4), '사람마다 주휴');
   assert.ok(rows.every(r => Object.values(r).includes('OF')), '사람마다 쉬는 날 원티드'); assert.ok(rows.some(r => Object.values(r).includes('V')));
   assert.ok(!rows.some(r => Object.values(r).includes('N')), '풀어야 하는 원티드는 넣지 않는다');
+  assert.equal(a.rules.maxVPerMonth, 3, '예시 병동은 남는 인원을 연차로 흡수할 수 있게 월 3회까지');
+  // 어느 달이든 하루에 쉬는 사람(주휴 + 쉬는 원티드)이 '사람 수 − 필요 인원 − 2'를 넘지 않는다 — 넘으면 예시의 첫 표부터 '만들 수 없어요'가 된다
+  for (const [y, m] of [[2026, 12], [2027, 1], [2027, 2], [2027, 3], [2027, 5], [2027, 8], [2028, 2]]) {
+    const d = make(); d.year = y; d.month = m; d.profiles = [GUEST]; d.currentProfile = 'guest'; d.profileScreen = false;
+    d.nurses = Array.from({ length: 18 }, (_, i) => ({ id: 'a' + i, name: '*예시' + i, group: 'ABC'[i % 3] }));
+    // 예시 병동의 필요 인원 — 평일 D5·E5·N3, 토 D4·E3·N2, 일 D3·E4·N3 (서버가 새 자료에 넣는 기본값)
+    const wd = { D: 5, E: 5, N: 3 }; d.requirements = { mon: wd, tue: wd, wed: wd, thu: wd, fri: wd, sat: { D: 4, E: 3, N: 2 }, sun: { D: 3, E: 4, N: 3 } };
+    d.demoFill();
+    const WK = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'], first = new Date(y, m - 1, 1);
+    for (const day of d.scheduleDays.filter(x => x >= first)) {
+      const k = d.dayKey(day), off = Object.values(d.prevSchedule).filter(r => ['주', 'OF', 'V'].includes(r[k])).length;
+      const need = Object.values(d.requirements[WK[day.getDay()]]).reduce((s, v) => s + v, 0);
+      assert.ok(18 - off >= need + 2, `${y}-${m} ${k}: 쉬는 사람 ${off}명 — 나올 수 있는 사람이 필요 ${need}명보다 둘은 많아야 한다`);
+    }
+    assert.ok(Object.values(d.prevSchedule).every(r => Object.values(r).includes('OF')), `${y}-${m} 사람마다 쉬는 날 원티드`);
+  }
   assert.equal(a.isDemo, true); assert.equal(a.demoDirty(), false); assert.equal(a.demoHasOwnData(), false);
   let closed = 0; a._closeCurrentProfile = async () => { closed++; }; global.location = { reload() {} };
   a.prevSchedule = { ...a.prevSchedule, a0: { ...a.prevSchedule.a0, '2026-12-15': 'D' } };
@@ -79,5 +95,22 @@ function make() { const a = app(); a.toast = () => {}; a.api = async () => ({});
   a.nurseModal.data.group = ' A '; await a.saveNurse(); assert.deepEqual([posts.length, a.nurseModal.open, a.nurseModal.data.group], [1, false, 'A']);
   const n = { id: 'n1', name: '간호01', group: 'A' }; a.nurses = [n]; let saved = 0; a._saveNurseInline = async () => { saved++; };
   await a.inlineSetGroup(n, '  '); assert.equal(saved, 0, '명부 표에서도 팀은 비울 수 없다');
+}
+// ⑨ 사용설명서 (결정 1-131) — 화면마다 여는 쪽의 제목이 설명서에 실제로 있다. 제목을 바꾸거나 쪽을 지우면 여기서 걸린다
+{
+  const man = fs.readFileSync(new URL('../frontend/assets/manual.html', import.meta.url), 'utf8');
+  const titles = [...man.matchAll(/id="mp\d+" data-t="([^"]*)"/g)].map(m => m[1]);
+  assert.ok(titles.length >= 15, '설명서 쪽이 들어 있다'); assert.ok(/data:image\/webp/.test(man), '그림은 문서 안에'); assert.ok(/\.\.\/fonts\/PretendardVariable\.woff2/.test(man), '서체는 서버의 것');
+  const a = make(), seen = [];
+  const at = (set) => { Object.assign(a, { profileScreen: false, activeTab: 'preinput', settingsSection: 'roster', schedule: {} }, set); const t = a.manualPageFor(); seen.push(t); return t; };
+  assert.equal(at({ profileScreen: true }), '처음 켰을 때');
+  assert.equal(at({ activeTab: 'settings' }), '설정 (1) 간호사 명부'); assert.equal(at({ activeTab: 'settings', settingsSection: 'rules' }), '설정 (2) 필요 인원 · 규칙');
+  assert.equal(at({ activeTab: 'preinput' }), '사전입력 (1) 표에 넣기'); assert.equal(at({ activeTab: 'analysis' }), '분석 — 만들 수 있는지 미리 보기');
+  assert.equal(at({ activeTab: 'schedule' }), '근무표 만들기 (1) 고르기');
+  assert.equal(at({ activeTab: 'schedule', schedule: { n1: { '2026-12-10': 'D' } } }), '근무표 만들기 (2) 찾는 동안 · 결과');
+  at({ activeTab: 'saved' }); at({ activeTab: 'today' });
+  for (const t of [...seen, '이 프로그램이 하는 일']) assert.ok(titles.includes(t), `설명서에 '${t}' 쪽이 없습니다`);
+  const html = fs.readFileSync(new URL('../frontend/index.html', import.meta.url), 'utf8');
+  for (const id of ['btn-manual', 'help-manual', 'start-manual', 'onb-manual', 'manual-toc', 'manual-close']) assert.ok(html.includes(`data-rd="${id}"`), `${id} 단추`);
 }
 console.log('test_start_screen: OK');
