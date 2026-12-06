@@ -335,7 +335,8 @@ window.RedesignModule = function() {
     demoFill(){
       // 예시 병동은 필요 인원보다 사람이 남는다(18명) — 남는 날은 연차(V)로만 흡수되는데 '연차 월 최대 1회'로는 못 채우는 달이 있다
       // (2027년 1월: 쉬는 날 199일을 주휴·오프·법·생·연차 1회로 다 못 채워 첫 표부터 '만들 수 없어요'). 예시에서는 3회까지 둔다 — 규칙 화면에도 3으로 보인다
-      if(this.isDemoOpen && !this.demoHasOwnData() && this.rules && (+this.rules.maxVPerMonth||0)>0 && +this.rules.maxVPerMonth<3) this.rules.maxVPerMonth=3;
+      // 0(자동으로 넣지 않음)은 그대로 둔다 — 1·2 회로 둔 것만 올린다
+      if(this.isDemoOpen && !this.demoHasOwnData() && this.rules && [1, 2].includes(this.rules.maxVPerMonth)) this.rules.maxVPerMonth=3;
       if(!this.isDemoOpen || this.demoHasOwnData() || !(this.nurses||[]).length || this.countPrevEntries(true)>0) return;
       const days=this.scheduleDays||[], first=new Date(this.year, this.month-1, 1), ps={};
       // 쉬는 원티드(OF·V)는 그 날 쉬는 사람(주휴 + 원티드)이 '사람 수 − 필요 인원 − 2'를 넘지 않는 날에만 놓는다 — 넘는 날은 다음 날로 민다.
