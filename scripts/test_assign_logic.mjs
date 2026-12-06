@@ -3800,6 +3800,10 @@ async function main() {
   eq('다음 쪽', mn.다음, '하루 어싸인표');
   eq('도움말 창의 [사용설명서 보기] — 도움말은 닫히고 설명서가 열린다, Esc 로 닫는다', [mn.도움말, mn.닫힘], [[true, false, '배정표 보기'], false]);
 
+  // ── 버전이 머리줄과 탭 제목에 보인다 — 파일 이름은 늘 assign.html 이다 ──
+  { const v = await ev(`const c=document.querySelector('#verChip'), r=c.getBoundingClientRect(); return [c.textContent, document.title, r.width>0&&r.height>0];`);
+    ok('머리줄에 버전이 보인다', /^v\d{6}[a-z]$/.test(v[0]) && v[2], JSON.stringify(v)); eq('탭 제목에도 같은 버전', v[1], '어싸인 배정표 ' + v[0]); }
+
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');
   ok('페이지 오류 없음', !errs, String(errs));

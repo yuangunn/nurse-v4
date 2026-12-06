@@ -501,6 +501,8 @@
     font-size:14px;font-weight:700;letter-spacing:-0.01em;white-space:nowrap;font-variant-numeric:tabular-nums;
     min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
   .wchip{cursor:pointer}
+  /* 버전 — 파일 이름은 늘 assign.html 이라 머리줄과 탭 제목에서 보이게 한다 */
+  .vchip{flex:none;font-size:12.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-4px}
   .wchip b{font-weight:800}
   .wchip .sep{color:var(--ink-2);font-weight:800;margin:0 6px}
   .wchip .warnx{background:var(--warn-bg);color:var(--warn);padding:1px 8px;border-radius:9999px}
@@ -1088,7 +1090,7 @@
 <div class="app">
 <div class="topbar">
   <div class="tbL">
-    <h1>어싸인 배정표</h1><span id="wardChip" class="wchip" style="display:none" title="이 데이터 파일의 병동 — 관리 > 병실 목록에서 고릅니다"></span>
+    <h1>어싸인 배정표</h1><span id="verChip" class="vchip" title="이 프로그램의 버전 — 받은 파일이 새 것인지 여기서 확인합니다"></span><span id="wardChip" class="wchip" style="display:none" title="이 데이터 파일의 병동 — 관리 > 병실 목록에서 고릅니다"></span>
   </div>
   <nav class="tbTabs" aria-label="화면">
     <button id="tabWeek" class="tab" onclick="show('week')" title="주간 배정표 — 이번 주 누가 어느 방을 보는지">배정표</button>
@@ -2239,7 +2241,9 @@ function formModal(o){
 
 /* 만든이·버전 — 여기만 고치면 도움말·관리·시작 화면에 함께 반영된다.
  * ver/date 는 빌드할 때 자동으로 채워진다(scripts/build-assign-standalone.mjs). */
-/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261201f'};/*BUILD_INFO_END*/
+/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261207a'};/*BUILD_INFO_END*/
+// 버전을 머리줄과 탭 제목에 — 파일 이름이 늘 같아 열어 둔 것이 어느 버전인지 여기서 본다
+document.title='어싸인 배정표 '+BUILD.ver; document.getElementById('verChip').textContent=BUILD.ver;
 const ABOUT={
   name:'어싸인 배정표',
   by:'yuangunn',
