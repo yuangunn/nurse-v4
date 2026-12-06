@@ -371,6 +371,9 @@ class _HighsDiagnosisMixin:
         msg = self._diagnose_phases()
         if not rest_short:
             return msg
+        if rest_short[0].get("month"):
+            # 한 달 합계로 모자란 경우 — 단계 진단은 'V 월 최대 단계에서 막힘'까지만 말한다. 몇 칸이 모자라고 몇 회면 되는지를 앞에 둔다
+            return "근무표 생성 실패 - 원인 진단 결과:\n  [원인] " + self.rest_supply_message(rest_short).replace("\n", "\n  ")
         block = ["  [원인] 잉여 인력이 쉴 코드가 없습니다 (산술 확정)."]
         for w in rest_short[:6]:
             block.append(

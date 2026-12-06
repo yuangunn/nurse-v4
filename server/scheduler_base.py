@@ -1683,6 +1683,9 @@ class _SchedulerBase:
                          "V_tail": [eff_pre(nurse, d) for d in tail_idx].count("V")}
 
         out = []
+        # 한 달 합계용 — 주마다 따로 세면 월 한도(V·생)를 주마다 다시 쓸 수 있다고 쳐서, 사람이 남아 연차 한도에 걸리는 달을 못 잡는다
+        # 주마다 쓰는 코드(OF·법·P1·다음 달 몫 V)로 못 채운 칸만 월 한도 코드(V·생)의 몫이다 — 남는 주의 OF 를 다른 주로 넘길 수 없다
+        m_need, m_ok, per = 0, True, {}
         for wi, (ws, we) in enumerate(self.weeks):
             idxs = [d for d in range(ws, we + 1) if self.all_dates[d] >= first_of_month]
             if not idxs:
@@ -1719,9 +1722,10 @@ class _SchedulerBase:
                               else sum(1 for n in act_n if self._locked_code(n, d) in codes))
                     work_need += max(int(dr.get(pp) or 0), pinned)
             if unbounded:
+                m_ok = False
                 continue
 
-            cells = supply = n_reg = keeper_work = other_work = 0
+            cells = supply = n_reg = keeper_work = other_work = wk_base = 0
             for nurse in self.nurses:
                 nid = nurse["id"]
                 act = [d for d in idxs if self._nurse_active_idx(nurse, d)]
@@ -1752,7 +1756,7 @@ class _SchedulerBase:
                 # 자유 칸에 솔버가 놓을 수 있는 휴무 (상한)
                 # 공휴일 자유 칸은 '법'으로 쉴 수 있다 (사전입력 전용이지만 공휴일엔 솔버가 놓는다,
                 # 일반 간호사) — 빼면 병원 휴일처럼 주 중간 공휴일이 낀 주에 거짓 부족이 난다
-                slots = 0
+                slots = v_in = v_tail = saeng = 0
                 if "법" in self.LEAVE_SHIFTS:
                     slots += sum(1 for d, c in zip(reg, pins) if not c and
                                  self.all_dates[d].strftime("%Y-%m-%d") in self.holidays)
@@ -1761,21 +1765,27 @@ class _SchedulerBase:
                 if "V" in self.SOLVER_SHIFTS:
                     # 공급은 상한이다 — 남은 월 한도를 이 한 주에 다 쓸 수 있다 (월 2회 규칙이면 한 주에 둘)
                     if in_month:
-                        slots += free_in if v_cap is None else min(max(0, v_cap - used[nid]["V"]), free_in)
+                        v_in = free_in if v_cap is None else min(max(0, v_cap - used[nid]["V"]), free_in)
                     if in_tail and not used[nid]["V_tail"]:
-                        slots += self._v_tail_base()      # 다음 달 몫 V — 무제한이어도 꼬리 며칠은 1회, 월 한도가 0 이면 0
+                        v_tail = self._v_tail_base()      # 다음 달 몫 V — 무제한이어도 꼬리 며칠은 1회, 월 한도가 0 이면 0
                 # 생은 이번 달 몫만 — 꼬리 며칠의 생은 미리 넣은 것뿐이고 그건 pinned_rest 에 들어 있다
                 if ("생" in self.SOLVER_SHIFTS and nurse.get("gender") == "female"
                         and in_month and used[nid]["생"] < 1):
-                    slots += 1
+                    saeng = 1
                 if "P1" in self.SOLVER_SHIFTS and nurse.get("is_pregnant"):
                     slots += 1
-                supply += pinned_rest + min(free, slots)
+                supply += pinned_rest + min(free, slots + v_in + v_tail + saeng)
+                # 한 달 합계: 주마다 쓰는 코드(OF·법·P1)는 주마다, 월 한도 코드(V·생)는 한 번만
+                wk_base += pinned_rest + min(free, slots + v_tail)
+                a = per.setdefault(nid, {"free_in": 0, "saeng": 0})
+                a["free_in"] += free_in
+                a["saeng"] = max(a["saeng"], saeng)
 
             # 일반의 날 쉬어야 할 칸의 하한 = 일반의 날 칸 − (D·E·N 근무 − 나이트킵의 날 확정 근무)
             #   − D·E·N 밖 확정 근무. 근무를 상한으로 잡아야 수요가 하한이 된다.
             regular_work = max(0, work_need - keeper_work)
             demand = cells - regular_work - other_work
+            m_need += max(0, demand - wk_base)
             gap = demand - supply
             if gap > 0:
                 out.append({
@@ -1785,13 +1795,44 @@ class _SchedulerBase:
                     "demand": demand, "supply": supply, "shortfall": gap, "nurses": n_reg,
                     "boundary": boundary,
                 })
+        # 주마다는 맞는데 한 달로는 모자란 경우 — 필요 인원보다 사람이 남아, 남는 날을 연차로 받아야 하는데 월 한도에 걸린다
+        if not out and m_ok and per and v_cap is not None and "V" in self.SOLVER_SHIFTS:
+            def m_supply(cap):
+                return sum(min(a["free_in"], a["saeng"] + max(0, cap - used[nid]["V"])) for nid, a in per.items())
+            supply = m_supply(v_cap)
+            if m_need > supply:
+                # 이 부족을 없애는 가장 작은 월 한도 — 공급이 상한이라 '적어도'다. 31회로도 안 되면 한도 탓이 아니다
+                need = next((c for c in range(v_cap + 1, 32) if m_supply(c) >= m_need), None)
+                out.append({
+                    "month": True, "week": 0,
+                    "start": first_of_month.strftime("%Y-%m-%d"),
+                    "end": self.all_dates[-1].strftime("%Y-%m-%d"),
+                    "demand": m_need, "supply": supply, "shortfall": m_need - supply,
+                    "nurses": len(per), "boundary": False, "v_cap": v_cap, "v_need": need,
+                })
         return out
+
+    def rest_supply_summary(self, rows: list) -> str:
+        """한 달 합계로 모자랄 때의 한 줄 (신호등·실패 창 제목). 주 단위 부족이면 ''."""
+        if not rows or not rows[0].get("month"):
+            return ""
+        w = rows[0]
+        how = (f"'연차(V) 월 최대'를 {w['v_need']}회 이상으로 올려 주세요" if w.get("v_need")
+               else "남는 날의 연차를 사전입력에 직접 넣어 주세요")
+        return f"필요 인원보다 사람이 남는데 쉴 연차가 {w['shortfall']}칸 모자랍니다 — {how}"
 
     def rest_supply_message(self, rows: list) -> str:
         """rest_supply_shortfall() 결과를 사람 문장으로. 비어 있으면 ''."""
         if not rows:
             return ""
         w = rows[0]
+        if w.get("month"):
+            return (self.rest_supply_summary(rows) + ".\n"
+                    f"날마다 필요 인원만큼만 근무하므로 남는 사람은 그날 쉬어야 합니다. 주휴·오프로 쉬고도 더 쉬어야 할 칸이 {w['demand']}칸인데, "
+                    f"생휴와 연차 월 {w['v_cap']}회로는 {w['supply']}칸까지만 채울 수 있습니다 "
+                    f"(자동으로 놓을 수 있는 휴무: {self._rest_supply_words()}).\n"
+                    "→ 설정 > 규칙에서 '연차(V) 월 최대'를 올리거나 '연차(V) 무제한'을 켜고 다시 만드세요. "
+                    "사전입력에 직접 넣은 연차는 한도를 넘어도 그대로 받습니다.")
         # 주는 날짜로 — 'N주차'는 생성 범위 첫 주(지난달 말)부터 세어 화면 주기와 다르다
         span = f"{w['start'][5:].replace('-', '/')}~{w['end'][5:].replace('-', '/')}"
         head = (f"잉여 인력이 쉴 코드가 없습니다 — {span} 주에 "

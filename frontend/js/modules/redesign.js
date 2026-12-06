@@ -662,6 +662,12 @@ window.RedesignModule = function() {
         const first=(this.statusMessage||'').split('\n').map(s=>s.replace(/^[★⚠❌✗\s]+/,'').trim()).find(s=>s&&!/^[━─=]+/.test(s)&&!/원인 진단 결과:?$/.test(s))||'';
         title=summary ? `이 조건으로는 만들 수 없어요. ${summary}` : `이 조건으로는 만들 수 없어요.${first ? ' '+first.slice(0,80) : ''}`;
         body='아래에서 하나를 고치거나 사전입력 완화를 켜고 다시 만들어 보세요. 잠근 칸은 완화해도 바뀌지 않습니다.';
+        // 필요 인원보다 사람이 남아 연차 월 한도에 걸린 달 — 몇 회면 되는지 서버가 세어 준다(rest_shortfall 의 한 달 줄). 규칙 화면의 범위(10회) 안일 때만 단추로
+        const vr=!relax&&(((this.feas||{}).rest_shortfall)||[]).find(w=>w.month);
+        if(vr&&vr.v_need&&vr.v_need<=10&&fixes.length<3){
+          fixes.push({kind:'vcap', label:`연차(V) 월 최대 ${vr.v_cap}회 → ${vr.v_need}회`, to:vr.v_need});
+          body='필요 인원보다 사람이 남는 달이라, 남는 날은 연차로 쉬어야 합니다. 아래 단추로 한도를 올리고 다시 만들어 보세요.';
+        }
         if(relax){
           title='사전입력 완화를 켜도 만들 수 없어요 — 완화로 바꿀 수 없는 칸끼리 규칙이 맞지 않습니다.';
           body=`완화는 잠근 칸(🔒)${this.allowJuhuRelax?'':'과 주휴'}·지난달 칸을 바꾸지 않습니다. ‘왜 안 되는지 자세히 보기’가 그 칸들만 두고 부딪히는 곳을 짚어 줍니다 — 짚인 날의 잠금을 풀고 다시 만들어 보세요.`;
@@ -672,6 +678,7 @@ window.RedesignModule = function() {
     },
     rdApplyFix(f){
       if(f.kind==='cell') this.jumpToPreCell(f.nid, f.iso);
+      else if(f.kind==='vcap'){ this.rules.maxVPerMonth=f.to; this.saveRuleKeys('maxVPerMonth'); this._queueFeasibility(); this.toast(`연차(V) 월 최대를 ${f.to}회로 올렸습니다 — 다시 만들어 보세요.`, 'info', 5000); }
       else if(f.kind==='req'){
         const d=new Date(f.dk+'T00:00:00');
         const cur=this.getPrevDayReq(d,f.period); const base=this.getDefaultDayReq(d,f.period);

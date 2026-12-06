@@ -102,9 +102,11 @@ class _ConflictAnalyzer(CpSatScheduler):
         # 수요 하한 vs 공급 상한이라 부족이 나오면 무조건 infeasible.
         rest_short = self.rest_supply_shortfall()
         if rest_short:
+            monthly = self.rest_supply_summary(rest_short)   # 주마다는 맞는데 한 달 연차 한도에 걸린 경우
             return {**out, "status": "infeasible",
-                    "conflicts": ["잉여 인력이 쉴 코드 부족 (주휴 미입력)"],
+                    "conflicts": ["남는 인원이 쉴 연차 한도 부족" if monthly else "잉여 인력이 쉴 코드 부족 (주휴 미입력)"],
                     "anchored": [], "rest_shortfall": rest_short,
+                    **({"summary": monthly} if monthly else {}),
                     "message": self.rest_supply_message(rest_short)}
         # 사실-클램프 동기화 (결정 1-15): 신호등은 '생성이 되는가'의 판정자이므로
         # 엔진과 같은 의미론(확정 셀 = 주어진 사실)으로 본다. 클램프 없이 보면
