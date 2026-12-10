@@ -73,7 +73,7 @@ let copied = '';
 Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: (t) => { copied = t; return Promise.resolve(); } } } });
 ctx.hideCharge = true;
 ctx.copyScheduleTsv();
-assert.deepEqual(copied.split('\n')[1].split('\t'), ['간호01', 'DC', 'EC', 'NC', '/DC'], copied);
+assert.deepEqual(copied.split('\n').slice(0, 2).map(l => l.split('\t').slice(0, 3)), [['팀', '이름', '11/1'], ['A', '간호01', 'DC']], copied);   // 팀이 있으면 이름 앞에 '팀' 열
 
 // 엑셀 날짜 = 그 달 1일부터 화면 끝까지. 11월은 엔진이 앞에 붙인 10/25~10/31 을 빼고 12/1~12/5 꼬리는 남긴다.
 // 전입 전 칸은 근무가 있어도 빈칸.

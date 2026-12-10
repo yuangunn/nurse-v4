@@ -3770,6 +3770,117 @@ async function main() {
   eq('꾸미기를 되돌리면 칸의 번호도 초안의 서식도 처음으로', fm.되돌리기, [true, true]);
   eq('저장하면 양식의 서식에 남고 채운 시트도 그 번호를 쓴다', fm.저장, [true, true, true, true]);
 
+  // ── 엑셀 편집 — 표 밖 글자는 일요일 열이어도 고치고, 도구 줄은 고른 칸의 지금 글자 크기·굵게·정렬을 보인다 (결정 2-64) ──
+  const xe = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, q=s=>document.querySelector(s);
+      await A.openExample('101'); await sleep(500); A.show('week'); await A.openXlEdit(); await sleep(600);
+      const ctx=await A.xlCtx(), i=A.xlCellInfo(ctx,'E26');
+      out.표밖=[i.canText, i.canTag, await A.xlSetText('E26','보호자 응대'), String((await A.xlCtx()).cells.E26)];
+      { const tpl=await A.loadTemplate(), xml=await A.fillWeekXml({...tpl,sheetXml:A.fvDraft.xml},A.formDef(),A.weekData(A.wkSunday),true);
+        out.채움=String(A.sheetCells({...tpl,sheetXml:xml}).E26); }
+      A.xlSelect(5,27); await sleep(400);
+      const sz0=q('#xlSz').value; await A.xlFormat({sz:16,align:'right'}); await sleep(500);
+      out.도구줄=[/^\\d+$/.test(sz0), q('#xlSz').value, q('#xlSz').selectedOptions[0].textContent, [...document.querySelectorAll('#xlAl button.on')].map(b=>b.dataset.a).join()];
+      out.크기=A.styleApply('<styleSheet><fonts count="1"><font><sz val="11"/><name val="맑은 고딕"/></font></fonts><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>',0,{sz:20}).styles.includes('<sz val="20"/>');
+      // 요일 열을 넣으면 새 열의 일요일 칸이 골라지고 옆 칸에 앱 요소 목록이 나온다
+      A.xlSelect(5,6); await sleep(200); await A.xlColAct('right'); await sleep(500);
+      out.새열=[q('#xlRef').textContent, !!q('#xlTagSel')];
+      await A.fvDiscard(); await sleep(300); A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 90000);
+  eq('표 아래 일요일 열 칸(CPR 업무분담) — 앱 요소는 못 넣어도 글자는 고친다', xe.표밖, [true, false, true, '보호자 응대']);
+  eq('고친 글자는 이번 주로 채운 시트에 그대로 남는다', xe.채움, '보호자 응대');
+  eq('도구 줄 — 고른 칸의 글자 크기가 보이고, 크기·정렬을 바꾸면 따라 바뀐다', xe.도구줄, [true, '16', '16pt', 'right']);
+  eq('글자 크기를 pt 로 바로 정한다', xe.크기, true);
+  eq('요일 열을 넣으면 새 열의 일요일 칸을 고르고 앱 요소 목록을 연다', xe.새열, ['F6', true]);
+
+  // ── 당직 요소 — 엑셀 양식·한글 양식 어느 칸에든 {{당직:파트}}, 당직표는 표 하나에 파트마다 한 줄 (결정 2-65) ──
+  const dq = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, q=s=>document.querySelector(s);
+      await A.openExample('101'); await sleep(500); delete A.store.dayForm; A.DAYTPL=null;
+      const sun=A.wkSunday, iso=A.isoOfD(new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+2));
+      const D=A.dutyStore(); D.lines['NS 당직']={}; D.roster['NS 당직']={[iso]:'단군'}; D.book['NS 당직']=[{name:'단군',phone:'010-0000-2333',ext:''}];
+      const day=A.weekData(sun)[2];
+      out.값=[A.phValue('당직','NS 당직',null,day,{}), A.phValue('당직','없는 파트',null,day,{}), A.phValue('당직','NS 당직',null,A.weekData(sun)[3],{})];
+      // 이 날만 고친 값이 당직표보다 먼저
+      A.store.daily=A.store.daily||{}; const keep=A.store.daily[iso]; A.store.daily[iso]={...(keep||{}),duty:{...((keep||{}).duty||{}),'NS 당직':'직접 적음'}};
+      out.고친값=A.dutyDayText('NS 당직',iso); if(keep) A.store.daily[iso]=keep; else delete A.store.daily[iso];
+      // 엑셀 양식 — 요일 칸(일요일 칸)에 적으면 이레에 그 날 당직
+      { const tpl=await A.loadTemplate(), F=A.formDef(); let xml=A.fvDraftStart(tpl,F); xml=A.setCellStr(xml,'D10','{{당직:NS 당직}}');
+        const o=A.sheetCells({...tpl,sheetXml:await A.fillWeekXml({...tpl,sheetXml:xml},F,A.weekData(sun),true)}); out.엑셀=[String(o.H10||''), String(o.F10||'')]; }
+      // 목록 — 엑셀 편집의 앱 요소에 당직 묶음(양식의 당직 칸 + 더한 파트)
+      await A.dutyLines(); const g=A.fvTagGroups(A.formDef(),{},{},'',null).find(x=>x.name==='당직');
+      out.목록=g?g.options.map(o=>o.value):[];
+      // 한글 양식 — 양식 편집에서 칸에 넣고 저장하면 그 날 어싸인표에 값으로
+      await A.openHwEd(); const E=A.hwEd, tb=[...E.sec.getElementsByTagNameNS('*','tbl')], m=A.hwTable(tb[tb.length-1]), last=m.cells[m.cells.length-1];
+      E.sel={t:tb.length-1,a:{r:last.r,c:0},b:{r:last.r,c:0}}; A.hwEdTag('{{당직:NS 당직}}'); A.hwEdTag('{{이름:D.A}}');
+      out.편집=[A.hwEd.dirty, A.hwEd.undo.length]; await A.hwEdSave(); await sleep(400);
+      const res=await A.buildDayDoc(iso), all=[...res.doc.getElementsByTagNameNS('*','p')].map(A.hwText).join('|');
+      out.하루=[all.includes('010-0000-2333'), all.includes(A.dayInfo(iso).D.labels.A), all.includes('{{')];
+      // 당직표 — 표 하나, 파트마다 한 줄
+      A.openDutyAdmin('NS 당직',iso); await A.renderDuty(); await sleep(300);
+      const td=q('#dutyCal td[data-iso="'+iso+'"][data-k="NS 당직"]');
+      out.당직표=[document.querySelectorAll('#dutyCal').length, [...new Set([...document.querySelectorAll('#dutyCal td[data-k]')].map(t=>t.dataset.k))].length>=4,
+        td&&td.querySelector('input').value, td&&td.querySelector('.dcN').textContent, !!q('.dtyTabs .segbtn.add')];
+      delete A.store.dayForm; A.DAYTPL=null; A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 90000);
+  eq('{{당직:파트}} — 그 날 당직표·번호표 값, 없는 파트·당직 없는 날은 빈 글자', dq.값, ['단군\n010-0000-2333', '', '']);
+  eq('이 날만 고친 당직이 당직표보다 먼저', dq.고친값, '직접 적음');
+  eq('엑셀 양식의 요일 칸에 적은 당직은 날마다 그 날 당직으로', dq.엑셀, ['단군\n010-0000-2333', '']);
+  ok('앱 요소 목록에 당직 묶음 — 양식의 당직 칸과 더한 파트', dq.목록.includes('{{당직:NS 당직}}') && dq.목록.includes('{{당직:OS 당직}}'), JSON.stringify(dq.목록));
+  eq('양식 편집에서 앱 요소를 넣으면 고친 것으로 남는다', dq.편집, [true, 2]);
+  eq('하루 어싸인표 — 적어 둔 요소가 그 날 값으로 바뀌고 표시는 남지 않는다', dq.하루, [true, true, false]);
+  eq('당직표는 표 하나 — 파트마다 한 줄, 칸에 그 날 당직과 번호, 파트 추가 단추', dq.당직표, [1, true, '단군', '010-0000-2333', true]);
+
+  // ── 배정표 양식 마법사 (결정 2-66) — 저장 전에는 store 를 건드리지 않고, 색 톤·자리·당직 줄·표 아래 글자를 초안에 모아 한 번에 저장 ──
+  const wz = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
+    return (async()=>{ const out={}, q=s=>document.querySelector(s);
+      await A.openExample('101'); await sleep(500); A.show('admin'); A.pickAdmin('form'); await sleep(200);
+      const forms0=JSON.stringify(A.store.forms||{});
+      await A.openFormWiz(); await sleep(300);
+      out.열림=[!!A.fwz, document.querySelectorAll('#fwz .fwzPick').length, document.querySelectorAll('#fwz .fwzTone').length, Object.values(A.fwz.thumbs).filter(Boolean).length];
+      // 다른 서식에서 출발 — 마법사 안에서만 그 서식이고 store 는 그대로
+      await A.fwzStart('102'); await sleep(300); out.다른서식=[A.formId(), A.store.formId, A.formDef().kind];
+      await A.fwzStart('cur'); await sleep(300);
+      // 색 톤 — 칸 색만 바뀌고(흰 칸은 그대로) 진한 칸의 글자는 흰색
+      await A.fwzTone('pink'); await sleep(300);
+      { const st=A.fvDraft.styles, fills=A.stList(st,'fills').join(''), tpl=await A.loadTemplate(), e=tpl.ents.find(x=>x.name==='xl/styles.xml'), st0=new TextDecoder().decode(e.meth===8?await A.inflateRaw(e.raw):e.raw);
+        out.톤=[A.fvDirty(), !/7030A0/i.test(fills), /7030A0/i.test(A.stList(st0,'fills').join('')), A.stList(st,'cellXfs').length===A.stList(st0,'cellXfs').length, /FFFFFFFF/.test(A.stList(st,'fonts').slice(A.stList(st0,'fonts').length).join(''))]; }
+      // 자리 줄·당직 줄
+      A.fwzGo(2); await sleep(300); await A.fwzSeat('D',1); await sleep(400);
+      const D=A.dutyStore(), sun=A.wkSunday, iso=A.isoOfD(new Date(sun.getFullYear(),sun.getMonth(),sun.getDate()+2)); D.lines['NS 당직']={}; D.roster['NS 당직']={[iso]:'단군'};
+      await A.fwzDuty('NS 당직',true); await sleep(400);
+      out.줄=[q('#fwz .fwzStp b').textContent, [...document.querySelectorAll('#fwz .fwzChip.on')].map(b=>b.dataset.k).filter(Boolean).join()];
+      // 표 아래 — 물품 체크 칸과 화재 시 역할
+      A.fwzGo(3); await sleep(400); const ctx=await A.xlCtx(), sp=A.fwzSupply(ctx), fire=A.fwzFire(ctx);
+      out.찾기=[sp&&sp.rows.map(r=>r.label).join(), fire.map(f=>f.head+':'+f.items.length).join()];
+      const ref=A.colName(sp.cols.D)+sp.rows[1].r; await A.fwzText(ref,'비품약'); await A.fwzFireSet(fire[1].ref,0,'경보반'); await sleep(300);
+      out.고침=[String((await A.xlCtx()).cells[ref]), /A\\s*:\\s*경보반/.test(String((await A.xlCtx()).cells[fire[1].ref]))];
+      out.저장전=[A.store.formId, JSON.stringify(A.store.forms||{})===forms0];
+      A.fwzGo(4); await sleep(300); out.확인=[...document.querySelectorAll('#fwz .fwzSum li')].map(l=>l.textContent.replace(/\\s+/g,' ')).join(' | ');
+      await A.fwzSave(); await sleep(600);
+      { const tpl=await A.loadTemplate(), o=A.sheetCells({...tpl,sheetXml:await A.fillWeekXml(tpl,A.formDef(),A.weekData(sun),true)}), c2=await A.xlCtx();
+        out.저장=[!A.fwz, !A.wizOv, !!A.formOv(), A.slotsOf('D').filter(l=>A.LBL_ORDER.includes(l)).length, String(o[ref]), String(o['H'+c2.span[1]]||'')]; }
+      A.undoAny(); await sleep(400); out.되돌리기=[!!A.formOv(), A.slotsOf('D').filter(l=>A.LBL_ORDER.includes(l)).length];
+      // 다른 서식에서 출발해 그냥 닫으면 아무것도 바뀌지 않는다
+      await A.openFormWiz(); await A.fwzStart('82'); await sleep(300); A.fwzClose(); await sleep(300);
+      out.닫기=[A.formId(), A.store.formId, !A.fwz, JSON.stringify(A.store.forms||{})===forms0];
+      A.show('week'); A.leaveDemo(); await sleep(300);
+      return out;
+    })()`, 120000);
+  eq('마법사가 열린다 — 시작점 그림 다섯(파일 올리기 포함)·색 톤 열 가지·서식 그림 넷', wz.열림, [true, 5, 10, 4]);
+  eq('다른 서식에서 출발해도 저장 전에는 store 의 서식이 그대로', wz.다른서식, ['102', '101', '102']);
+  eq('색 톤 — 고친 것으로 치고, 칸 색이 바뀌며, 서식 번호 수는 그대로, 진한 칸 글자는 흰색', wz.톤, [true, true, true, true, true]);
+  eq('자리 줄과 당직 줄', wz.줄, ['6', 'NS 당직']);
+  eq('표 아래 묶음을 찾는다 — 물품 체크 자리 줄, 화재 시 역할 칸', wz.찾기, ['A(CN),B,C,D,E', 'D/E:4,N:3']);
+  eq('물품 체크 칸과 화재 시 역할을 고친다', wz.고침, ['비품약', true]);
+  eq('저장 전에는 store 가 그대로', wz.저장전, ['101', true]);
+  ok('확인 단계에 바뀌는 것이 나온다', /연한 핑크/.test(wz.확인) && /5자리 → 6자리/.test(wz.확인), wz.확인);
+  eq('저장 — 마법사가 닫히고 우리 병동 양식이 되며, 채운 시트에 고친 칸과 당직이 들어간다', wz.저장, [true, true, true, 6, '비품약', '단군']);
+  eq('저장한 뒤 되돌리면 처음 양식', wz.되돌리기, [false, 5]);
+  eq('다른 서식에서 출발해 닫으면 아무것도 바뀌지 않는다', wz.닫기, ['101', '101', true, true]);
+
   // ── 사용설명서 (결정 2-62) — 프로그램 안에서 열리고, 지금 화면을 설명하는 쪽부터 ──
   const mn = await ev(`const A=window.__app, sleep=ms=>new Promise(r=>setTimeout(r,ms));
     return (async()=>{ const out={}, on=()=>document.querySelector('#manWrap').classList.contains('on');
@@ -3803,6 +3914,31 @@ async function main() {
   // ── 버전이 머리줄과 탭 제목에 보인다 — 파일 이름은 늘 assign.html 이다 ──
   { const v = await ev(`const c=document.querySelector('#verChip'), r=c.getBoundingClientRect(); return [c.textContent, document.title, r.width>0&&r.height>0];`);
     ok('머리줄에 버전이 보인다', /^v\d{6}[a-z]$/.test(v[0]) && v[2], JSON.stringify(v)); eq('탭 제목에도 같은 버전', v[1], '어싸인 배정표 ' + v[0]); }
+
+  // ── 근무표 표는 본앱 서식 — 주기 줄·주가 바뀌는 곳 굵은 선·'법'이 든 날 공휴일 색·팀 색 (결정 2-63) ──
+  { const v = await ev(`
+      store=emptyStore(); afterLoad(); store.order=['가','나','다']; store.caps={}; store.team={가:'A',나:'A',다:'B'};
+      store.cells={가:{'2026-03-01':'D','2026-03-02':'법','2026-03-08':'E'},나:{'2026-03-01':'N'},다:{'2026-03-01':'OF'}};
+      show('edit'); edY=2026; edM=3; renderEditGrid();
+      const th=[...document.querySelectorAll('#wrap tr.dayRow th[data-c]')], nm=[...document.querySelectorAll('#wrap tbody th.nm')];
+      const first=document.querySelector('#wrap td.cell[data-r="0"][data-c="0"]');
+      const out={cy:[...document.querySelectorAll('#wrap tr.cyRow th.cy')].map(e=>e.textContent+':'+e.colSpan).join(' '),
+        hol:th[1].className+'/'+th[1].lastElementChild.textContent, sun:th[7].className.trim(), mon:th[8].className.trim(),
+        team:nm.map(e=>e.classList.contains('hasTeam')+':'+e.style.getPropertyValue('--team-bg')).join(' '),
+        top:[...document.querySelectorAll('#wrap tbody tr')].map(r=>r.classList.contains('teamTop')).join(','),
+        dBg:first.style.background+' '+getComputedStyle(document.documentElement).getPropertyValue('--sh-D-bg').trim().length, cyNums:[cyNum('2026-03-01'),cyNum('2026-03-08'),cyNum('2026-03-29'),cyNum('2026-02-28')].join(',')};
+      (store.cells['가'])['2026-03-02']='D'; paintEdit(); out.holOff=th[1].className.trim()+'/'+th[1].lastElementChild.textContent;
+      store.order=['가','다','새']; applyNurseName(0,'가2'); out.renamed=JSON.stringify(store.team);
+      return out;`);
+    eq('주기 줄 — 2026-03-01 이 1주기 첫날 (본앱과 같은 기준일)', v.cy, '1주기:7 2주기:7 3주기:7 4주기:7 1주기:3');
+    eq('주기 번호', v.cyNums, '1,2,1,4');
+    eq("'법'이 든 날은 공휴일 색과 '법' 글자", v.hol.replace(/\s+/g, ' ').trim(), 'hol/법');
+    eq("'법'을 지우면 요일로 돌아온다", v.holOff, '/월');
+    ok('주가 바뀌는 일요일에 굵은 선', v.sun === 'sun cyS' && v.mon === '', v.sun + ' | ' + v.mon);
+    eq('이름 칸 팀 색 — 명부에 처음 나오는 팀부터 본앱과 같은 색', v.team, 'true:#DDEBF7 true:#DDEBF7 true:#FFF2CC');
+    eq('팀이 바뀌는 줄 위에 굵은 선', v.top, 'false,false,true');
+    eq('근무 색은 본앱과 같은 이름의 토큰 (D)', v.dBg, 'var(--sh-D-bg) 7');
+    eq('이름을 바꾸면 팀도 옮겨 간다', v.renamed, '{"나":"A","다":"B","가2":"A"}'); }
 
   // ── 페이지 오류 0 ───────────────────────────────────────────────────────
   const errs = await ev('return (window.__pageErrors||[]).length');

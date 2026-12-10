@@ -43,9 +43,11 @@ window.ScheduleFeaturesModule = function() {
     copyScheduleTsv(){
       if(!this.schedule||!Object.keys(this.schedule).length){ this.toast('근무표가 없습니다','error'); return }
       const days=this.scheduleDays.filter(d=>!this.isOverflow(d));
-      const lines=[['이름',...days.map(d=>`${d.getMonth()+1}/${d.getDate()}`)].join('\t')];
+      // 팀이 있으면 이름 앞에 '팀' 열 — 배정표가 이름 칸 팀 색에 쓴다 (이름 앞 열은 옛 배정표가 버리므로 그대로 읽힌다)
+      const tm=this.nurses.some(n=>n.group), pre=n=>tm?[n?n.group||'':'팀']:[];
+      const lines=[[...pre(null),'이름',...days.map(d=>`${d.getMonth()+1}/${d.getDate()}`)].join('\t')];
       for(const n of this.nurses)
-        lines.push([n.name,...days.map(d=>this.schedule[n.id]?.[this.dayKey(d)]||'')].join('\t'));
+        lines.push([...pre(n),n.name,...days.map(d=>this.schedule[n.id]?.[this.dayKey(d)]||'')].join('\t'));
       navigator.clipboard.writeText(lines.join('\n'))
         .then(()=>this.toast('복사했습니다 — 어싸인 배정표에 붙여넣으세요','info'))
         .catch(()=>this.toast('복사 실패','error'));
