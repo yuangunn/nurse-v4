@@ -86,14 +86,13 @@ def test_신호등도_산술로_즉시_빨강():
 
 
 def test_신호등_주휴_넣으면_쉴코드_부족은_사라진다():
-    """주휴를 그 달 전체에 넣으면 이 산술은 더 이상 걸리지 않는다.
+    """주휴를 그 달 전체에 넣으면 주 단위 부족(주휴 미입력)은 더 이상 걸리지 않는다.
 
-    (6명·한 달 전체는 V 월 1회·연속근무 한도 등 다른 이유로 여전히 infeasible 일
-    수 있다 — 여기서 보는 것은 '쉴 코드 부족'이 원인 목록에서 빠지는가뿐이다.)"""
+    (6명·한 달 전체는 사람이 남아 V 월 1회 한도에 걸린다 — 그것은 한 달 합계가 따로 짚는다.)"""
     from server.conflict_analyzer import check_feasibility
     nurses = _mini_nurses(6)
     res = check_feasibility(_req(prev=_juhu_prev(nurses, YEAR, MONTH, 31)))
-    assert not res.get("rest_shortfall"), res
+    assert not [w for w in res.get("rest_shortfall") or [] if not w.get("month")], res
     assert "쉴 코드" not in (res.get("message") or ""), res
 
 
@@ -223,3 +222,41 @@ def test_V_월_한도가_2회_이상이면_한_주에_그만큼_쉴_수_있다()
     assert zero and (zero[0]["demand"], zero[0]["supply"]) == (21, 10), zero        # OF 6 + 생 4 — V 는 0
     req.unlimited_v = True
     assert LimitedScheduler(req, max_days=7).rest_supply_shortfall() == []
+
+
+# ── 한 달 합계 — 주마다는 맞는데 사람이 남아 연차 월 한도에 걸리는 달 ─────────────────────────
+def _month_req(max_v=1, **kw) -> GenerateRequest:
+    """6명·하루 3명·주휴는 다 넣음 — 주마다 9칸이 남는데(42칸 − 근무 21 − 주휴 6 − OF 6) 그 몫은 생휴·연차뿐이다."""
+    nurses = _mini_nurses(6)
+    prev = _juhu_prev(nurses, YEAR, MONTH, 35)
+    return GenerateRequest(year=YEAR, month=MONTH, nurses=nurses, requirements=_mini_requirements(1, 1, 1),
+                           rules=Rules(**{**ISO_RULES, "maxVPerMonth": max_v}), shifts=PROD_SHIFTS, prev_schedule=prev, **kw)
+
+
+def test_주마다는_맞아도_한_달_연차_한도에_걸리면_잡는다():
+    from server.scheduler import NurseScheduler
+    s = NurseScheduler(_month_req())
+    rows = s.rest_supply_shortfall()
+    assert len(rows) == 1 and rows[0].get("month"), rows          # 주 단위로는 한 주도 모자라지 않는다
+    w = rows[0]
+    assert w["shortfall"] == w["demand"] - w["supply"] > 0 and w["v_cap"] == 1 and w["v_need"] > 1, w
+    one = s.rest_supply_summary(rows)
+    assert f"{w['shortfall']}칸" in one and f"{w['v_need']}회 이상" in one, one
+    msg = s.rest_supply_message(rows)
+    assert "연차(V) 월 최대" in msg and "주휴 추천" not in msg, msg      # 주휴는 다 넣었다 — 주휴를 넣으라는 말이 아니다
+    # 알려 준 한도가 '적어도'다: 그 한도면 이 산술로는 모자라지 않고, 하나 적으면 여전히 모자란다
+    assert NurseScheduler(_month_req(w["v_need"])).rest_supply_shortfall() == []
+    assert NurseScheduler(_month_req(w["v_need"] - 1)).rest_supply_shortfall()
+    assert NurseScheduler(_month_req(unlimited_v=True)).rest_supply_shortfall() == []
+
+
+def test_한_달_연차_부족은_신호등과_실패_진단에_한_줄로_나온다():
+    from server.conflict_analyzer import check_feasibility
+    from server.scheduler import NurseScheduler
+    r = check_feasibility(_month_req())
+    assert r["status"] == "infeasible" and "연차(V) 월 최대" in r["summary"] and r["rest_shortfall"][0]["month"], r
+    assert "주휴 미입력" not in r["conflicts"][0]
+    s = NurseScheduler(_month_req())
+    s._diagnose_phases = lambda: "근무표 생성 실패 - 원인 진단 결과:\n  [원인] V(연차) 월 최대 1회 한도를 건 단계에서 처음 막혔습니다"
+    msg = s._diagnose_infeasibility()
+    assert "칸 모자랍니다" in msg and "회 이상" in msg, msg

@@ -1046,7 +1046,7 @@
         <div class="rfail-body" x-text="rdFail?.body"></div>
         <div class="rfail-fixes">
           <template x-for="(f,i) in (rdFail?.fixes||[])" :key="'ff'+i">
-            <button class="rfail-fix" @click="rdApplyFix(f)" :title="f.kind==='cell'?'사전입력 화면의 이 칸으로 바로 갑니다.':'그날 필요 인원을 1명 줄입니다. 되돌리기로 취소할 수 있어요.'"><span x-show="f.code" class="code" :data-shift="f.code" x-text="f.code"></span><span x-text="f.label"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 m12 5 7 7-7 7"/></svg></button>
+            <button class="rfail-fix" @click="rdApplyFix(f)" :title="f.kind==='cell'?'사전입력 화면의 이 칸으로 바로 갑니다.':f.kind==='vcap'?'규칙의 연차(V) 월 최대 횟수를 올립니다. 설정 > 규칙에서 다시 바꿀 수 있어요.':'그날 필요 인원을 1명 줄입니다. 되돌리기로 취소할 수 있어요.'"><span x-show="f.code" class="code" :data-shift="f.code" x-text="f.code"></span><span x-text="f.label"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14 m12 5 7 7-7 7"/></svg></button>
           </template>
         </div>
         <div class="rfail-detail" x-show="!allowPreRelax"><button @click="rdOpenDrawer('log');diagnoseConflicts()" class="rbtn rbtn-quiet" title="충돌을 하나하나 짚어 정확한 원인을 찾아 큰 창으로 보여 줍니다. 계산 기록은 아래 서랍에 남습니다.">왜 안 되는지 자세히 보기</button></div>
