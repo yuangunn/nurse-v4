@@ -62,7 +62,7 @@ for (const src of await page.evaluate(() => [...new Set([...document.querySelect
   const png = 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, src)).toString('base64');
   await page.evaluate(async ([src, png]) => {
     const im = new Image(); im.src = png; await im.decode();
-    const w = Math.min(im.naturalWidth, 1400), h = Math.round(im.naturalHeight * w / im.naturalWidth);
+    const w = Math.min(im.naturalWidth, 2000), h = Math.round(im.naturalHeight * w / im.naturalWidth);
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
     const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(im, 0, 0, w, h);
     const url = cv.toDataURL('image/webp', 0.82);
