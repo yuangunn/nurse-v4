@@ -3896,6 +3896,15 @@ async function main() {
       const at=async fn=>{ A.closeManual(); fn(); await sleep(350); A.openManual(); await sleep(250); return cur(); };
       out.화면=[await at(()=>{ A.show('admin'); A.pickAdmin('schemes'); }), await at(()=>{ A.show('admin'); A.pickAdmin('data'); }), await at(()=>A.show('paste')), await at(()=>A.openXlEdit())];
       A.manStep(1); await sleep(200); out.다음=cur();
+      // 그림 크게 보기 · 화면에서 보여 주기 (결정 2-67)
+      out.투어표=Object.entries(A.MAN_TOUR).filter(([t,id])=>!titles.includes(t)||!A.TOURS[id]).map(x=>x[0]);
+      const tb=document.querySelector('#manTourBtn'); A.manGo(titles.indexOf('표지')); const 없음=tb.style.display==='none';
+      d.querySelector('figure img').click(); await sleep(100); const z=document.querySelector('#manZoom');
+      const 열림=z.classList.contains('on')&&/^data:image/.test(z.querySelector('img').src); A.mzBy(2,300,200); const 배=[A.mz.s, A.mz.x!==0]; A.mzBy(0);
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await sleep(50);
+      out.크게=[열림, 배, A.mz, z.classList.contains('on'), on()];
+      A.manGo(titles.indexOf('배정표 보기')); out.보여주기=[없음, tb.style.display!=='none'&&!tb.disabled, tb.dataset.tour];
+      tb.click(); await sleep(400); out.보여주기.push(on(), !!A.tour, getComputedStyle(document.querySelector('#tourHole'),'::after').animationName); A.endTour(); A.openManual('하루 어싸인표'); await sleep(250);
       // 도움말 창의 단추 — 도움말은 닫히고 설명서가 열린다. Esc 로 닫는다
       A.closeManual(); A.show('week'); A.openHelp(); await sleep(200); document.querySelector('#helpPanel .hHead button[onclick="openManual()"]').click(); await sleep(300);
       out.도움말=[on(), document.querySelector('#helpWrap').classList.contains('on'), cur()];
@@ -3909,6 +3918,9 @@ async function main() {
   eq('화면에 맞춘 쪽 이름이 모두 설명서에 있다', mn.없는쪽, []);
   eq('관리의 방 구성·데이터 보관, 근무표 넣기, 엑셀 편집에서 열면 그 쪽', mn.화면, ['방 나누기 정하기', '백업 받아 두기', '근무표 넣기 (1)', '양식을 엑셀처럼 고치기']);
   eq('다음 쪽', mn.다음, '하루 어싸인표');
+  eq('쪽 → 투어 표의 쪽 이름과 투어가 모두 있다', mn.투어표, []);
+  eq('설명서 그림을 누르면 크게 뜨고, 두 배로 키우면 누른 자리 쪽으로 옮겨지고, Esc 는 그림만 닫는다', mn.크게, [true, [2, true], null, false, true]);
+  eq('[화면에서 보여 주기] — 투어 없는 쪽엔 없고, 누르면 설명서가 닫히고 그 쪽의 투어가 빛나는 테두리로 시작한다', mn.보여주기, [true, true, 'look', false, true, 'tourPulse']);
   eq('도움말 창의 [사용설명서 보기] — 도움말은 닫히고 설명서가 열린다, Esc 로 닫는다', [mn.도움말, mn.닫힘], [[true, false, '배정표 보기'], false]);
 
   // ── 버전이 머리줄과 탭 제목에 보인다 — 파일 이름은 늘 assign.html 이다 ──
