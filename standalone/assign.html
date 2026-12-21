@@ -427,7 +427,9 @@
   #wrap th.nm{position:sticky;left:0;z-index:4;background:var(--card);min-width:92px;text-align:left;padding:0 12px;
     font-size:12px;font-weight:600;color:var(--ink-2);border-right:1px solid var(--grid-strong)}
   #wrap tbody th.nm{z-index:2;font-size:13px;color:var(--ink);border-bottom:1px solid var(--grid-soft);cursor:pointer}
-  #wrap tfoot td,#wrap tfoot th{position:sticky;bottom:0;z-index:3;background:var(--card);height:26px;font-size:13px;
+  /* 인원 줄은 tfoot 째 아래에 붙인다 — 칸마다 bottom:0 이면 줄이 한 자리에 겹쳐 마지막 줄(N)만 보인다 */
+  #wrap tfoot{position:sticky;bottom:0;z-index:3}
+  #wrap tfoot td,#wrap tfoot th{background:var(--card);height:26px;font-size:13px;
     font-variant-numeric:tabular-nums;font-weight:600}
   #wrap tfoot tr:first-child>*{border-top:2px solid var(--grid-strong)}
   #wrap tfoot th.nm{z-index:4}
