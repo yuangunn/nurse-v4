@@ -56,6 +56,7 @@
     --shadow-card:0 1px 2px rgba(15,17,21,.04),0 0 0 1px rgba(15,17,21,.04);
     --shadow-pop:0 10px 30px rgba(15,17,21,.10),0 0 0 1px rgba(15,17,21,.04)}
   :root[data-theme=dark]{color-scheme:dark;
+    --btn-ring:transparent;--btn-bg:var(--paper-2);--btn-hover:var(--rule-2);   /* 어두운 화면의 기본 단추는 테두리 선 없이 바탕으로 가른다 */
     --paper:#0A0C10;--paper-2:#1F2430;--paper-3:#1B1F28;--card:#14181F;--card-warm:#1B1F28;
     --ink:#F1F4F8;--ink-2:#B4BCC9;--ink-3:#8A93A1;--ink-4:#4E5663;
     --rule:#242A35;--rule-2:#303744;--rule-soft:#1F2430;--rule-faint:#1B212B;
@@ -84,9 +85,9 @@
   :root[data-theme=dark] .sw i:after{background:#B4BCC9}
   :root{font-family:'Pretendard Variable',Pretendard,-apple-system,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
   body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-size:15px}
-  button{font:inherit;font-weight:700;padding:8px 16px;border:none;background:var(--card);border-radius:12px;cursor:pointer;
-    box-shadow:0 0 0 1px var(--rule-2);transition:background-color var(--dur-fast),transform var(--dur-press) var(--ease-out)}
-  button:hover{background:var(--rule-soft)}
+  button{font:inherit;font-weight:700;padding:8px 16px;border:none;background:var(--btn-bg,var(--card));border-radius:12px;cursor:pointer;
+    box-shadow:0 0 0 1px var(--btn-ring,var(--rule-2));transition:background-color var(--dur-fast),transform var(--dur-press) var(--ease-out)}
+  button:hover{background:var(--btn-hover,var(--rule-soft))}
   button:active{transform:scale(.97);transition-duration:0s}   /* 누를 때는 바로, 뗄 때만 돌아오는 시간 */
   button.pri{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:800}
   button.pri:hover{background:var(--accent-hover)}
@@ -545,7 +546,19 @@
     min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis}
   .wchip{cursor:pointer}
   /* 버전 — 파일 이름은 늘 assign.html 이라 머리줄과 탭 제목에서 보이게 한다 */
-  .vchip{flex:none;font-size:12.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-4px}
+  .vchip{flex:none;font-size:12.5px;font-weight:700;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:-4px;cursor:pointer}
+  .vchip:hover{color:var(--ink);text-decoration:underline}
+  .vchip:active{opacity:.6}
+  .vchip{position:relative}
+  .vchip.new::after{content:'';position:absolute;top:-2px;right:-7px;width:8px;height:8px;border-radius:50%;background:#E5343D;box-shadow:0 0 0 2px var(--paper)}
+  #newsTip{display:none;position:fixed;z-index:150;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:10px;background:var(--ink);color:var(--paper);
+    font-size:13px;font-weight:700;box-shadow:0 6px 20px rgba(15,17,21,.22)}
+  #newsTip.on{display:flex}
+  #newsTip::before{content:'';position:absolute;left:18px;top:-5px;width:10px;height:10px;background:inherit;transform:rotate(45deg)}
+  #newsTip button{background:none;border:0;box-shadow:none;height:auto;min-height:0;color:inherit;font:inherit;padding:5px 8px;border-radius:7px;cursor:pointer}
+  #newsTip button:first-of-type{text-decoration:underline;text-underline-offset:3px}
+  #newsTip button:hover{background:rgba(127,127,127,.28)}
+  @media print{#newsTip{display:none !important}}
   .wchip b{font-weight:800}
   .wchip .sep{color:var(--ink-2);font-weight:800;margin:0 6px}
   .wchip .warnx{background:var(--warn-bg);color:var(--warn);padding:1px 8px;border-radius:9999px}
@@ -724,6 +737,11 @@
   #helpDoc kbd{padding:2px 7px;border-radius:6px;background:var(--rule-soft);font-size:12px;font-weight:800;
     font-family:ui-monospace,Menlo,monospace}
   #helpDoc .sec{margin-top:26px}
+  #helpDoc .newsH{font-size:15px;font-weight:800;margin:22px 0 6px;padding-top:14px;border-top:1px solid var(--rule)}
+  #helpDoc .newsH:first-of-type{border-top:0;padding-top:0;margin-top:4px}
+  #helpDoc .newsNow{margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--accent);color:var(--on-accent);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+  #helpDoc .newsL{margin:0 0 4px;padding-left:20px}
+  #helpDoc .newsL li{font-size:14px;line-height:1.65;padding:2px 0}
   #helpDoc .showBtn{display:inline-flex;align-items:center;gap:8px;margin:2px 0 16px;vertical-align:top;padding:10px 16px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px}
   #helpDoc .showBtn[disabled]{background:var(--rule-soft);color:var(--ink-3);cursor:default}
   #helpDoc .showNote{font-size:12px;color:var(--ink-3);margin:-10px 0 14px}
@@ -1189,7 +1207,7 @@
 <div class="app">
 <div class="topbar">
   <div class="tbL">
-    <h1>어싸인 배정표</h1><span id="verChip" class="vchip" title="이 프로그램의 버전 — 받은 파일이 새 것인지 여기서 확인합니다"></span><span id="wardChip" class="wchip" style="display:none" title="이 데이터 파일의 병동 — 관리 > 병실 목록에서 고릅니다"></span>
+    <h1>어싸인 배정표</h1><span id="verChip" class="vchip" role="button" tabindex="0" onclick="openHelp('news')" onkeydown="if(event.key==='Enter')openHelp('news')" title="이 프로그램의 버전 — 누르면 버전마다 바뀐 점이 열립니다"></span><span id="wardChip" class="wchip" style="display:none" title="이 데이터 파일의 병동 — 관리 > 병실 목록에서 고릅니다"></span>
   </div>
   <nav class="tbTabs" aria-label="화면">
     <button id="tabWeek" class="tab" onclick="show('week')" title="주간 배정표 — 이번 주 누가 어느 방을 보는지">배정표</button>
@@ -1536,6 +1554,7 @@
 <div id="drop">파일을 놓으세요 (.xlsx 근무표 / .js·.json 데이터·백업)</div>
 <div id="tourShield" onclick="tourNext()"></div><div id="tourHole"></div><div id="tourBox"></div>
 <div id="toast"></div>
+<div id="newsTip" role="status"><span>새 버전입니다</span><button onclick="openHelp('news')">바뀐 점 보기</button><button aria-label="닫기" title="닫기" onclick="newsTipOff()">✕</button></div>
 <div id="pick"></div>
 <div id="rpick"></div>
 <div id="modal"><div id="modalBox"></div></div>
@@ -2373,7 +2392,7 @@ function formModal(o){
 
 /* 만든이·버전 — 여기만 고치면 도움말·관리·시작 화면에 함께 반영된다.
  * ver/date 는 빌드할 때 자동으로 채워진다(scripts/build-assign-standalone.mjs). */
-/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261222a'};/*BUILD_INFO_END*/
+/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261222e'};/*BUILD_INFO_END*/
 // 버전을 머리줄과 탭 제목에 — 파일 이름이 늘 같아 열어 둔 것이 어느 버전인지 여기서 본다
 document.title='어싸인 배정표 '+BUILD.ver; document.getElementById('verChip').textContent=BUILD.ver;
 const ABOUT={
@@ -3370,7 +3389,7 @@ async function openDataFile(){
 }
 // 환영 단계가 떠 있는데 파일이 열리면(끌어다 놓기·여럿 중 고르기 등) 환영은 할 일이 끝났다 — 닫는다.
 // [처음 시작]으로 만든 때는 wizNewFile 이 곧바로 병동 단계로 다시 연다.
-function afterLoad(){ if(wizOn()&&WIZ[wizAt].id==='hello'){ wizAt=-1; $('#wiz').classList.remove('on'); $('#wizBody').innerHTML=''; } recompute(); show('week'); }
+function afterLoad(){ newsBadge(); if(wizOn()&&WIZ[wizAt].id==='hello'){ wizAt=-1; $('#wiz').classList.remove('on'); $('#wizBody').innerHTML=''; } recompute(); show('week'); }
 
 /* ════════════════════════════════════════════════════════════════
  * 예시로 둘러보기 (2026-10-09: 병동별 예시 파일에 근무표도 임의로 채워 한번 써 볼 수 있게 —
@@ -6509,7 +6528,7 @@ const ADMIN_PANELS={
     }},
   about:{title:'이 프로그램',
     desc:'병동 어싸인(병실 배정)을 자동으로 짜고 병실 배정표 양식 그대로 엑셀로 내보내는 프로그램입니다.',
-    aux:`<button onclick="openHelp('open')">도움말 열기</button>`,
+    aux:`<button onclick="openHelp('news')">버전마다 바뀐 점</button> <button onclick="openHelp('open')">도움말 열기</button>`,
     body(){
       const row=(k,v)=>`<tr><td style="width:120px;padding:9px 0;color:var(--ink-3);font-size:13px">${k}</td>`+
         `<td style="padding:9px 0;font-size:14px;font-weight:700">${v}</td></tr>`;
@@ -13008,7 +13027,102 @@ function dutyApply(){
  *   · 지금 보고 있는 화면에 맞는 항목이 먼저 열린다.
  *   · 그림 대신 실제 화면 투어(TOURS) — [▶ 화면에서 보여 주기].
  * ════════════════════════════════════════════════════════════════ */
+/* ── 새 소식 — 판(날짜)마다 바뀐 점. 새 판을 낼 때 맨 위에 한 묶음을 더한다. 날짜가 지금 버전(vYYMMDD…)과 같으면 '지금 쓰는 버전' 표시. */
+const NEWS=[
+['2026-12-22',[
+ '맨 위의 버전 번호를 누르면 이 목록(버전마다 바뀐 점)이 열립니다. 새 판을 받으면 버전 번호에 빨간 점이 붙습니다.',
+ '근무표 탭 — 표를 아래로 내려도 맨 아래 D·E·N 인원 줄이 모두 보입니다. 전에는 N 줄만 보였습니다.',
+ '단추와 칸이 누르는 순간 바로 반응합니다.',
+ '흐리던 근무 글자색(V·공)과 주기 머리 글자색을 더 또렷하게 했습니다.',
+ 'Windows 에서 애니메이션 효과를 꺼 두었으면 이 프로그램의 화면 움직임도 꺼집니다.',
+ '어두운 화면에서 단추의 테두리 선을 없앴습니다.']],
+['2026-12-11',[
+ '<b>양식 마법사</b> — 관리 &gt; 배정표 양식의 [양식 마법사]. 시작 양식과 색, 근무마다 자리 수, 중간번·당직 줄, 표 아래 묶음(물품 체크·화재 시 역할)을 차례로 골라 양식을 다시 짭니다.',
+ '<b>당직 칸</b> — 당직 이름과 번호를 배정표 양식과 하루 어싸인표의 어느 칸에든 넣을 수 있습니다.',
+ '당직표가 표 하나로 바뀌었습니다. 날짜 줄 아래에 파트마다 한 줄이고, 파트를 더하거나 지울 수 있습니다.',
+ '엑셀 편집 — 도구 줄에 고른 칸의 지금 서식이 보이고, [앱 요소 넣기]로 이름·방·날짜·당직 칸을 넣습니다.',
+ '근무표 탭의 표가 근무표 프로그램과 같은 모양으로 바뀌었습니다 — 주 구분선, 주말·공휴일 바탕색, 팀 색, 맨 아래 인원 줄.',
+ '사용설명서 — 그림을 누르면 크게 보이고, [▶ 화면에서 보여 주기]를 누르면 실제 화면에서 하나씩 짚어 줍니다.']],
+['2026-12-07',[
+ '버전 번호를 맨 위와 브라우저 탭 제목에 보입니다. 받은 파일이 새 것인지 여기서 확인합니다.']],
+['2026-12-01',[
+ '<b>엑셀 편집</b> — 배정표 화면의 [엑셀 편집]에서 병동 양식을 엑셀처럼 고칩니다. 칸에 바로 글자를 적고, 행·열을 넣고 빼고, 칸을 합치고, 되돌릴 수 있습니다.',
+ '꾸미기 — 굵게, 글자 크기, 글자 색, 칸 색, 가로 맞춤, 테두리.',
+ '<b>바로 인쇄</b> — [인쇄]를 누르면 양식 모양 그대로 A4 한 장에 맞춰 나옵니다. 엑셀로 내보내기는 그대로 있습니다.',
+ '한 근무의 자리를 10개까지 둘 수 있습니다. 7인부터는 관리 &gt; 방 구성에서 자리마다 방을 적어 주세요.',
+ '<b>사용설명서</b>가 프로그램 안에 들어갔습니다. 맨 위 [사용설명서]를 누르면 지금 보고 있는 화면을 설명하는 쪽부터 열립니다.']],
+['2026-11-18',[
+ '파일을 읽기만 한 상태로 켜지면 [저장 연결] 안내 창이 먼저 뜹니다. 고친 뒤에야 저장이 안 되는 것을 알게 되는 일을 막습니다.']],
+['2026-11-11',[
+ '하루 어싸인표의 기본 양식을 101병동 새 양식으로 바꿨습니다 — 자리 표 왼쪽 위에 날짜, 당직 표에 회색 머리줄.']],
+['2026-11-08',[
+ '배정표에서 자리나 방을 손으로 바꿀 때 사유를 묻지 않습니다.',
+ '방 구성을 비우거나 [방 없음]으로 고친 것이 그대로 남습니다.',
+ '확인 필요 목록이 접힌 채로 시작합니다.',
+ '파일 저장 창 안내를 고쳤습니다 — 경로는 창 맨 아래 파일 이름 칸에 붙여넣습니다.']],
+['2026-10-30',[
+ '방 구성 프리셋마다 <b>[차지 방 없음]</b>을 고를 수 있습니다. 주말·공휴일·나이트처럼 차지 방이 없는 날에 차지의 방이 바뀌지 않습니다.']],
+['2026-10-26',[
+ '간호사 관리에서 가능 근무를 고칠 때 화면이 맨 위로 올라가던 것을 고쳤습니다.',
+ '간호사 줄을 끌어 순서(시니어리티)를 바꿀 수 있습니다.',
+ '하루 어싸인표의 [표 모양 고치기] — 칸 크기, 합치기·나누기, 글씨 크기·서체.',
+ '붙여넣은 근무표에 모르는 표기가 있으면 그 칸은 빈칸으로 두고, 같은 이름이 두 줄이면 알립니다.']],
+['2026-10-11',[
+ '<b>간호사 그룹</b> — 그룹원 전체의 가능 근무와 주지 않을 방을 한 번에 정하고, 그룹원끼리 인계를 피하게 할 수 있습니다(예: 신규끼리).',
+ '<b>예시로 둘러보기</b> — 병동별 예시로 먼저 눌러 볼 수 있습니다. 예시에서 고친 것은 저장되지 않습니다.',
+ '처음 설정에 예시 단계가 생겼습니다.']],
+['2026-10-03',[
+ '[저장 연결]을 누른 뒤에도 "저장 연결 안 됨"이 남던 것을 고쳤습니다.',
+ '파일 창이 이 프로그램이 있는 폴더에서 열립니다.',
+ '122병동 배정표 — 이름 옆 싸인 칸은 비워 둡니다.']],
+['2026-10-01',[
+ '102병동 — 차지는 A·B·C·D 어느 자리든 설 수 있고 이름 뒤에 /CRN 이 붙습니다.',
+ '배정표에서 손으로 고친 것은 고친 그대로 남습니다.',
+ '82병동 — 차지 자리를 따로 묶지 않습니다.']],
+['2026-09-28',[
+ '<b>하루 어싸인표</b> — 배정표 맨 위 날짜를 누르면 그날 어싸인표가 병동 한글 양식 그대로 채워집니다.',
+ '당직표·전화번호 — 엑셀로 올리거나 복사해 붙이면 하루 어싸인표 당직 칸에 이름과 번호가 들어갑니다.',
+ '대체간호사 — 빈 자리를 누르면 쉬는 간호사나 대체간호사를 넣을 수 있습니다.',
+ '교육·행사 일정 — "이 날만", "기간", "매주 ○요일"로 한 번 적어 두면 해당 날짜마다 나옵니다.',
+ '신규 간호사 기간을 관리 화면에서 고칠 수 있습니다.',
+ '배정표 양식 보기 — 엑셀 모양 그대로 보고, 칸을 눌러 무엇을 채울지 정하고, 칸 글자와 자리 줄을 고칩니다.',
+ '122병동 — 낮번(D) 자리가 6칸으로 늘었습니다.',
+ '요일별 필요 인원 확인을 뺐습니다. 완성된 근무표를 받아 방만 나누는 도구이기 때문입니다.',
+ '맨 위 줄이 바뀌었습니다 — 가운데 탭, 저장 상태, 도움말.']],
+['2026-09-21',[
+ '82병동 양식이 추가됐고 SU 간호사를 따로 구분합니다.',
+ '102병동 배정표를 병동의 실제 양식으로 바꿨습니다.',
+ '처음 쓰는 병동은 설정 마법사가 하나씩 묻습니다. 병동을 고르면 그 병동 양식이 함께 맞춰집니다.',
+ '근무표를 넣으면 오늘이 든 주로 갑니다.',
+ '고친 문제 — 엑셀에서 복사해 붙일 때 칸 안 줄바꿈으로 표가 깨지던 것, 한 장에 표가 둘인 근무표, 날짜가 한 달 밀려 읽히던 것, 122 양식 한 칸의 테두리.']],
+['2026-09-18',[
+ '첫 배포 — 근무표를 붙여넣으면 병실 배정표를 짜고 병동 양식 그대로 엑셀로 내보냅니다.',
+ '배정표 양식을 101병동·122병동 가운데 고를 수 있습니다.',
+ '병실 목록을 병동마다 따로 정하고 순서를 바꿀 수 있습니다.',
+ '한 병실을 두 사람이 나눠 볼 수 있습니다(병상 단위 배정).']],
+];
+const newsHtml=()=>NEWS.map(([d,items])=>{ const [y,m,dd]=d.split('-'), cur=BUILD.ver.slice(1,7)===y.slice(2)+m+dd;
+  return `<h4 class="newsH">${y}년 ${+m}월 ${+dd}일${cur?`<span class="newsNow">지금 쓰는 버전 ${esc(BUILD.ver)}</span>`:''}</h4>`+
+    `<ul class="newsL">${items.map(x=>`<li>${x}</li>`).join('')}</ul>`; }).join('');
+/* 아직 안 본 새 소식 — 버전 번호에 빨간 점, 20초 동안 누르지 않으면 말풍선.
+ * 봤다는 표시는 데이터 파일(store.ui)에 둔다 — 병동 PC 는 브라우저 저장소를 지우는 곳이 많다.
+ * 읽기 전용·예시에서는 파일에 쓰지 않고 이번에 켠 동안만 기억한다(읽는 것만으로 저장 연결을 묻지 않게). */
+let newsSeenNow=false, newsTipT=0;
+const newsKey=()=>'news'+NEWS[0][0];
+const newsUnseen=()=>!newsSeenNow&&!uiGet(newsKey());
+function newsTipOff(){ clearTimeout(newsTipT); $('#newsTip').classList.remove('on'); }
+function newsBadge(){ const u=newsUnseen(); $('#verChip').classList.toggle('new',u); if(!u) newsTipOff(); }
+function newsSeen(){ newsSeenNow=true; if(store&&!inDemo()&&!window.__autoRead&&!uiGet(newsKey())) uiSet(newsKey(),1); newsBadge(); }
+function newsNudge(){ if(!newsUnseen()) return;
+  if(document.querySelector('#helpWrap.on,#manWrap.on,#wiz.on,#modal.on,#tourBox.on,#drop.on')){ setTimeout(newsNudge,20000); return; }
+  const r=$('#verChip').getBoundingClientRect(), t=$('#newsTip');
+  t.style.left=Math.max(8,r.left-8)+'px'; t.style.top=(r.bottom+10)+'px'; t.classList.add('on');
+  newsTipT=setTimeout(newsTipOff,15000); }   // 말풍선은 15초 뒤 스스로 사라진다 — 빨간 점은 볼 때까지 남는다
+setTimeout(()=>{ newsBadge(); setTimeout(newsNudge,20000); },0);
 const HELP=[
+{cat:'새 소식',id:'news',title:'버전마다 바뀐 점',
+ lead:'새 판이 위쪽입니다. 맨 위의 버전 번호를 누르면 언제든 이 목록이 열립니다.',
+ steps:[],body:newsHtml},
 {cat:'시작하기',id:'open',title:'켜기와 저장',
  lead:'배정표는 이 컴퓨터의 파일 하나(<b>assign-data.js</b>)에 저장됩니다. 이 파일이 프로그램(assign.html)과 <b>같은 폴더</b>에 있으면 켜자마자 이번 주 배정표가 뜹니다.',
  steps:['처음 켜면 뜨는 환영 창에서 <b>[처음 시작 — 우리 병동 파일 만들기]</b>를 누릅니다 — 이름은 assign-data.js 그대로, 위치는 프로그램과 같은 폴더. 그 뒤로는 켤 때 아무것도 고르지 않아도 됩니다.',
@@ -13878,7 +13992,7 @@ function openHelp(id){
 }
 function closeHelp(){ $('#helpWrap').classList.remove('on'); }
 function helpHit(t,q){
-  return (t.title+' '+t.lead+' '+t.steps.join(' ')+' '+(t.tips||[]).join(' ')+' '+t.cat)
+  return (t.title+' '+t.lead+' '+t.steps.join(' ')+' '+(t.body?t.body():'')+' '+(t.tips||[]).join(' ')+' '+t.cat)
     .replace(/<[^>]+>/g,'').toLowerCase().includes(q);
 }
 function renderHelpNav(q){
@@ -13894,7 +14008,7 @@ function renderHelpNav(q){
 }
 function renderHelpDoc(id){
   const t=HELP.find(x=>x.id===id); if(!t) return;
-  helpCur=id;
+  helpCur=id; if(id==='news') newsSeen();
   const tr=TOURS[t.tour||t.id];
   const can=!!tr&&!(tr.needData&&!(connected()&&store.order.length));
   const show=tr?`<button class="showBtn" ${can?'':'disabled'} onclick="startTopicTour('${t.tour||t.id}')" title="도움말을 닫고 지금 화면에서 단계별로 짚어 줍니다">▶ 화면에서 보여 주기</button>`+
@@ -13902,7 +14016,7 @@ function renderHelpDoc(id){
   const act=t.action?`<button class="actBtn" onclick="${t.action.fn}">${esc(t.action.label)}</button>`:'';
   const mock=t.mock?xlMock(t.mock):'';
   $('#helpDoc').innerHTML=`<h3>${esc(t.title)}</h3><div class="lead">${t.lead}</div>`+show+act+mock+
-    `<ol>${t.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`+
+    (t.body?t.body():`<ol>${t.steps.map(x=>`<li>${x}</li>`).join('')}</ol>`)+
     (t.tips||[]).map(x=>`<div class="tip"><b>참고</b><span>${x}</span></div>`).join('');
   $('#helpDoc').scrollTop=0;
   renderHelpNav($('#helpQ').value||'');
