@@ -484,6 +484,9 @@ function app() {
       // 다시 열 때 병동 데이터가 그것으로 덮였다 (앱 종료 때는 electron main 이 닫는다)
       window.addEventListener('beforeunload',()=>{this._saveFullState();if(!this.generating)this._closeCurrentProfile()});
       document.addEventListener('mouseup',()=>{if(this._isDragging)this.gridUp();this._rosterPaint=null});
+      // 고른 칸 칠하기 — 선택이 바뀔 때, 그리고 표의 줄·날이 다시 그려질 때(새로 생긴 칸에는 class 가 없다)
+      this.$watch('_sel',()=>this._paintSel());
+      for(const k of ['nurses','rdPhoneNurses','scheduleDays','activeTab'])this.$watch(k,()=>this.$nextTick(()=>this._paintSel()));
       // 표 칸 ↔ 엑셀 (Ctrl+C·X·V) — 고른 칸이 있고 입력 칸·팝업이 아닐 때만 (drag-select.js).
       // init 이 두 번 불려도 한 번만 건다 — 겹치면 붙여넣기 한 번에 되돌리기가 두 번 쌓였다
       if(!window._nsClipBound){

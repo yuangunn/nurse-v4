@@ -27,6 +27,8 @@
    * 이름은 그대로 두고 값만 바꿨다: ink-3 8A93A1→636C7A · ok 1F8A5B→18774E · warn B7791F→946118 ·
    * err C7384A→B83242 · up E84B5A→C7384A · p1 2C7A7B→276E6F · tr 94A3B8→667085 / 다크 ink-3·tr 7C8593→8A93A1 */
   :root{color-scheme:light;
+    /* 움직임 — 값은 본앱 frontend/css/redesign-tokens.css 와 같게 둔다 (scripts/test_motion_tokens.mjs 가 맞댄다) */
+    --dur-press:100ms;--dur-fast:150ms;--dur-move:180ms;--ease-out:cubic-bezier(.2,.7,.2,1);
     --paper:#F4F5F7;--paper-2:#EDEFF3;--paper-3:#E4E7EC;--card:#FFFFFF;--card-warm:#F8F9FB;
     --ink:#0F1115;--ink-2:#4A5160;--ink-3:#636C7A;--ink-4:#B8BFC9;
     --rule:#EBEDF0;--rule-2:#DCE0E6;--rule-soft:#F2F3F5;--rule-faint:#F6F7F9;
@@ -45,8 +47,8 @@
     --sh-EC-bg:#F6C8CF;--sh-EC-fg:#96202F;--sh-E-bg:#FADCE0;--sh-E-fg:#B02A3E;--sh-MID-bg:#F7E9C9;--sh-MID-fg:#8A5A10;
     --sh-NC-bg:#CBBDEF;--sh-NC-fg:#3C2386;--sh-N-bg:#DCD3F5;--sh-N-fg:#4A2E9F;
     --sh-OF-bg:#FFFFFF;--sh-OF-fg:#6B7280;--sh-JU-bg:#EDEFF3;--sh-JU-fg:#4A5160;
-    --sh-V-bg:#ECF7F0;--sh-V-fg:#1F8A5B;--sh-GONG-bg:#E8F5EE;--sh-GONG-fg:#1F8A5B;--sh-BYEONG-fg:#C7384A;
-    --cy1-bg:#EEF3FE;--cy1-fg:#1B4FC3;--cy2-bg:#ECF7F0;--cy2-fg:#1F8A5B;--cy3-bg:#EFEBFB;--cy3-fg:#5B3FB0;--cy4-bg:#FBF3E2;--cy4-fg:#B7791F;
+    --sh-V-bg:#ECF7F0;--sh-V-fg:#1C7C52;--sh-GONG-bg:#E8F5EE;--sh-GONG-fg:#1C7C52;--sh-BYEONG-fg:#C7384A;
+    --cy1-bg:#EEF3FE;--cy1-fg:#1B4FC3;--cy2-bg:#ECF7F0;--cy2-fg:#1C7C52;--cy3-bg:#EFEBFB;--cy3-fg:#5B3FB0;--cy4-bg:#FBF3E2;--cy4-fg:#966319;
     --sat-fg:#1B4FC3;--sat-bg:#EEF3FE;--sun-fg:#C7384A;--sun-bg:#FEEFEF;--hol-fg:#C7384A;--hol-bg:#FDEEE5;
     --grid-soft:#EBEDF0;--grid-strong:#B8BFC9;
     --unit-bg:#E2F2F7;--unit-fg:#0B6480;
@@ -83,9 +85,9 @@
   :root{font-family:'Pretendard Variable',Pretendard,-apple-system,system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
   body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-size:15px}
   button{font:inherit;font-weight:700;padding:8px 16px;border:none;background:var(--card);border-radius:12px;cursor:pointer;
-    box-shadow:0 0 0 1px var(--rule-2);transition:background-color .12s ease,transform .12s ease}
+    box-shadow:0 0 0 1px var(--rule-2);transition:background-color var(--dur-fast),transform var(--dur-press) var(--ease-out)}
   button:hover{background:var(--rule-soft)}
-  button:active{transform:scale(.98)}
+  button:active{transform:scale(.97);transition-duration:0s}   /* 누를 때는 바로, 뗄 때만 돌아오는 시간 */
   button.pri{background:var(--accent);color:var(--on-accent);box-shadow:none;font-weight:800}
   button.pri:hover{background:var(--accent-hover)}
   button.big{font-size:17px;padding:12px 22px}
@@ -139,6 +141,8 @@
   #fileInfo.busy .fiDot{animation:fiPulse 1.1s ease-in-out infinite}
   @keyframes fiPulse{50%{opacity:.25}}
   @media (prefers-reduced-motion:reduce){ #fileInfo.busy .fiDot{animation:none} }
+  /* 동작 줄이기 — 운영체제에서 켜면 모든 전환·애니메이션을 끝 상태로 바로 보낸다 (새로 넣는 것도 빠지지 않게 전체에 건다) */
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important} }
   .screen{max-width:1480px;margin:0 auto;padding:18px 20px 20px}
   .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:14px;
     box-shadow:var(--shadow-card)}
@@ -283,13 +287,16 @@
   /* 빈 자리 — 눌러서 쉬는 간호사·대체간호사를 넣는다. 종이를 어지럽히지 않게 글자는 올려야 보인다 */
   #wkTable td.emp{cursor:pointer}
   #wkTable td.emp:hover{background:var(--today-bg)}
-  #wkTable td.emp .plus{opacity:0;font-size:12px;font-weight:700;color:var(--ink-2);transition:opacity .12s}
+  #wkTable td.emp .plus{opacity:0;font-size:12px;font-weight:700;color:var(--ink-2);transition:opacity var(--dur-fast)}
   #wkTable td.emp:hover .plus{opacity:1}
   .rlfTag{display:inline-block;margin-left:5px;padding:1px 6px;border-radius:6px;background:var(--warn-bg);color:var(--warn);
     font-size:11px;font-weight:700;letter-spacing:0;vertical-align:middle}
   #wkTable td.evt{cursor:pointer;font-size:12px;font-weight:600;color:var(--warn);white-space:pre-line;line-height:1.25}
   #wkTable td.evt .evRep{font-size:11px;margin-right:3px;opacity:.8}
   #wkTable td.evt:hover{background:var(--warn-bg)}
+  /* 누르는 순간 — 올렸을 때 색만 있어 눌렸는지 알 수 없었다. 전환 없이 바로 한 단 진하게 */
+  #wkTable td.nm:active,#wkTable td.rm:active,#wkTable td.emp:active,#wkTable td.evt:active,#wrap tbody th.nm:active{filter:brightness(.92)}
+  :root[data-theme=dark] :is(#wkTable td.nm,#wkTable td.rm,#wkTable td.emp,#wkTable td.evt,#wrap tbody th.nm):active{filter:brightness(1.45)}   /* 어두운 바탕은 밝아져야 보인다 */
   #wkTable .midlab{background:var(--warn-bg);font-size:12px;font-weight:700;color:var(--warn)}
   #wkTable td.mid{font-size:13px;font-weight:700;color:var(--ink-2)}
   .todayCol{background:var(--today-bg) !important}
@@ -427,7 +434,9 @@
   #wrap th.nm{position:sticky;left:0;z-index:4;background:var(--card);min-width:92px;text-align:left;padding:0 12px;
     font-size:12px;font-weight:600;color:var(--ink-2);border-right:1px solid var(--grid-strong)}
   #wrap tbody th.nm{z-index:2;font-size:13px;color:var(--ink);border-bottom:1px solid var(--grid-soft);cursor:pointer}
-  #wrap tfoot td,#wrap tfoot th{position:sticky;bottom:0;z-index:3;background:var(--card);height:26px;font-size:13px;
+  /* 인원 줄은 tfoot 째 아래에 붙인다 — 칸마다 bottom:0 이면 줄이 한 자리에 겹쳐 마지막 줄(N)만 보인다 */
+  #wrap tfoot{position:sticky;bottom:0;z-index:3}
+  #wrap tfoot td,#wrap tfoot th{background:var(--card);height:26px;font-size:13px;
     font-variant-numeric:tabular-nums;font-weight:600}
   #wrap tfoot tr:first-child>*{border-top:2px solid var(--grid-strong)}
   #wrap tfoot th.nm{z-index:4}
@@ -569,9 +578,9 @@
   .rulRow .rd{font-size:13px;color:var(--ink-3);margin-top:2px}
   .sw{position:relative;width:40px;height:24px;flex:0 0 auto}
   .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
-  .sw i{display:block;width:40px;height:24px;border-radius:9999px;background:var(--paper-3);transition:background .12s ease}
+  .sw i{display:block;width:40px;height:24px;border-radius:9999px;background:var(--paper-3);transition:background var(--dur-fast)}
   .sw i:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9999px;background:var(--card);
-    transition:left .12s ease;box-shadow:0 1px 2px rgba(15,17,21,.2)}
+    transition:left var(--dur-fast);box-shadow:0 1px 2px rgba(15,17,21,.2)}
   .sw input:checked+i{background:var(--accent)}
   .sw input:checked+i:after{left:19px}
   /* 간호사 그룹 (2026-10-09) — 그룹원 칩은 소속 표시(.unitTag)와 같은 모양에 보라 (켬 = 그룹원) */
@@ -730,7 +739,7 @@
   #tourShield{display:none;position:fixed;inset:0;z-index:169;cursor:pointer}
   #tourShield.on{display:block}
   #tourHole{display:none;position:fixed;z-index:170;border-radius:12px;pointer-events:none;
-    box-shadow:0 0 0 9999px rgba(15,17,21,.58),0 0 0 3px var(--accent);transition:left .18s ease,top .18s ease,width .18s ease,height .18s ease}
+    box-shadow:0 0 0 9999px rgba(15,17,21,.58),0 0 0 3px var(--accent);transition:left var(--dur-move) var(--ease-out),top var(--dur-move) var(--ease-out),width var(--dur-move) var(--ease-out),height var(--dur-move) var(--ease-out)}
   #tourHole.on{display:block}
   /* 가리키는 곳이 은은하게 빛난다 — 어디를 보라는지 한눈에 */
   #tourHole::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px #fff,0 0 20px 7px rgba(255,236,170,.95);animation:tourPulse 1.5s ease-in-out infinite}
@@ -2364,7 +2373,7 @@ function formModal(o){
 
 /* 만든이·버전 — 여기만 고치면 도움말·관리·시작 화면에 함께 반영된다.
  * ver/date 는 빌드할 때 자동으로 채워진다(scripts/build-assign-standalone.mjs). */
-/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261211l'};/*BUILD_INFO_END*/
+/*BUILD_INFO_BEGIN*/const BUILD={ver:'v261222a'};/*BUILD_INFO_END*/
 // 버전을 머리줄과 탭 제목에 — 파일 이름이 늘 같아 열어 둔 것이 어느 버전인지 여기서 본다
 document.title='어싸인 배정표 '+BUILD.ver; document.getElementById('verChip').textContent=BUILD.ver;
 const ABOUT={
@@ -11867,7 +11876,7 @@ async function openDayFormText(nav){
   if(nav||curScr!=='admin'||adminPanel!=='daily'){ show('admin'); pickAdmin('daily'); }
   for(let i=0;i<40&&!document.querySelector('#dayFormText .dfEd');i++) await new Promise(r=>setTimeout(r,50));
   const ed=document.querySelector('#dayFormText .dfEd'); if(!ed) return;
-  ed.scrollIntoView({block:'start',behavior:'smooth'});
+  ed.scrollIntoView({block:'start'});
   const first=ed.querySelector('[data-ed]'); if(first) first.focus({preventScroll:true});
 }
 /* 칸 글자 — 글자만 든 문단에 원래 문단마다의 줄 수대로 나눠 넣는다(문단 안 줄바꿈은 줄바꿈 그대로).

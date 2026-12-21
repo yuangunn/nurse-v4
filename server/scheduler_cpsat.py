@@ -21,7 +21,7 @@ from .models import GenerateRequest
 from .scheduler_base import (_SchedulerBase, WEEKDAY_KEYS, timeoff_class, _OFF_TEUKGEUN_PENALTY, _SAENG_MISS_PENALTY, _ONEOFF_OVER_PENALTY,
                              _RARE_TRANSITION_PENALTY, _FIXED_DATE_LEAVE, _TAIL_KEEPER_SHORT_PENALTY,
                              _TRAINEE_PAIR_BONUS, _GROUP_LIMIT_PENALTY,
-                             _TEAM_JUNIOR_PENALTY, _TEAM_SPREAD_PENALTY)
+                             _TEAM_JUNIOR_PENALTY, _TEAM_SPREAD_PENALTY, _TEAM_SPREAD_FREE)
 
 
 def _proto_fingerprint(model) -> str:
@@ -1561,7 +1561,7 @@ class CpSatScheduler(_SchedulerBase):
             model.Add(miss >= cnt - bound) if kind == "max" else model.Add(miss >= bound - cnt)
             terms.append(-_GROUP_LIMIT_PENALTY * miss)
 
-        # 팀 고르게 (결정 1-129, HiGHS 패리티) — 막내 팀이 나머지보다 많은 만큼 · 팀 사이 차이가 2 를 넘는 만큼
+        # 팀 고르게 (결정 1-129, HiGHS 패리티) — 막내 팀이 나머지보다 많은 만큼 · 팀 사이 차이가 _TEAM_SPREAD_FREE 를 넘는 만큼
         self._team_junior, self._team_spread = [], []
         cap = len(self.nurses)
         for i, (d, codes, act, junior) in enumerate(self._team_balance_items()):
@@ -1575,7 +1575,7 @@ class CpSatScheduler(_SchedulerBase):
             for c in cnt.values():
                 model.Add(hi >= c)
                 model.Add(lo <= c)
-            model.Add(over >= hi - lo - 2)
+            model.Add(over >= hi - lo - _TEAM_SPREAD_FREE)
             terms.append(-_TEAM_SPREAD_PENALTY * over)
             self._team_spread.append(over)
 

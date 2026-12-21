@@ -36,6 +36,28 @@ window.DragSelectModule = function() {
     _setSel(tab, r0, c0, r1 = r0, c1 = c0) {
       this._sel = { tab, r0, c0, r1, c1 };
     },
+    // 고른 칸 칠하기 — 칸의 :class 식에 isSel 을 두면 끌 때 칸 하나 지날 때마다 표의 모든 칸(19명×42일 = 798칸)이
+    // 식 전체를 다시 계산했다(한 걸음 35ms). 선택은 바뀐 칸의 class 만 직접 붙였다 뗀다. 몇 번을 불러도 결과가 같다
+    _paintSel() {
+      const q = this._selRect(), s = this._sel, days = (this.scheduleDays || []).map(d => this.dayKey(d));
+      for (const tab of ['preinput', 'schedule']) {
+        const body = document.querySelector(`tbody[data-grid="${tab}"]`); if (!body) continue;
+        const want = new Set(); let focus = null;
+        if (q && q.tab === tab) {
+          const rows = this._gridRows(tab);
+          for (let r = q.rA; r <= q.rB; r++) for (let c = q.cA; c <= q.cB; c++) if (rows[r] && days[c]) want.add(rows[r].id + '|' + days[c]);
+          if (rows[s.r1] && days[s.c1]) focus = rows[s.r1].id + '|' + days[s.c1];
+        }
+        for (const el of body.querySelectorAll('td.is-sel')) if (!want.has(el.dataset.cell)) el.classList.remove('is-sel');
+        for (const el of body.querySelectorAll('td.is-focused')) if (el.dataset.cell !== focus) el.classList.remove('is-focused');
+        if (!want.size) continue;
+        for (const el of body.querySelectorAll('td[data-cell]')) {
+          const k = el.dataset.cell;
+          if (want.has(k)) el.classList.add('is-sel');
+          if (k === focus) el.classList.add('is-focused');
+        }
+      }
+    },
     focusCell(nIdx, dIdx) { if (!this._isDragging) this._setSel('preinput', nIdx, dIdx); },
     isFocused(nIdx, dIdx) { const s = this._sel; return !!s && s.tab === 'preinput' && s.r1 === nIdx && s.c1 === dIdx; },
     isDragSelected(nurseId, day) {          // 사전입력 칸 class (g-drag-sel) — 두 칸 이상 고른 범위

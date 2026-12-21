@@ -1230,13 +1230,10 @@ window.RedesignModule = function() {
     },
     // 근무표 탭에서 칸 창을 닫으면 선택을 지운다 — 끌어 고르는 중(_isDragging)에는 두고, 사전입력 탭의 선택(키보드 입력용)은 건드리지 않는다
     rdPopClosed(){ if(this.activeTab==='schedule' && this._sel && this._sel.tab==='schedule' && !this._isDragging) this._sel=null; },
-    // 저장한 근무표를 불러왔음을 알린다 (결정 1-88) — 알림 한 줄 + 표가 한 번 떠오르는 움직임 + 목록에서 그 줄에 '열려 있음'
-    loadedSavedId: null, tableFlash: false,
+    // 저장한 근무표를 불러왔음을 알린다 (결정 1-88) — 알림 한 줄 + 목록에서 그 줄에 '열려 있음' (표가 떠오르는 움직임은 뺐다 — 불러온 표를 바로 읽지 못하게 했다)
+    loadedSavedId: null,
     rdLoadedNotice(id, name, versions){
       this.loadedSavedId=id; this.verAfterLoad(versions); this.verHome={id, name:name||'근무표', rep:this.verCur}; this.toast(`‘${name||'근무표'}’를 불러왔습니다`, 'success', 3500);
-      this.tableFlash=false; clearTimeout(this._flashT);
-      const on=()=>{ this.tableFlash=true; this._flashT=setTimeout(()=>{ this.tableFlash=false; }, 900); };
-      this.$nextTick ? this.$nextTick(on) : on();
     },
     get rdMakeLabel(){ return this.generating ? '만드는 중…' : (this.rdSched ? '다시 만들기' : '근무표 만들기'); },
     get rdMakeTip(){ return this.rdSched ? (this.rdPreChanged?'고친 사전입력으로 새로 만듭니다. ':'')+'몇 개 만들지와 방향을 고른 뒤 새로 만듭니다. 저장한 표는 불러오기에 남아 있어요.' : `몇 개 만들지와 방향을 먼저 고릅니다. 사전입력을 지키면서 자동으로 채웁니다. ${this.feas&&this.feas.estimated_seconds ? this.rdEta(this.feas.estimated_seconds)+' 걸리고' : '몇 분 걸리고'} 중간에 멈출 수 있어요.`; },
