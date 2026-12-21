@@ -80,7 +80,9 @@
   /* ── 근무 코드 17종 (배경 / 글자) ──
      가독성 (2026-10-19): 배경 밝기가 모두 95% 안팎이라 표가 하얗게 떠 근무를 색으로 훑을 수 없었다.
      밝기에 층을 둔다 — 쉬는 날(OF)은 흰 바탕으로 물러나고, 낮·저녁은 한 단계, 야간이 가장 진하다(인쇄의 N 회색 채움과 같은 순서).
-     차지는 그보다 한 단계 더. 글자 대비는 모두 4.8:1 이상 (중 3.3 → 4.9, E 4.6 → 5.0, OF 4.4 → 4.8). */
+     차지는 그보다 한 단계 더. 글자 대비는 모두 4.5:1 이상 (중 3.3 → 4.9, E 4.6 → 5.0, OF 4.4 → 4.8).
+     2026-12-21: 계산해 보니 V·공 3.9, P1·병 4.4, 주기 머리 2·4 가 3.9·3.3 이었다 — 글자색만 조금 어둡게 해 4.6 이상으로.
+     scripts/test_token_contrast.mjs 가 -bg / -fg 쌍을 밝은 화면·어두운 화면 모두 계산한다. */
   --sh-DC-bg:#C8D8F8; --sh-DC-fg:#163D9C;
   --sh-D-bg: #DCE6FB; --sh-D-fg: #1A47B5;
   --sh-D1-bg:#E6EFFF; --sh-D1-fg:#1D4ED8;
@@ -91,19 +93,19 @@
   --sh-N-bg: #DCD3F5; --sh-N-fg: #4A2E9F;
   --sh-OF-bg:#FFFFFF; --sh-OF-fg:#6B7280;   /* 쉬는 날은 흰 바탕 — 근무가 먼저 보인다 */
   --sh-주-bg: #EDEFF3; --sh-주-fg: #4A5160;
-  --sh-P1-bg:#E3F4F4; --sh-P1-fg:#2C7A7B;
-  --sh-V-bg: #ECF7F0; --sh-V-fg: #1F8A5B;
+  --sh-P1-bg:#E3F4F4; --sh-P1-fg:#2B7677;
+  --sh-V-bg: #ECF7F0; --sh-V-fg: #1C7C52;
   --sh-생-bg: #FCEAF1; --sh-생-fg: #B83280;
   --sh-특-bg: #F1ECFB; --sh-특-fg: #6D4AC0;
-  --sh-공-bg: #E8F5EE; --sh-공-fg: #1F8A5B;
+  --sh-공-bg: #E8F5EE; --sh-공-fg: #1C7C52;
   --sh-법-bg: #FDEEE5; --sh-법-fg: #C2410C;
-  --sh-병-bg: #FEEAEA; --sh-병-fg: #C7384A;
+  --sh-병-bg: #FEEAEA; --sh-병-fg: #C13648;
 
   /* ── 주기 헤더 4색 ── */
   --cy1-bg:#EEF3FE; --cy1-fg:#1B4FC3;
-  --cy2-bg:#ECF7F0; --cy2-fg:#1F8A5B;
+  --cy2-bg:#ECF7F0; --cy2-fg:#1C7C52;
   --cy3-bg:#EFEBFB; --cy3-fg:#5B3FB0;
-  --cy4-bg:#FBF3E2; --cy4-fg:#B7791F;
+  --cy4-bg:#FBF3E2; --cy4-fg:#966319;
 
   /* ── 날짜 헤더 ── */
   --sat-fg:#1B4FC3; --sat-bg:#EEF3FE;

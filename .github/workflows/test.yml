@@ -131,6 +131,7 @@ jobs:
       - name: JS 검증 (외부 패키지 0 — 설치 단계 없음)
         run: |
           node scripts/test_motion_tokens.mjs
+          node scripts/test_token_contrast.mjs
           node scripts/test_assign_core.mjs
           node scripts/test_paste_dates.mjs
           node scripts/test_preinput_lint.mjs
