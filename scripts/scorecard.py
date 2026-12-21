@@ -32,7 +32,7 @@ ORDER = {"D": 0, "E": 1, "N": 2}
 ROWS = [("relaxed", "풀린 사전입력 칸"), ("no_saeng", "생휴 없는 여성"), ("one_sum", "1오프 합"), ("one_max", "한 사람 최대 1오프"),
         ("single_night", "단독 야간"), ("six_run", "6일 연속 근무"), ("five_same", "같은 근무 5일 연속"), ("lone_work", "하루짜리 근무"),
         ("back_rest", "쉬고 나서 역방향"), ("back_direct", "바로 다음 날 역방향"), ("week_no_rest", "주휴·OFF 없는 주"),
-        ("group_over", "그룹 규칙 어긴 수"), ("de_skew", "낮·저녁 치우침(차이 합)"), ("de_skew_max", "낮·저녁 치우침(한 사람 최대)"),
+        ("group_over", "그룹 규칙 어긴 수"), ("team_gap3", "팀 차이 3명 이상인 근무"), ("team_gap2", "팀 차이 2명 이상인 근무"), ("team_gap_sum", "팀 차이 합"), ("de_skew", "낮·저녁 치우침(차이 합)"), ("de_skew_max", "낮·저녁 치우침(한 사람 최대)"),
         ("den_skew", "낮·저녁·야간이 평균에서 벗어난 합"),
         ("bad_max", "한 사람 최대 나쁜 모양"), ("free_sum", "엔진이 만든 나쁜 모양(합)"), ("free_max", "엔진이 만든 나쁜 모양(한 사람 최대)"), ("bad_gap", "사전입력 적은 1/3 이 더 받은 나쁜 모양(평균 차)"),
         ("night_range", "야간 횟수 차이"), ("v_auto", "자동 연차"),
@@ -134,6 +134,14 @@ def metrics(payload: dict, result: dict) -> dict:
                     if g.get("minPerShift") and c:
                         over += max(0, int(g["minPerShift"]) - c)
     out["group_over"] = over
+    # 팀 고르게 — 한 근무(낮·저녁·야간)에 가장 많은 팀과 가장 적은 팀의 차이 (그 달의 날마다, 명부의 팀이 둘 이상일 때)
+    teams: dict = {}
+    for n in nurses:
+        if str(n.get("group") or "").strip() and n["id"] in kinds_of:
+            teams.setdefault(str(n["group"]).strip(), []).append(kinds_of[n["id"]])
+    gaps = [max(c) - min(c) for i in range(len(days)) if in_month[i] for x in "DEN"
+            for c in [[sum(k[i] == x for k in mem) for mem in teams.values()]]] if len(teams) > 1 else []
+    out.update(team_gap3=sum(g >= 3 for g in gaps), team_gap2=sum(g >= 2 for g in gaps), team_gap_sum=sum(gaps))
     few = sorted(bad, key=lambda i: (pre_n[i], i))[:max(1, len(bad) // 3)] if bad else []
     rest = [i for i in bad if i not in few]
     out.update(free_rows=free, free_sum=sum(free.values()), free_max=max(free.values(), default=0))
