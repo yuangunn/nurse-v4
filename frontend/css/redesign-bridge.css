@@ -890,3 +890,37 @@ td.grp.is-missing input { box-shadow: inset 0 0 0 1.5px var(--warn); background:
 /* 목록 안의 줄·칸은 크기를 바꾸지 않고 바탕만 */
 .rmenu-item:active { background: var(--paper-3); }
 .rpop-code:active, .rseg button:active { filter: brightness(.9); }
+
+/* ── 버전마다 바뀐 점 (결정 1-135) — 버전 번호의 빨간 점 · 말풍선 · 창 ── */
+.rhdr-verwrap { position: relative; display: inline-flex; }
+.rhdr-ver:hover { color: var(--ink); }
+.rhdr-ver:active { opacity: .6; }
+.rhdr-ver.is-new::after { content: ''; position: absolute; top: -2px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: #E5343D; box-shadow: 0 0 0 2px var(--card); }
+.rnews-tip { position: absolute; left: 0; top: calc(100% + 10px); z-index: 95; display: flex; align-items: center; gap: 2px; white-space: nowrap; padding: 4px 4px 4px 12px; border-radius: 10px;
+  background: var(--ink); color: var(--card); font-size: var(--fs-sub); font-weight: var(--fw-title); box-shadow: var(--shadow-pop); }
+.rnews-tip::before { content: ''; position: absolute; left: 18px; top: -5px; width: 10px; height: 10px; background: inherit; transform: rotate(45deg); }
+.rnews-tip button { border: 0; background: none; color: inherit; font: inherit; padding: 5px 8px; border-radius: 7px; cursor: pointer; }
+.rnews-tip button:first-of-type { text-decoration: underline; text-underline-offset: 3px; }
+.rnews-tip button:hover { background: rgba(127,127,127,.28); }
+.rnews { width: 760px; max-width: calc(100vw - 48px); height: 86vh; }
+.rnews-body { gap: 0 !important; padding-bottom: 20px; }
+.rnews-item { border-bottom: 1px solid var(--rule-soft); }
+.rnews-item > summary { display: flex; align-items: baseline; gap: 10px; padding: 11px 2px; cursor: pointer; list-style: none; font-size: var(--fs-body); }
+.rnews-item > summary::-webkit-details-marker { display: none; }
+.rnews-item > summary::before { content: '▸'; color: var(--ink-2); flex: none; }
+.rnews-item[open] > summary::before { content: '▾'; }
+.rnews-item > summary:hover { background: var(--paper); }
+.rnews-item > summary b { font-variant-numeric: tabular-nums; min-width: 62px; }
+.rnews-date { color: var(--ink-2); font-size: var(--fs-sub); font-variant-numeric: tabular-nums; flex: none; }
+.rnews-now { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--ink); color: var(--card); font-size: var(--fs-min); font-weight: var(--fw-title); }
+.rnews-t { color: var(--ink-2); font-size: var(--fs-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rnews-doc { padding: 0 4px 14px 22px; font-size: var(--fs-body); line-height: 1.65; }
+.rnews-doc h4 { margin: 12px 0 4px; font-size: var(--fs-body); font-weight: var(--fw-title); }
+.rnews-doc p { margin: 4px 0; }
+.rnews-doc ul { margin: 2px 0 6px; padding-left: 18px; list-style: disc; }
+.rnews-doc li { padding: 2px 0; }
+.rnews-doc code { font-size: .92em; padding: 1px 5px; border-radius: 5px; background: var(--paper); }
+.rnews-latest { min-height: 20px; margin-top: 8px; font-size: var(--fs-sub); color: var(--ink-2); }
+.rnews-latest .is-ok { color: var(--ink); }
+.rnews-latest .is-new { color: var(--ink); font-weight: var(--fw-title); }
+.rnews-latest a, .rnews-retry { margin-left: 6px; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; }

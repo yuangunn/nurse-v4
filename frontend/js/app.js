@@ -460,6 +460,7 @@ function app() {
       if(this.$watch)this.$watch('shiftEdit.open',v=>{ if(!v)this.rdPopClosed(); });
       if(this.darkMode)document.documentElement.classList.add('dark');
       this.setFontSize(this.fontSize);
+      setTimeout(()=>this.newsNudge(),20000);
 
       // 프로필 목록 로드 → 프로필 선택 화면 표시
       await this._loadProfiles();
@@ -748,6 +749,7 @@ function app() {
     'SettingsDefsModule',
     'NurseManageModule',
     'DevToolsModule',
+    'NewsModule',
     'ProfilesModule',
     'PasteImportModule',
     'UndoRedoModule',
