@@ -792,7 +792,7 @@
           <th x-show="rules.maxNightTwoMonth" class="rt-sum-h" style="color:var(--sh-N-fg)" title="지난달 야간 수 — 홀짝월 합산 규칙에 씁니다. 자동 채움 → 전월 야간 수 계산으로 채워집니다">전월<br>N</th>
         </tr>
       </thead>
-      <tbody @mouseover="rdHoverCol($event)" @mouseleave="rdHoverCol($event,true)">
+      <tbody data-grid="preinput" @mouseover="rdHoverCol($event)" @mouseleave="rdHoverCol($event,true)">
         <template x-for="(nurse,nIdx) in nurses" :key="nurse.id"><tr :class="[nurse.is_trainee?'trainee-row':'',rdGroupStart(nurses,nIdx)?'group-start':'']">
           <td class="rt-name" :class="[_keeperInMonth(nurse,year,month)?'is-keeper':'',teamColorMap[nurse.group]?'has-team':'']" :style="rdTeamStyle(nurse)" @mousedown="gridDownRow('preinput',nIdx,$event)" @mouseover="gridOverRow('preinput',nIdx)" @contextmenu.prevent="setCopySource(nurse.id)" :title="nurse.name+(nurse.is_trainee?' · 신규간호사':'')+(_keeperInMonth(nurse,year,month)?' · 이달 나이트킵':'')+' — 누르거나 끌어서 줄을 고릅니다 · 오른쪽 클릭하면 이 줄을 복사해 다른 사람에게 붙일 수 있습니다'">
             <b x-text="nurse.name"></b><small x-text="nurse.group"></small>
@@ -801,7 +801,7 @@
           </td>
           <template x-for="(day,dIdx) in scheduleDays" :key="dayKey(day)">
             <td class="rt-cell" :data-cell="nurse.id+'|'+dayKey(day)" :data-shift="getPrevShift(nurse.id,day)||null"
-                :class="[day.getDay()===6?'sat':'',day.getDay()===0?'sun':'',isCycleStart(day)&&day.getDate()!==1?'cycle-start':'',isOverflow(day)?'overflow':'',hasViolation(nurse.id,day)?'g-violation':'',hasPinNote(nurse.id,day)?'g-pinnote':'',isSel('preinput',nIdx,dIdx)?'is-sel':'',isFocused(nIdx,dIdx)?'is-focused':'',isNurseInactive(nurse,day)?'is-absent':'',!getPrevShift(nurse.id,day)&&hasWish(nurse.id,day)?'is-wish':'',isKeeperDay(nurse,day)?'is-keeper':'',isWanted(nurse.id,day)?'is-wanted':'']"
+                :class="[day.getDay()===6?'sat':'',day.getDay()===0?'sun':'',isCycleStart(day)&&day.getDate()!==1?'cycle-start':'',isOverflow(day)?'overflow':'',hasViolation(nurse.id,day)?'g-violation':'',hasPinNote(nurse.id,day)?'g-pinnote':'',isNurseInactive(nurse,day)?'is-absent':'',!getPrevShift(nurse.id,day)&&hasWish(nurse.id,day)?'is-wish':'',isKeeperDay(nurse,day)?'is-keeper':'',isWanted(nurse.id,day)?'is-wanted':'']"
                 :title="rdCellTipPre(nurse,day)"
                 @mousedown="gridDown('preinput',nIdx,dIdx,$event)" @mouseover="gridOver('preinput',nIdx,dIdx)" @click="gridClick($event)&&openPrevEdit(nurse,day)" @contextmenu.prevent="openNote(nurse.id,day)">
               <span x-text="isNurseInactive(nurse,day)?'':(getPrevShift(nurse.id,day)||(hasWish(nurse.id,day)?'★':''))" :class="!getPrevShift(nurse.id,day)&&hasWish(nurse.id,day)?'wish':''"></span>
@@ -1074,7 +1074,7 @@
   <!-- 표 -->
   <template x-if="rdSched">
     <div class="rtable-wrap" :data-rd="activeTab==='schedule'?'table-wrap':null">
-      <table class="rtable" :class="[tableFlash?'is-loaded':'',verCmp.on?(verCmp.mode==='rows'?'is-cmp2':'is-cmp'):'']" :data-rd="activeTab==='schedule'?'table':null" x-effect="activeTab;scheduleDays.length;rules.maxNightTwoMonth;rdFitColumnsSoon()">
+      <table class="rtable" :class="verCmp.on?(verCmp.mode==='rows'?'is-cmp2':'is-cmp'):''" :data-rd="activeTab==='schedule'?'table':null" x-effect="activeTab;scheduleDays.length;rules.maxNightTwoMonth;rdFitColumnsSoon()">
         <thead>
           <tr>
             <th class="rt-corner">주기</th>
@@ -1093,12 +1093,12 @@
             <th class="rt-sum-h" title="자동 배정 점수 — 누르면 어떤 규칙에서 얼마를 받았는지 보입니다">점</th>
           </tr>
         </thead>
-        <tbody @mouseover="rdHoverCol($event)" @mouseleave="rdHoverCol($event,true)">
+        <tbody data-grid="schedule" @mouseover="rdHoverCol($event)" @mouseleave="rdHoverCol($event,true)">
           <template x-for="(nurse,ni) in rdPhoneNurses" :key="nurse.id"><tr x-show="!(verCmp.on&&verCmp.onlyChanged)||rdCmpRowCount(nurse)>0" :class="[nurse.is_trainee?'trainee-row':'',nurse.id===myNurseId?'me':'',rdGroupStart(rdPhoneNurses,ni)?'group-start':'']">
             <td class="rt-name" :class="[_keeperInMonth(nurse,year,month)?'is-keeper':'',teamColorMap[nurse.group]?'has-team':'']" :style="rdTeamStyle(nurse)" @mousedown="gridDownRow('schedule',ni,$event)" @mouseover="gridOverRow('schedule',ni)" :title="nurse.name+(nurse.is_trainee?' · 신규간호사':'')+(_keeperInMonth(nurse,year,month)?' · 이달 나이트킵':'')+' — 누르거나 끌어서 줄을 고릅니다'"><b x-text="nurse.name"></b><small x-text="nurse.group"></small><small class="vd-n" x-show="verCmp.on&&rdCmpRowCount(nurse)" x-text="rdCmpRowCount(nurse)+'칸'"></small></td>
             <template x-for="(day,di) in scheduleDays" :key="dayKey(day)">
               <td class="rt-cell" :data-cell="nurse.id+'|'+dayKey(day)" :data-shift="colorByShift&&!viewWorkRest&&!isNurseInactive(nurse,day)?(displayShift(nurse.id,day)||null):null"
-                  :class="[rdCellTone(nurse,day),rdCellHl(nurse,di),rdCellCmp(nurse,day),day.getDay()===6?'sat':'',day.getDay()===0?'sun':'',isCycleStart(day)&&day.getDate()!==1?'cycle-start':'',isOverflow(day)?'overflow':'',rdIsPre(nurse.id,day)?'is-pre':'',isRelaxed(nurse.id,day)?'is-relaxed':'',isManuallyEdited(nurse.id,day)?'is-edited':'',isReadjustPin(nurse.id,day)?'g-pin':'',isReadjustChanged(nurse.id,day)?'g-readj':'',hasScheduleViolation(nurse.id,day)?'g-violation':'',isNurseInactive(nurse,day)?'is-absent':'',isKeeperDay(nurse,day)&&!viewWorkRest?'is-keeper':'',showWantedColor&&!viewWorkRest&&rdIsPre(nurse.id,day)&&isWanted(nurse.id,day)?'is-wanted':'',isSel('schedule',ni,di)?'is-sel':'',_sel&&_sel.tab==='schedule'&&_sel.r1===ni&&_sel.c1===di?'is-focused':'']"
+                  :class="[rdCellTone(nurse,day),rdCellHl(nurse,di),rdCellCmp(nurse,day),day.getDay()===6?'sat':'',day.getDay()===0?'sun':'',isCycleStart(day)&&day.getDate()!==1?'cycle-start':'',isOverflow(day)?'overflow':'',rdIsPre(nurse.id,day)?'is-pre':'',isRelaxed(nurse.id,day)?'is-relaxed':'',isManuallyEdited(nurse.id,day)?'is-edited':'',isReadjustPin(nurse.id,day)?'g-pin':'',isReadjustChanged(nurse.id,day)?'g-readj':'',hasScheduleViolation(nurse.id,day)?'g-violation':'',isNurseInactive(nurse,day)?'is-absent':'',isKeeperDay(nurse,day)&&!viewWorkRest?'is-keeper':'',showWantedColor&&!viewWorkRest&&rdIsPre(nurse.id,day)&&isWanted(nurse.id,day)?'is-wanted':'']"
                   :title="rdCellTipSched(nurse,day)" @mousedown="gridDown('schedule',ni,di,$event)" @mouseover="gridOver('schedule',ni,di)" @click="gridClick($event)&&openShiftEdit(nurse,day)">
                 <small class="vd-old" x-show="verCmp.on&&rdCmpOld(nurse,day)" x-text="rdCmpOld(nurse,day)"></small><span x-text="isNurseInactive(nurse,day)?'':displayShift(nurse.id,day)"></span>
                 <span x-show="isLocked(nurse.id,day)" class="lock"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11h14v10H5z M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
@@ -2058,7 +2058,7 @@
 </div>
 <div class="toast-container" role="status" aria-live="polite">
   <template x-for="t in _toasts" :key="t.id">
-    <div class="toast" :class="'toast-'+t.type" x-transition>
+    <div class="toast" :class="'toast-'+t.type">
       <svg x-show="t.type==='loading'" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="spin" style="margin-right:6px;vertical-align:middle"><circle cx="12" cy="12" r="10" stroke-opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
       <span x-text="t.msg"></span>
       <button @click="dismissToast(t.id)" style="margin-left:10px;background:none;border:none;color:inherit;opacity:0.7;cursor:pointer" title="알림을 닫습니다.">&times;</button>

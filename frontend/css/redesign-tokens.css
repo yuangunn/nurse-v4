@@ -70,7 +70,12 @@
   --shadow-toast: 0 10px 30px rgba(15,17,21,0.30);
 
   /* ── 모션 ── */
-  --motion: 150ms;
+  /* 값은 standalone/assign.html 의 :root 와 같게 둔다 (scripts/test_motion_tokens.mjs 가 맞댄다) */
+  --dur-press: 100ms;   /* 눌렀다 뗄 때 돌아오는 시간 — 누르는 쪽은 0 */
+  --dur-fast:  150ms;   /* 색 · 테두리 · 토글 */
+  --dur-move:  180ms;   /* 자리가 움직이는 것 */
+  --ease-out:  cubic-bezier(.2,.7,.2,1);
+  --motion: var(--dur-fast);
 
   /* ── 근무 코드 17종 (배경 / 글자) ──
      가독성 (2026-10-19): 배경 밝기가 모두 95% 안팎이라 표가 하얗게 떠 근무를 색으로 훑을 수 없었다.
@@ -147,4 +152,11 @@ html.dark {
   --row-hover:#252C38;
   --wanted-bg:#6A2C66; --keeper-bg:#4D4512; --memo-bg:#FF3B3B;
   --ink-surface:#2A303C;
+}
+
+/* ── 동작 줄이기 ── 운영체제에서 '동작 줄이기'를 켜면 모든 전환·애니메이션을 끝 상태로 바로 보낸다.
+   새 transition·animation 을 넣을 때 하나씩 걸지 않아도 빠지지 않는다. 돌아가는 대기 표시만 남긴다(멈추면 멎은 것처럼 보인다) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .spin { animation-duration: 1s !important; animation-iteration-count: infinite !important; }
 }

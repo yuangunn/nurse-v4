@@ -328,7 +328,7 @@ window.SolverModule = function() {
         if(!el&&iso)el=document.querySelector(`[data-cell$="|${iso}"]`);
         // 날짜 없는 앵커(연속야간·V한도 등 간호사 단위)는 해당 행 첫 셀로 폴백
         if(!el&&nid)el=document.querySelector(`[data-cell^="${nid}|"]`);
-        if(el){el.scrollIntoView({behavior:'smooth',block:'center',inline:'center'});el.classList.add('g-jump-flash');setTimeout(()=>el.classList.remove('g-jump-flash'),2400);}
+        if(el){el.scrollIntoView({block:'center',inline:'center'});el.classList.add('g-jump-flash');setTimeout(()=>el.classList.remove('g-jump-flash'),2400);}
         else this.toast('해당 셀이 현재 주기 화면에 없습니다','info',3000);
       },140));
     },

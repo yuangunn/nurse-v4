@@ -536,14 +536,13 @@ kbd {
   box-shadow: var(--shadow-lg);
   font-size: 0.82rem;
   display: flex; align-items: center; gap: 8px;
-  animation: slideInRight 0.3s ease;
+  animation: fadeIn var(--dur-fast) ease;
   min-width: 200px;
   max-width: 360px;
 }
 .toast-success { border-left: 3px solid var(--green); }
 .toast-error { border-left: 3px solid var(--red); }
 .toast-info { border-left: 3px solid var(--accent); }
-@keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
 
 /* ── Empty State ─────────────────────────────────────────── */
 .empty-state {
@@ -670,11 +669,6 @@ html.dark .juhu-new {
 .g-violation {
   outline: 2px solid var(--red) !important;
   outline-offset: -2px;
-  animation: violationPulse 1s ease infinite;
-}
-@keyframes violationPulse {
-  0%,100% { outline-color: var(--red); }
-  50% { outline-color: transparent; }
 }
 
 /* 규칙과 다르지만 '확정으로 수용'되는 셀 — 위반(빨강 점멸)과 구분한다 */
@@ -698,7 +692,7 @@ html.dark .juhu-new {
 .g-jump-flash {
   outline: 3px solid var(--accent) !important;
   outline-offset: -3px;
-  animation: jumpFlash 0.5s ease 4;
+  animation: jumpFlash 0.5s ease 1;
   z-index: 5;
 }
 @keyframes jumpFlash {
